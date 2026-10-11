@@ -113,7 +113,13 @@
                            title="Edit Car">
                             <i class="fa-solid fa-pen text-xs"></i>
                         </a>
-                        <form action="{{ route('admin.cars.destroy', $car->id) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete this car?')" class="inline">
+                        <form action="{{ route('admin.cars.destroy', $car->id) }}" method="POST" 
+                              data-confirm="Are you sure you want to delete this car?"
+                              data-confirm-title="Delete Car"
+                              data-confirm-item="{{ $car->name }}"
+                              data-confirm-btn="Yes, Delete Car"
+                              data-confirm-type="danger"
+                              class="inline">
                             @csrf
                             @method('DELETE')
                             <button type="submit" 

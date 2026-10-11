@@ -119,7 +119,13 @@
                            title="Edit Tour Package">
                             <i class="fa-solid fa-pen text-xs"></i>
                         </a>
-                        <form action="{{ route('admin.tours.destroy', $tour->id) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete this tour package?')" class="inline">
+                        <form action="{{ route('admin.tours.destroy', $tour->id) }}" method="POST" 
+                              data-confirm="Are you sure you want to delete this tour package?"
+                              data-confirm-title="Delete Tour Package"
+                              data-confirm-item="{{ $tour->title }}"
+                              data-confirm-btn="Yes, Delete Tour"
+                              data-confirm-type="danger"
+                              class="inline">
                             @csrf
                             @method('DELETE')
                             <button type="submit" 

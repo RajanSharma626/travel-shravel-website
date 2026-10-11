@@ -957,8 +957,19 @@
         updatePaymentDescription();
     }
 
-    function resetCoreRuleDescriptions() {
-        if (!confirm('Are you sure you want to reset the default rule descriptions?')) return;
+    async function resetCoreRuleDescriptions() {
+        if (window.confirmDialog) {
+            const confirmed = await window.confirmDialog({
+                title: 'Reset Default Rules',
+                message: 'Are you sure you want to reset the core rule descriptions to default values?',
+                confirmText: 'Reset Rules',
+                type: 'warning',
+                warningText: 'Your current custom text for check-in, check-out, cancellation, and pets will be replaced.'
+            });
+            if (!confirmed) return;
+        } else {
+            if (!confirm('Are you sure you want to reset the default rule descriptions?')) return;
+        }
 
         const inTime = document.getElementById('check_in_time').value || '12:00 PM';
         const outTime = document.getElementById('check_out_time').value || '11:00 AM';

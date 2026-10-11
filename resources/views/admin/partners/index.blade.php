@@ -79,7 +79,13 @@
                                    title="Edit Partner">
                                     <i class="fa-solid fa-pen text-[10px]"></i>
                                 </a>
-                                <form action="{{ route('admin.partners.destroy', $partner->id) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete this partner?')" class="inline">
+                                <form action="{{ route('admin.partners.destroy', $partner->id) }}" method="POST" 
+                                      data-confirm="Are you sure you want to delete this partner?"
+                                      data-confirm-title="Delete Partner"
+                                      data-confirm-item="{{ $partner->name }}"
+                                      data-confirm-btn="Yes, Delete Partner"
+                                      data-confirm-type="danger"
+                                      class="inline">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" 

@@ -73,7 +73,13 @@
                                    title="Edit FAQ">
                                     <i class="fa-solid fa-pen text-[10px]"></i>
                                 </a>
-                                <form action="{{ route('admin.faqs.destroy', $faq->id) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete this FAQ?')" class="inline">
+                                <form action="{{ route('admin.faqs.destroy', $faq->id) }}" method="POST" 
+                                      data-confirm="Are you sure you want to delete this FAQ?"
+                                      data-confirm-title="Delete FAQ"
+                                      data-confirm-item="{{ Str::limit($faq->question, 40) }}"
+                                      data-confirm-btn="Yes, Delete FAQ"
+                                      data-confirm-type="danger"
+                                      class="inline">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" 

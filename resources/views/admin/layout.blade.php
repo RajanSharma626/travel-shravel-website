@@ -104,11 +104,6 @@
                     <i class="fa-solid fa-car text-base {{ str_starts_with($route, 'admin.cars') ? '' : 'group-hover:scale-105 transition' }}"></i>
                     <span class="font-medium text-xs">Cars</span>
                 </a>
-                <a href="{{ route('admin.users') }}" 
-                   class="flex items-center gap-2.5 px-3 py-2 rounded-lg transition duration-205 group {{ $route === 'admin.users' ? 'bg-primary text-white shadow-md shadow-primary/20' : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
-                    <i class="fa-solid fa-users text-base {{ $route === 'admin.users' ? '' : 'group-hover:scale-105 transition' }}"></i>
-                    <span class="font-medium text-xs">Users</span>
-                </a>
                 <a href="{{ route('admin.faqs.index') }}" 
                    class="flex items-center gap-2.5 px-3 py-2 rounded-lg transition duration-205 group {{ str_starts_with($route, 'admin.faqs') ? 'bg-primary text-white shadow-md shadow-primary/20' : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
                     <i class="fa-solid fa-circle-question text-base {{ str_starts_with($route, 'admin.faqs') ? '' : 'group-hover:scale-105 transition' }}"></i>
@@ -144,6 +139,11 @@
                     <i class="fa-solid fa-gear text-base {{ str_starts_with($route, 'admin.settings') ? '' : 'group-hover:scale-105 transition' }}"></i>
                     <span class="font-medium text-xs">Settings</span>
                 </a>
+                <a href="{{ route('admin.users') }}" 
+                   class="flex items-center gap-2.5 px-3 py-2 rounded-lg transition duration-205 group {{ $route === 'admin.users' ? 'bg-primary text-white shadow-md shadow-primary/20' : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
+                    <i class="fa-solid fa-users text-base {{ $route === 'admin.users' ? '' : 'group-hover:scale-105 transition' }}"></i>
+                    <span class="font-medium text-xs">Users</span>
+                </a>
                 <a href="/" target="_blank"
                    class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-400 hover:bg-slate-800 hover:text-white transition duration-205">
                     <i class="fa-solid fa-globe text-base"></i>
@@ -162,7 +162,12 @@
                         <p class="text-[10px] text-slate-400 truncate">{{ Auth::user()->email ?? 'admin@travel.com' }}</p>
                     </div>
                 </div>
-                <form action="{{ route('logout') }}" method="POST" onsubmit="return confirm('Are you sure you want to logout?')">
+                <form action="{{ route('logout') }}" method="POST" 
+                      data-confirm="Are you sure you want to log out of the admin panel?" 
+                      data-confirm-title="Confirm Logout" 
+                      data-confirm-btn="Yes, Log Out" 
+                      data-confirm-type="warning"
+                      data-confirm-warning="Your active session will be ended.">
                     @csrf
                     <button type="submit" class="w-full flex items-center justify-center gap-1.5 py-1.5 px-3 bg-slate-800 hover:bg-rose-900/40 hover:text-rose-400 text-slate-300 rounded-lg transition duration-205 font-medium text-[10px]">
                         <i class="fa-solid fa-right-from-bracket"></i> Logout
@@ -221,6 +226,9 @@
             </footer>
         </main>
     </div>
+
+    <!-- Reusable Custom Confirmation Modal -->
+    @include('admin.partials.confirm-modal')
 
     @stack('scripts')
 </body>

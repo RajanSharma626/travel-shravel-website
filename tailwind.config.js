@@ -14,8 +14,16 @@ export default {
             fontFamily: {
                 sans: ['Poppins', ...defaultTheme.fontFamily.sans],
                 'libre-baskerville': ['Libre Baskerville', 'serif'],
+                script: ['Caveat', 'Dancing Script', 'cursive'],
             },
             colors: {
+                brand: {
+                    DEFAULT: '#0A4C95',
+                    dark: '#08182D',
+                    navy: '#0A1C36',
+                    light: '#0284C7',
+                    tint: '#F0F7FD',
+                },
                 saffron: {
                     DEFAULT: 'var(--color-saffron)',
                     deep: 'var(--color-saffron-deep)',

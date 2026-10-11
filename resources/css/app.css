@@ -3,20 +3,26 @@
 @tailwind utilities;
 
 :root {
-    /* PRIMARY BLUE FAMILY */
-    --color-saffron: #2563EB; /* Vibrant Primary Blue (Replaces saffron) */
-    --color-saffron-deep: #1D4ED8;
-    --color-saffron-tint: #EFF6FF;
+    /* PRIMARY ROYAL BLUE BRAND FAMILY (Exact reference match) */
+    --color-saffron: #0A4C95; /* Signature Royal Blue */
+    --color-saffron-deep: #083B77; /* Deep Navy Blue on hover */
+    --color-saffron-tint: #EBF4FC; /* Soft Light Blue Tint */
 
-    /* SECONDARY GREEN FAMILY */
-    --color-india-green: #10B981; /* Secondary Tropical Green */
-    --color-green-deep: #047857;
-    --color-green-tint: #ECFDF5;
+    /* ACCENT CYAN / SKY BLUE */
+    --color-india-green: #0284C7; /* Sky Accent Blue */
+    --color-green-deep: #0369A1;
+    --color-green-tint: #F0F9FF;
 
-    /* DARK NAVY BLUE (For structure/headers in the primary blue family) */
-    --color-ashoka-navy: #1E3A8A; /* Deep Primary Blue */
-    --color-navy-deep: #172554;
-    --color-navy-tint: #DBEAFE;
+    /* DEEP MIDNIGHT NAVY (For headers, footers and dark surfaces) */
+    --color-ashoka-navy: #0A1C36; /* Midnight Navy */
+    --color-navy-deep: #08182D; /* Deep Footer Midnight Navy */
+    --color-navy-tint: #E2ECF8;
+
+    /* BRAND DIRECT COLOR VARIABLES */
+    --brand-blue: #0A4C95;
+    --brand-blue-hover: #083B77;
+    --brand-dark: #08182D;
+    --brand-tint: #F0F7FD;
 }
 
 @layer utilities {

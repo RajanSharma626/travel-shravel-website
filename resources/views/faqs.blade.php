@@ -15,7 +15,7 @@
             <nav class="flex justify-center" aria-label="Breadcrumb">
                 <ol class="inline-flex items-center space-x-1 md:space-x-3">
                     <li><a href="{{ url('/') }}" class="text-gray-300 hover:text-white text-sm font-medium transition-colors">Home</a></li>
-                    <li><div class="flex items-center"><i class="fa-solid fa-chevron-right text-gray-400 text-[10px] mx-2"></i><span class="text-saffron text-sm font-semibold">FAQs</span></div></li>
+                    <li><div class="flex items-center"><i class="fa-solid fa-chevron-right text-gray-400 text-[10px] mx-2"></i><span class="text-[#0A4C95] text-sm font-semibold">FAQs</span></div></li>
                 </ol>
             </nav>
         </div>
@@ -36,14 +36,14 @@
                             onclick="toggleFaq({{ $index }})" 
                             class="w-full flex items-center justify-between p-6 md:p-8 text-left outline-none group"
                         >
-                            <span class="text-lg font-bold text-navy group-hover:text-india-green transition-colors">{{ $faq->question }}</span>
+                            <span class="text-lg font-bold text-navy group-hover:text-[#0A4C95] transition-colors">{{ $faq->question }}</span>
                             <div id="icon-{{ $index }}" class="w-10 h-10 rounded-2xl bg-gray-50 flex items-center justify-center transition-all duration-300">
                                 <i class="fa-solid fa-plus text-gray-400 transition-colors"></i>
                             </div>
                         </button>
                         <div id="faq-{{ $index }}" class="max-h-0 overflow-hidden transition-all duration-300 ease-in-out">
                             <div class="px-6 pb-8 md:px-8 md:pb-10">
-                                <div class="p-6 bg-gray-50 rounded-2xl border-l-4 border-india-green">
+                                <div class="p-6 bg-gray-50 rounded-2xl border-l-4 border-[#0A4C95]">
                                     <p class="text-gray-600 leading-relaxed">{{ $faq->answer }}</p>
                                 </div>
                             </div>
@@ -57,13 +57,13 @@
     {{-- CTA Section --}}
     <section class="py-20 bg-white">
         <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 text-center bg-navy rounded-[50px] p-12 md:p-20 relative overflow-hidden shadow-2xl">
-            <div class="absolute top-0 right-0 w-64 h-64 bg-saffron/10 rounded-full -mr-32 -mt-32"></div>
-            <div class="absolute bottom-0 left-0 w-48 h-48 bg-india-green/10 rounded-full -ml-24 -mb-24"></div>
+            <div class="absolute top-0 right-0 w-64 h-64 bg-[#0A4C95]/20 rounded-full -mr-32 -mt-32"></div>
+            <div class="absolute bottom-0 left-0 w-48 h-48 bg-[#0A4C95]/10 rounded-full -ml-24 -mb-24"></div>
             <div class="relative z-10">
                 <h3 class="text-3xl font-bold text-white mb-6">Still have questions?</h3>
                 <p class="text-gray-300 mb-10 text-lg">Our friendly team is here to help you plan your perfect adventure.</p>
                 <div class="flex flex-col sm:flex-row gap-4 justify-center">
-                    <a href="{{ url('/contact') }}" class="px-10 py-4 bg-saffron text-navy font-bold rounded-2xl hover:bg-white hover:scale-105 transition-all shadow-lg active:scale-95">
+                    <a href="{{ url('/contact') }}" class="px-10 py-4 bg-[#0A4C95] text-white font-bold rounded-2xl hover:bg-[#083B77] hover:scale-105 transition-all shadow-lg shadow-[#0A4C95]/25 active:scale-95">
                         Contact Support
                     </a>
                     <a href="tel:+919086421601" class="px-10 py-4 bg-white/10 text-white font-bold rounded-2xl hover:bg-white/20 transition-all border border-white/20">
@@ -85,7 +85,7 @@
             allFaqs.forEach((item, i) => {
                 if (i !== index) {
                     item.style.maxHeight = null;
-                    allIcons[i].classList.remove('bg-india-green', 'rotate-180');
+                    allIcons[i].classList.remove('bg-[#0A4C95]', 'rotate-180');
                     const s = allIcons[i].querySelector('i');
                     if (s) {
                         s.classList.replace('fa-minus', 'fa-plus');
@@ -97,13 +97,13 @@
 
             if (faq.style.maxHeight) {
                 faq.style.maxHeight = null;
-                icon.classList.remove('bg-india-green', 'rotate-180');
+                icon.classList.remove('bg-[#0A4C95]', 'rotate-180');
                 iconSpan.classList.replace('fa-minus', 'fa-plus');
                 iconSpan.classList.remove('text-white');
                 iconSpan.classList.add('text-gray-400');
             } else {
                 faq.style.maxHeight = faq.scrollHeight + "px";
-                icon.classList.add('bg-india-green', 'rotate-180');
+                icon.classList.add('bg-[#0A4C95]', 'rotate-180');
                 iconSpan.classList.replace('fa-plus', 'fa-minus');
                 iconSpan.classList.remove('text-gray-400');
                 iconSpan.classList.add('text-white');

@@ -31,7 +31,7 @@
                             <p class="text-xs text-gray-400 font-medium">Viewing invoice and ticket information for Booking ID #TSB-40912</p>
                         </div>
                         <div class="flex items-center gap-3">
-                            <span class="px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-wider bg-green-tint text-india-green border border-india-green/10">
+                            <span class="px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200">
                                 Completed & Ticket Issued
                             </span>
                         </div>
@@ -40,14 +40,14 @@
                     {{-- Tour Header Info --}}
                     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 bg-gray-50/30 p-6 rounded-2xl border border-gray-100">
                         <div class="lg:col-span-2 space-y-2">
-                            <p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest"><i class="fa-solid fa-location-dot text-india-green mr-1"></i> Jammu & Kashmir, India</p>
+                            <p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest"><i class="fa-solid fa-location-dot text-[#0A4C95] mr-1"></i> Jammu & Kashmir, India</p>
                             <h4 class="text-lg font-black text-navy">Darshan of Shri Mata Vaishno Devi // TSP 075</h4>
                             <p class="text-xs text-gray-400 font-medium">Package includes accommodation, Katra transfers, helicopter assist, and premium darshan slips.</p>
                         </div>
                         <div class="lg:col-span-1 flex flex-col justify-center lg:items-end border-t lg:border-t-0 lg:border-l border-gray-100 pt-4 lg:pt-0 lg:pl-6 space-y-1">
                             <p class="text-xs text-gray-400 uppercase font-semibold">Total Cost</p>
                             <p class="text-2xl font-black text-navy">₹8,499.00</p>
-                            <p class="text-[10px] text-india-green font-bold uppercase tracking-wider">All Taxes Included</p>
+                            <p class="text-[10px] text-emerald-600 font-bold uppercase tracking-wider">All Taxes Included</p>
                         </div>
                     </div>
 
@@ -97,7 +97,7 @@
                                 </div>
                                 <div class="flex justify-between items-center text-xs">
                                     <span class="text-gray-400 font-semibold">Payment Mode</span>
-                                    <span class="text-india-green font-bold uppercase tracking-wider">UPI / Instant Transfer</span>
+                                    <span class="text-[#0A4C95] font-bold uppercase tracking-wider">UPI / Instant Transfer</span>
                                 </div>
                             </div>
                         </div>
@@ -111,21 +111,21 @@
                         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                             {{-- Day 1 --}}
                             <div class="p-4 rounded-xl border border-gray-100 bg-gray-50/20 space-y-1.5">
-                                <span class="text-[10px] font-black uppercase text-india-green tracking-widest">Day 1</span>
+                                <span class="text-[10px] font-black uppercase text-[#0A4C95] tracking-widest">Day 1</span>
                                 <h6 class="text-xs font-bold text-navy">Katra Arrival & Hotel Check-in</h6>
                                 <p class="text-[11px] text-gray-400 font-medium">Pickup from Jammu airport/station, transfer to Katra, and check-in to your premium hotel rooms.</p>
                             </div>
                             
                             {{-- Day 2 --}}
                             <div class="p-4 rounded-xl border border-gray-100 bg-gray-50/20 space-y-1.5">
-                                <span class="text-[10px] font-black uppercase text-india-green tracking-widest">Day 2</span>
+                                <span class="text-[10px] font-black uppercase text-[#0A4C95] tracking-widest">Day 2</span>
                                 <h6 class="text-xs font-bold text-navy">Trek & Vaishno Devi Darshan</h6>
                                 <p class="text-[11px] text-gray-400 font-medium">Early morning trek to Vaishno Devi Shrine (helicopter slips optionally used). Return trek by evening.</p>
                             </div>
 
                             {{-- Day 3 --}}
                             <div class="p-4 rounded-xl border border-gray-100 bg-gray-50/20 space-y-1.5">
-                                <span class="text-[10px] font-black uppercase text-india-green tracking-widest">Day 3</span>
+                                <span class="text-[10px] font-black uppercase text-[#0A4C95] tracking-widest">Day 3</span>
                                 <h6 class="text-xs font-bold text-navy">Departure Transfer to Jammu</h6>
                                 <p class="text-[11px] text-gray-400 font-medium">Enjoy breakfast, check-out from hotel, and transfer back to Jammu airport/railway station.</p>
                             </div>
@@ -139,7 +139,7 @@
                             <button onclick="window.print()" class="w-full sm:w-auto px-6 py-3 rounded-xl border border-gray-200 text-navy hover:bg-gray-50 text-xs font-bold uppercase tracking-wider transition-all cursor-pointer">
                                 <i class="fa-solid fa-print mr-2"></i> Print Ticket
                             </button>
-                            <a href="mailto:tsxj@hotmail.com" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-india-green text-white hover:bg-india-green/90 text-xs font-bold uppercase tracking-wider text-center transition-all">
+                            <a href="mailto:tsxj@hotmail.com" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-[#0A4C95] text-white hover:bg-[#083B77] text-xs font-bold uppercase tracking-wider text-center transition-all">
                                 Contact Support
                             </a>
                         </div>

@@ -100,7 +100,7 @@
 
         {{-- Hero Content --}}
         <div class="hero-content-shift relative w-full max-w-7xl px-4 sm:px-6 lg:px-8 text-center">
-            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-saffron/20 border border-saffron/30 text-white text-xs font-semibold tracking-wider uppercase mb-4 animate-pulse">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#0A4C95]/30 border border-[#0A4C95]/40 text-white text-xs font-semibold tracking-wider uppercase mb-4 animate-pulse">
                 <i class="fa-solid fa-passport text-[10px]"></i> Global Visa Assistance
             </span>
             <h1 class="text-4xl md:text-5xl lg:text-6xl text-white font-libre-baskerville mb-4 drop-shadow-lg uppercase tracking-wide">
@@ -117,7 +117,7 @@
         <div class="bg-white rounded-3xl p-6 md:p-10 shadow-[0_20px_50px_rgba(0,0,0,0.08)] border border-gray-100">
             <div class="max-w-4xl mb-12">
                 <h2 class="text-2xl md:text-3xl font-bold text-navy mb-4 tracking-tight">Documents Required to apply Tourist Visa for Indian Nationals</h2>
-                <div class="w-12 h-1 bg-saffron mb-6 rounded-full"></div>
+                <div class="w-12 h-1 bg-[#0A4C95] mb-6 rounded-full"></div>
                 <p class="text-gray-500 text-sm leading-relaxed font-light">
                     A Tourist Visa is granted to a traveler whose sole objective of visiting foreign country is recreation, sightseeing, casual visit to meet friends or relatives. Visa is non-extendable and non-convertible. Some Countries provide visa on arrival to Indian Nationals and for some countries you need to apply visa well in advance before you start your journey. Travel Shravel provides visa assistance to citizens of India who wish to travel abroad for tourism purpose. Dubai visa, Singapore Visa, Australia Visa, Malaysia Visa, Schengen Visa are among the countries for which Travel Shravel provides assistance. Take a guide before you apply for Dubai visa, Singapore Visa, Australia Visa, Malaysia Visa, Schengen Visa and for other countries in order to reduce the chances of rejection.
                 </p>
@@ -127,7 +127,7 @@
                 {{-- Left Column: Country documents --}}
                 <div class="lg:col-span-2 space-y-4">
                     <h3 class="text-sm font-bold text-navy uppercase tracking-wider mb-2 flex items-center gap-2">
-                        <i class="fa-solid fa-list-check text-saffron"></i> Document Checklist By Country
+                        <i class="fa-solid fa-list-check text-[#0A4C95]"></i> Document Checklist By Country
                     </h3>
 
                     @php
@@ -224,7 +224,7 @@
                                         <h4 class="font-bold text-navy mt-6 mb-3 text-[13px] uppercase tracking-wide">Other documents required from applicant</h4>
                                         
                                         {{-- Business --}}
-                                        <div class="pl-4 border-l-2 border-saffron space-y-2">
+                                        <div class="pl-4 border-l-2 border-[#0A4C95] space-y-2">
                                             <h5 class="font-semibold text-navy text-xs italic">If Business</h5>
                                             <ul class="space-y-1.5 pl-5 list-disc text-xs">
                                                 @foreach($c['docs']['business'] as $d)
@@ -234,7 +234,7 @@
                                         </div>
 
                                         {{-- Salaried --}}
-                                        <div class="pl-4 border-l-2 border-india-green space-y-2">
+                                        <div class="pl-4 border-l-2 border-[#0A4C95] space-y-2">
                                             <h5 class="font-semibold text-navy text-xs italic">If Salaried</h5>
                                             <ul class="space-y-1.5 pl-5 list-disc text-xs">
                                                 @foreach($c['docs']['salaried'] as $d)
@@ -244,7 +244,7 @@
                                         </div>
 
                                         {{-- Student --}}
-                                        <div class="pl-4 border-l-2 border-saffron space-y-2">
+                                        <div class="pl-4 border-l-2 border-[#0A4C95] space-y-2">
                                             <h5 class="font-semibold text-navy text-xs italic">If Student</h5>
                                             <ul class="space-y-1.5 pl-5 list-disc text-xs">
                                                 @foreach($c['docs']['student'] as $d)
@@ -254,7 +254,7 @@
                                         </div>
 
                                         {{-- Sponsor Case --}}
-                                        <div class="pl-4 border-l-2 border-india-green space-y-2">
+                                        <div class="pl-4 border-l-2 border-[#0A4C95] space-y-2">
                                             <h5 class="font-semibold text-navy text-xs italic">If Sponsor Case</h5>
                                             <ul class="space-y-1.5 pl-5 list-disc text-xs">
                                                 @foreach($c['docs']['sponsor'] as $d)
@@ -264,7 +264,7 @@
                                         </div>
 
                                         {{-- Professional --}}
-                                        <div class="pl-4 border-l-2 border-saffron space-y-2">
+                                        <div class="pl-4 border-l-2 border-[#0A4C95] space-y-2">
                                             <h5 class="font-semibold text-navy text-xs italic">If Professional</h5>
                                             <ul class="space-y-1.5 pl-5 list-disc text-xs">
                                                 @foreach($c['docs']['professional'] as $d)
@@ -287,7 +287,7 @@
                 {{-- Right Column: Visa forms links --}}
                 <div class="space-y-4">
                     <h3 class="text-sm font-bold text-navy uppercase tracking-wider mb-2 flex items-center gap-2">
-                        <i class="fa-solid fa-file-pdf text-saffron"></i> Visa Form Downloads
+                        <i class="fa-solid fa-file-pdf text-[#0A4C95]"></i> Visa Form Downloads
                     </h3>
 
                     @php
@@ -318,7 +318,7 @@
                                 <div id="content-{{ $f['id'] }}" class="form-accordion-content {{ isset($f['open']) && $f['open'] ? 'open' : '' }}">
                                     @if(isset($f['hasLink']))
                                         <div class="text-sm">
-                                            <a href="#" class="text-saffron hover:underline font-semibold">Click here</a>
+                                            <a href="#" class="text-[#0A4C95] hover:underline font-semibold">Click here</a>
                                             <span class="text-gray-500 font-light ml-0.5">for {{ $f['name'] }}</span>
                                         </div>
                                     @else

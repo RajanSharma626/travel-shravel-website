@@ -15,7 +15,7 @@
             <h1 class="text-4xl text-white font-bold mb-4 tracking-tight drop-shadow-md">Know your city?</h1>
             <p class="text-white mb-8">Earn locals & start tours from travelers & more.</p>
             <a href="{{ url('/register') }}"
-                class="bg-navy hover:bg-blue-600 text-white px-8 py-3 rounded-md font-medium transition-colors shadow-lg bg-navy">Register
+                class="bg-[#0A4C95] hover:bg-[#083B77] text-white px-8 py-3.5 rounded-full font-bold transition-all shadow-lg shadow-[#0A4C95]/25 hover:shadow-xl hover:-translate-y-0.5">Register
                 Now</a>
         </div>
     </div>
@@ -29,7 +29,7 @@
                 {{-- Step 1 --}}
                 <div class="flex flex-col items-center">
                     <div
-                        class="w-20 h-20 mb-6 flex items-center justify-center border-2 border-navy rounded-full text-navy">
+                        class="w-20 h-20 mb-6 flex items-center justify-center border-2 border-[#0A4C95] bg-blue-50/50 rounded-full text-[#0A4C95]">
                         <i class="fa-solid fa-arrow-right-to-bracket text-3xl"></i>
                     </div>
                     <h3 class="text-xl font-bold text-navy mb-4">Sign up</h3>
@@ -41,7 +41,7 @@
                 {{-- Step 2 --}}
                 <div class="flex flex-col items-center">
                     <div
-                        class="w-20 h-20 mb-6 flex items-center justify-center border-2 border-navy rounded-full text-navy">
+                        class="w-20 h-20 mb-6 flex items-center justify-center border-2 border-[#0A4C95] bg-blue-50/50 rounded-full text-[#0A4C95]">
                         <i class="fa-solid fa-tents text-3xl"></i>
                     </div>
                     <h3 class="text-xl font-bold text-navy mb-4">Add your services</h3>
@@ -53,7 +53,7 @@
                 {{-- Step 3 --}}
                 <div class="flex flex-col items-center">
                     <div
-                        class="w-20 h-20 mb-6 flex items-center justify-center border-2 border-navy rounded-full text-navy">
+                        class="w-20 h-20 mb-6 flex items-center justify-center border-2 border-[#0A4C95] bg-blue-50/50 rounded-full text-[#0A4C95]">
                         <i class="fa-solid fa-shop text-3xl"></i>
                     </div>
                     <h3 class="text-xl font-bold text-navy mb-4">Get bookings</h3>
@@ -88,7 +88,7 @@
                 {{-- Reason 1 --}}
                 <div
                     class="bg-white border border-gray-100 p-10 rounded-xl shadow-sm text-center hover:shadow-md transition-shadow">
-                    <div class="text-navy text-4xl mb-6">
+                    <div class="text-[#0A4C95] text-4xl mb-6">
                         <i class="fa-solid fa-money-check-dollar"></i>
                     </div>
                     <h3 class="text-lg font-bold text-navy mb-4">Earn an additional income</h3>
@@ -101,7 +101,7 @@
                 {{-- Reason 2 --}}
                 <div
                     class="bg-white border border-gray-100 p-10 rounded-xl shadow-sm text-center hover:shadow-md transition-shadow">
-                    <div class="text-navy text-4xl mb-6">
+                    <div class="text-[#0A4C95] text-4xl mb-6">
                         <i class="fa-solid fa-network-wired"></i>
                     </div>
                     <h3 class="text-lg font-bold text-navy mb-4">Open your network</h3>
@@ -114,7 +114,7 @@
                 {{-- Reason 3 --}}
                 <div
                     class="bg-white border border-gray-100 p-10 rounded-xl shadow-sm text-center hover:shadow-md transition-shadow">
-                    <div class="text-navy text-4xl mb-6">
+                    <div class="text-[#0A4C95] text-4xl mb-6">
                         <i class="fa-solid fa-globe"></i>
                     </div>
                     <h3 class="text-lg font-bold text-navy mb-4">Practice your language</h3>
@@ -136,7 +136,7 @@
                 {{-- FAQ 1 --}}
                 <div>
                     <div class="flex gap-4 items-start mb-2">
-                        <div class="w-8 h-8 rounded bg-gray-100 flex items-center justify-center text-navy shrink-0 mt-1">
+                        <div class="w-8 h-8 rounded bg-blue-50 flex items-center justify-center text-[#0A4C95] shrink-0 mt-1">
                             <i class="fa-solid fa-hand-holding-dollar"></i>
                         </div>
                         <h4 class="text-md font-bold text-navy mt-1">How will I receive my payment?</h4>
@@ -150,7 +150,7 @@
                 {{-- FAQ 2 --}}
                 <div>
                     <div class="flex gap-4 items-start mb-2">
-                        <div class="w-8 h-8 rounded bg-gray-100 flex items-center justify-center text-navy shrink-0 mt-1">
+                        <div class="w-8 h-8 rounded bg-blue-50 flex items-center justify-center text-[#0A4C95] shrink-0 mt-1">
                             <i class="fa-solid fa-box-open"></i>
                         </div>
                         <h4 class="text-md font-bold text-navy mt-1">How do I upload products?</h4>
@@ -164,7 +164,7 @@
                 {{-- FAQ 3 --}}
                 <div>
                     <div class="flex gap-4 items-start mb-2">
-                        <div class="w-8 h-8 rounded bg-gray-100 flex items-center justify-center text-navy shrink-0 mt-1">
+                        <div class="w-8 h-8 rounded bg-blue-50 flex items-center justify-center text-[#0A4C95] shrink-0 mt-1">
                             <i class="fa-solid fa-calendar-days"></i>
                         </div>
                         <h4 class="text-md font-bold text-navy mt-1">How do I update or extend my availabilities?</h4>
@@ -179,7 +179,7 @@
                 {{-- FAQ 4 --}}
                 <div>
                     <div class="flex gap-4 items-start mb-2">
-                        <div class="w-8 h-8 rounded bg-gray-100 flex items-center justify-center text-navy shrink-0 mt-1">
+                        <div class="w-8 h-8 rounded bg-blue-50 flex items-center justify-center text-[#0A4C95] shrink-0 mt-1">
                             <i class="fa-solid fa-arrow-trend-up"></i>
                         </div>
                         <h4 class="text-md font-bold text-navy mt-1">How do I increase conversion rate?</h4>

@@ -20,7 +20,7 @@
                     <li>
                         <div class="flex items-center">
                             <i class="fa-solid fa-chevron-right text-gray-500 text-[10px] mx-2"></i>
-                            <span class="text-saffron text-sm font-semibold">Privacy Policy</span>
+                            <span class="text-[#0A4C95] text-sm font-semibold">Privacy Policy</span>
                         </div>
                     </li>
                 </ol>
@@ -31,12 +31,12 @@
     {{-- Content Section --}}
     <section class="py-20 bg-white">
         <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 prose prose-lg prose-navy max-w-none">
-            <h2 class="text-2xl font-bold text-navy border-l-4 border-india-green pl-4 mb-6">Introduction</h2>
+            <h2 class="text-2xl font-bold text-navy border-l-4 border-[#0A4C95] pl-4 mb-6">Introduction</h2>
             <p class="text-gray-600 mb-8 leading-relaxed">
                 Welcome to Travel Shravel. We respect your privacy and are committed to protecting your personal data. This privacy policy will inform you as to how we look after your personal data when you visit our website (regardless of where you visit it from) and tell you about your privacy rights and how the law protects you.
             </p>
 
-            <h2 class="text-2xl font-bold text-navy border-l-4 border-india-green pl-4 mb-6">The Data We Collect About You</h2>
+            <h2 class="text-2xl font-bold text-navy border-l-4 border-[#0A4C95] pl-4 mb-6">The Data We Collect About You</h2>
             <p class="text-gray-600 mb-8 leading-relaxed">
                 Personal data, or personal information, means any information about an individual from which that person can be identified. It does not include data where the identity has been removed (anonymous data). We may collect, use, store and transfer different kinds of personal data about you which we have grouped together as follows:
             </p>
@@ -47,7 +47,7 @@
                 <li><strong>Transaction Data</strong> includes details about payments to and from you and other details of products and services you have purchased from us.</li>
             </ul>
 
-            <h2 class="text-2xl font-bold text-navy border-l-4 border-india-green pl-4 mb-6">How We Use Your Personal Data</h2>
+            <h2 class="text-2xl font-bold text-navy border-l-4 border-[#0A4C95] pl-4 mb-6">How We Use Your Personal Data</h2>
             <p class="text-gray-600 mb-8 leading-relaxed">
                 We will only use your personal data when the law allows us to. Most commonly, we will use your personal data in the following circumstances:
             </p>
@@ -57,7 +57,7 @@
                 <li>Where we need to comply with a legal obligation.</li>
             </ul>
 
-            <h2 class="text-2xl font-bold text-navy border-l-4 border-india-green pl-4 mb-6">Data Security</h2>
+            <h2 class="text-2xl font-bold text-navy border-l-4 border-[#0A4C95] pl-4 mb-6">Data Security</h2>
             <p class="text-gray-600 mb-8 leading-relaxed">
                 We have put in place appropriate security measures to prevent your personal data from being accidentally lost, used or accessed in an unauthorised way, altered or disclosed. In addition, we limit access to your personal data to those employees, agents, contractors and other third parties who have a business need to know.
             </p>

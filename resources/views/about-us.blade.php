@@ -20,7 +20,7 @@
                     <li>
                         <div class="flex items-center">
                             <i class="fa-solid fa-chevron-right text-gray-500 text-[10px] mx-2"></i>
-                            <span class="text-saffron text-sm font-semibold">About Us</span>
+                            <span class="text-[#0A4C95] text-sm font-semibold">About Us</span>
                         </div>
                     </li>
                 </ol>
@@ -39,7 +39,7 @@
                             alt="Who We Are"
                             class="w-full h-64 object-cover transition-transform duration-500 group-hover:scale-105">
                     </div>
-                    <h2 class="text-2xl font-bold text-navy border-l-4 border-india-green pl-4">Who We Are?</h2>
+                    <h2 class="text-2xl font-bold text-navy border-l-4 border-[#0A4C95] pl-4">Who We Are?</h2>
                     <p class="text-gray-600 leading-relaxed text-[15px]">
                         Shravel is derived from the word Shrive which means to Shrink. So the Philosophy is to Shrink your
                         busy schedule and Book the tour with Travel Shravel. We are an Indian Travel Agency, registered with
@@ -56,7 +56,7 @@
                             alt="Our Mission"
                             class="w-full h-64 object-cover transition-transform duration-500 group-hover:scale-105">
                     </div>
-                    <h2 class="text-2xl font-bold text-navy border-l-4 border-india-green pl-4">Our Mission</h2>
+                    <h2 class="text-2xl font-bold text-navy border-l-4 border-[#0A4C95] pl-4">Our Mission</h2>
                     <p class="text-gray-600 leading-relaxed text-[15px]">
                         Travel Shravel brings the world closer to you. Travel Shravel means travelling hassle free by
                         shrinking your busy schedule to have some joy and fun. We believe in "Well begun is half done" and
@@ -104,22 +104,22 @@
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div class="grid grid-cols-2 md:grid-cols-4 gap-8">
                 <div
-                    class="bg-white border-2 border-primary/20 p-8 rounded-3xl text-center hover:border-india-green hover:shadow-lg transition-all duration-300">
+                    class="bg-white border-2 border-gray-200 p-8 rounded-3xl text-center hover:border-[#0A4C95] hover:shadow-lg transition-all duration-300">
                     <div class="text-3xl font-bold text-navy mb-1">50+</div>
                     <div class="text-gray-500 uppercase text-xs tracking-widest font-semibold">partner</div>
                 </div>
                 <div
-                    class="bg-white border-2 border-primary/20 p-8 rounded-3xl text-center hover:border-india-green hover:shadow-lg transition-all duration-300">
+                    class="bg-white border-2 border-gray-200 p-8 rounded-3xl text-center hover:border-[#0A4C95] hover:shadow-lg transition-all duration-300">
                     <div class="text-3xl font-bold text-navy mb-1">2K+</div>
                     <div class="text-gray-500 uppercase text-xs tracking-widest font-semibold">properties</div>
                 </div>
                 <div
-                    class="bg-white border-2 border-primary/20 p-8 rounded-3xl text-center hover:border-india-green hover:shadow-lg transition-all duration-300">
+                    class="bg-white border-2 border-gray-200 p-8 rounded-3xl text-center hover:border-[#0A4C95] hover:shadow-lg transition-all duration-300">
                     <div class="text-3xl font-bold text-navy mb-1">100+</div>
                     <div class="text-gray-500 uppercase text-xs tracking-widest font-semibold">destinations</div>
                 </div>
                 <div
-                    class="bg-white border-2 border-primary/20 p-8 rounded-3xl text-center hover:border-india-green hover:shadow-lg transition-all duration-300">
+                    class="bg-white border-2 border-gray-200 p-8 rounded-3xl text-center hover:border-[#0A4C95] hover:shadow-lg transition-all duration-300">
                     <div class="text-3xl font-bold text-navy mb-1">10K+</div>
                     <div class="text-gray-500 uppercase text-xs tracking-widest font-semibold">booking</div>
                 </div>
@@ -131,7 +131,7 @@
     <section class="py-24 bg-gray-50">
         <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 text-center">
             <div class="relative">
-                <i class="fa-solid fa-quote-left text-5xl text-india-green/10 absolute -top-12 -left-8"></i>
+                <i class="fa-solid fa-quote-left text-5xl text-[#0A4C95]/10 absolute -top-12 -left-8"></i>
                 <p class="text-2xl italic text-navy font-medium mb-10 leading-relaxed">
                     "Do not make yourself FOOL by assuring yourself that I am planning something BiG. Rather Execute it
                     Right Away!"
@@ -142,7 +142,7 @@
                             alt="Vipul Mahajan" class="w-full h-full object-cover">
                     </div>
                     <h4 class="text-lg font-bold text-navy">Vipul Mahajan</h4>
-                    <p class="text-india-green font-medium text-sm">Founder</p>
+                    <p class="text-[#0A4C95] font-medium text-sm">Founder</p>
                 </div>
             </div>
         </div>
@@ -159,7 +159,7 @@
                         class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent flex flex-col justify-end p-8 md:p-16 text-center items-center">
                         <h3 class="text-3xl md:text-4xl font-bold text-white mb-6">Life at Travel Shravel</h3>
                         <button
-                            class="px-10 py-4 bg-red-600 text-white font-bold rounded-2xl hover:bg-red-700 transition-all shadow-xl">
+                            class="px-10 py-4 bg-[#0A4C95] text-white font-bold rounded-2xl hover:bg-[#083B77] transition-all shadow-xl shadow-[#0A4C95]/20">
                             Join Our Team
                         </button>
                     </div>
@@ -173,7 +173,7 @@
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div class="text-center mb-16">
                 <h2 class="text-3xl font-bold text-navy mb-4">Our Team</h2>
-                <div class="h-1 w-20 bg-india-green mx-auto rounded-full"></div>
+                <div class="h-1 w-20 bg-[#0A4C95] mx-auto rounded-full"></div>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-12">

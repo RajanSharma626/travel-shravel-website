@@ -192,7 +192,7 @@
                         <label for="check_in_time" class="block text-xs font-semibold text-slate-700 mb-1">Check-in Time <span class="text-rose-500">*</span></label>
                         <div class="relative">
                             <i class="fa-regular fa-clock absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                            <input type="text" name="check_in_time" id="check_in_time" value="{{ old('check_in_time', '12:00 PM') }}" required placeholder="e.g. 12:00 PM / 01:00 PM" 
+                            <input type="text" name="check_in_time" id="check_in_time" value="{{ old('check_in_time', '12:00 PM') }}" required placeholder="e.g. 12:00 PM / 01:00 PM" oninput="updateRuleTimings()" 
                                    class="w-full pl-9 pr-3.5 py-2.5 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition bg-slate-50/30">
                         </div>
                         @error('check_in_time') <p class="text-rose-500 text-[10px] mt-1">{{ $message }}</p> @enderror
@@ -202,7 +202,7 @@
                         <label for="check_out_time" class="block text-xs font-semibold text-slate-700 mb-1">Check-out Time <span class="text-rose-500">*</span></label>
                         <div class="relative">
                             <i class="fa-solid fa-clock-rotate-left absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                            <input type="text" name="check_out_time" id="check_out_time" value="{{ old('check_out_time', '11:00 AM') }}" required placeholder="e.g. 11:00 AM" 
+                            <input type="text" name="check_out_time" id="check_out_time" value="{{ old('check_out_time', '11:00 AM') }}" required placeholder="e.g. 11:00 AM" oninput="updateRuleTimings()" 
                                    class="w-full pl-9 pr-3.5 py-2.5 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition bg-slate-50/30">
                         </div>
                         @error('check_out_time') <p class="text-rose-500 text-[10px] mt-1">{{ $message }}</p> @enderror
@@ -239,7 +239,7 @@
                         </span>
                         <div>
                             <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider">4. Hotel Rules & Policies</h3>
-                            <p class="text-[11px] text-slate-400">Fixed default rules, payment methods, and custom property-specific terms.</p>
+                            <p class="text-[11px] text-slate-400">Default check-in/out timings and optional property-specific policies.</p>
                         </div>
                     </div>
                     <span class="text-[10px] font-bold text-emerald-600 bg-emerald-50/80 px-2.5 py-1 rounded-full border border-emerald-100">Step 4</span>
@@ -247,23 +247,23 @@
 
                 @php
                     $defaultRules = \App\Models\Hotel::defaultHotelRules(old('check_in_time', '12:00 PM'), old('check_out_time', '11:00 AM'));
-                    $customRules = old('hotel_rules') ? array_slice(old('hotel_rules'), 5) : [];
+                    $customRules = old('hotel_rules') ? array_slice(old('hotel_rules'), 2) : [];
                     
-                    $checkInDesc = old('hotel_rules.0.description', $defaultRules[0]['description']);
-                    $checkOutDesc = old('hotel_rules.1.description', $defaultRules[1]['description']);
-                    $cancellationDesc = old('hotel_rules.2.description', $defaultRules[2]['description']);
-                    $petsDesc = old('hotel_rules.3.description', $defaultRules[3]['description']);
-                    $paymentDesc = old('hotel_rules.4.description', $defaultRules[4]['description']);
+                    $checkInDesc = old('hotel_rules.0.description', $defaultRules[0]['description'] ?? '');
+                    $checkOutDesc = old('hotel_rules.1.description', $defaultRules[1]['description'] ?? '');
                 @endphp
 
-                <!-- 1. Fixed Default Rules Box -->
+                <!-- 1. Default Timings Rules Box -->
                 <div class="p-4 bg-slate-50/80 border border-slate-200/80 rounded-2xl space-y-3.5">
                     <div class="flex items-center justify-between pb-2 border-b border-slate-200/60">
                         <div class="flex items-center gap-2">
-                            <i class="fa-solid fa-shield-halved text-emerald-600 text-sm"></i>
-                            <span class="text-xs font-bold text-slate-800">Fixed Default Rules</span>
-                            <span class="px-2 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200/60 rounded-full text-[9px] font-bold">5 Core Policies</span>
+                            <i class="fa-solid fa-clock text-emerald-600 text-sm"></i>
+                            <span class="text-xs font-bold text-slate-800">Default Rules</span>
+                            <span class="px-2 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200/60 rounded-full text-[9px] font-bold">Check-in & Check-out</span>
                         </div>
+                        <button type="button" onclick="resetCoreRuleDescriptions()" class="text-[10px] font-medium text-slate-500 hover:text-slate-800 transition flex items-center gap-1">
+                            <i class="fa-solid fa-rotate text-[9px]"></i> Reset Timings
+                        </button>
                     </div>
 
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 pt-1">
@@ -276,7 +276,7 @@
                                 <span class="text-[9px] font-semibold text-slate-400 uppercase tracking-wider">Default</span>
                             </div>
                             <input type="hidden" name="hotel_rules[0][title]" value="Check-in">
-                            <textarea id="core-rule-checkin" name="hotel_rules[0][description]" rows="2" placeholder="e.g. From 01:00 PM. Guests are required to show photo ID..." required
+                            <textarea id="core-rule-checkin" name="hotel_rules[0][description]" rows="2" placeholder="e.g. From 12:00 PM." required
                                       class="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition bg-slate-50/30">{{ $checkInDesc }}</textarea>
                         </div>
 
@@ -292,115 +292,6 @@
                             <textarea id="core-rule-checkout" name="hotel_rules[1][description]" rows="2" placeholder="e.g. Until 11:00 AM." required
                                       class="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition bg-slate-50/30">{{ $checkOutDesc }}</textarea>
                         </div>
-
-                        <!-- 3. Cancellation -->
-                        <div class="p-3 bg-white border border-slate-200/80 rounded-xl space-y-1.5 shadow-xs">
-                            <div class="flex items-center justify-between">
-                                <span class="text-[11px] font-bold text-slate-800 flex items-center gap-1.5">
-                                    <i class="fa-solid fa-file-contract text-amber-500 text-[10px]"></i> 3. Cancellation
-                                </span>
-                                <span class="text-[9px] font-semibold text-slate-400 uppercase tracking-wider">Default</span>
-                            </div>
-                            <input type="hidden" name="hotel_rules[2][title]" value="Cancellation">
-                            <textarea id="core-rule-cancellation" name="hotel_rules[2][description]" rows="2" placeholder="e.g. Cancellation and prepayment policies..." required
-                                      class="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition bg-slate-50/30">{{ $cancellationDesc }}</textarea>
-                        </div>
-
-                        <!-- 4. Pets -->
-                        <div class="p-3 bg-white border border-slate-200/80 rounded-xl space-y-1.5 shadow-xs">
-                            <div class="flex items-center justify-between">
-                                <span class="text-[11px] font-bold text-slate-800 flex items-center gap-1.5">
-                                    <i class="fa-solid fa-paw text-orange-500 text-[10px]"></i> 4. Pets
-                                </span>
-                                <span class="text-[9px] font-semibold text-slate-400 uppercase tracking-wider">Default</span>
-                            </div>
-                            <input type="hidden" name="hotel_rules[3][title]" value="Pets">
-                            <textarea id="core-rule-pets" name="hotel_rules[3][description]" rows="2" placeholder="e.g. Pets are not allowed..." required
-                                      class="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition bg-slate-50/30">{{ $petsDesc }}</textarea>
-                        </div>
-
-                        <!-- 5. Accepted Payment (Full width on md) -->
-                        <div class="p-3.5 bg-white border border-slate-200/80 rounded-xl space-y-2.5 shadow-xs md:col-span-2">
-                            <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-2">
-                                <div class="flex items-center gap-2">
-                                    <span class="text-[11px] font-bold text-slate-800 flex items-center gap-1.5">
-                                        <i class="fa-solid fa-credit-card text-emerald-500 text-[10px]"></i> 5. Accepted Payment
-                                    </span>
-                                    <span class="px-2 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200/60 rounded-full text-[9px] font-bold">Choose Payment Modes</span>
-                                </div>
-                            </div>
-
-                            <input type="hidden" name="hotel_rules[4][title]" value="Accepted Payment">
-                            <input type="hidden" id="core-rule-payment" name="hotel_rules[4][description]" value="{{ $paymentDesc }}">
-
-                            <!-- Interactive Payment Option Chips with Icons -->
-                            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2 pt-0.5">
-                                <!-- 1. Cards -->
-                                <label class="payment-chip-label relative flex flex-col items-center justify-center p-2.5 rounded-xl border-2 cursor-pointer transition select-none group" id="chip-card-container">
-                                    <input type="checkbox" id="pay-opt-cards" class="sr-only payment-toggle-input" onchange="updatePaymentDescription()">
-                                    <div class="w-7 h-7 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center mb-1 group-hover:scale-110 transition-transform">
-                                        <i class="fa-solid fa-credit-card text-xs"></i>
-                                    </div>
-                                    <span class="text-[11px] font-bold text-slate-800 text-center">Cards</span>
-                                    <span class="text-[8px] text-slate-400 text-center">Visa, Master, RuPay</span>
-                                    <div class="check-badge absolute top-1.5 right-1.5 w-3.5 h-3.5 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[7px] opacity-0 transition-opacity">
-                                        <i class="fa-solid fa-check"></i>
-                                    </div>
-                                </label>
-
-                                <!-- 2. UPI -->
-                                <label class="payment-chip-label relative flex flex-col items-center justify-center p-2.5 rounded-xl border-2 cursor-pointer transition select-none group" id="chip-upi-container">
-                                    <input type="checkbox" id="pay-opt-upi" class="sr-only payment-toggle-input" onchange="updatePaymentDescription()">
-                                    <div class="w-7 h-7 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center mb-1 group-hover:scale-110 transition-transform">
-                                        <i class="fa-solid fa-qrcode text-xs"></i>
-                                    </div>
-                                    <span class="text-[11px] font-bold text-slate-800 text-center">UPI / QR</span>
-                                    <span class="text-[8px] text-slate-400 text-center">GPay, PhonePe, Paytm</span>
-                                    <div class="check-badge absolute top-1.5 right-1.5 w-3.5 h-3.5 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[7px] opacity-0 transition-opacity">
-                                        <i class="fa-solid fa-check"></i>
-                                    </div>
-                                </label>
-
-                                <!-- 3. Net Banking -->
-                                <label class="payment-chip-label relative flex flex-col items-center justify-center p-2.5 rounded-xl border-2 cursor-pointer transition select-none group" id="chip-netbanking-container">
-                                    <input type="checkbox" id="pay-opt-netbanking" class="sr-only payment-toggle-input" onchange="updatePaymentDescription()">
-                                    <div class="w-7 h-7 rounded-full bg-sky-50 text-sky-600 flex items-center justify-center mb-1 group-hover:scale-110 transition-transform">
-                                        <i class="fa-solid fa-building-columns text-xs"></i>
-                                    </div>
-                                    <span class="text-[11px] font-bold text-slate-800 text-center">Net Banking</span>
-                                    <span class="text-[8px] text-slate-400 text-center">All Indian Banks</span>
-                                    <div class="check-badge absolute top-1.5 right-1.5 w-3.5 h-3.5 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[7px] opacity-0 transition-opacity">
-                                        <i class="fa-solid fa-check"></i>
-                                    </div>
-                                </label>
-
-                                <!-- 4. Cash -->
-                                <label class="payment-chip-label relative flex flex-col items-center justify-center p-2.5 rounded-xl border-2 cursor-pointer transition select-none group" id="chip-cash-container">
-                                    <input type="checkbox" id="pay-opt-cash" class="sr-only payment-toggle-input" onchange="updatePaymentDescription()">
-                                    <div class="w-7 h-7 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mb-1 group-hover:scale-110 transition-transform">
-                                        <i class="fa-solid fa-money-bill-wave text-xs"></i>
-                                    </div>
-                                    <span class="text-[11px] font-bold text-slate-800 text-center">Cash Payment</span>
-                                    <span class="text-[8px] text-slate-400 text-center">Pay at Property</span>
-                                    <div class="check-badge absolute top-1.5 right-1.5 w-3.5 h-3.5 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[7px] opacity-0 transition-opacity">
-                                        <i class="fa-solid fa-check"></i>
-                                    </div>
-                                </label>
-
-                                <!-- 5. Digital Wallets -->
-                                <label class="payment-chip-label relative flex flex-col items-center justify-center p-2.5 rounded-xl border-2 cursor-pointer transition select-none group" id="chip-wallets-container">
-                                    <input type="checkbox" id="pay-opt-wallets" class="sr-only payment-toggle-input" onchange="updatePaymentDescription()">
-                                    <div class="w-7 h-7 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center mb-1 group-hover:scale-110 transition-transform">
-                                        <i class="fa-solid fa-wallet text-xs"></i>
-                                    </div>
-                                    <span class="text-[11px] font-bold text-slate-800 text-center">Wallets</span>
-                                    <span class="text-[8px] text-slate-400 text-center">Mobikwik, Amazon</span>
-                                    <div class="check-badge absolute top-1.5 right-1.5 w-3.5 h-3.5 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[7px] opacity-0 transition-opacity">
-                                        <i class="fa-solid fa-check"></i>
-                                    </div>
-                                </label>
-                            </div>
-                        </div>
                     </div>
                 </div>
 
@@ -411,10 +302,27 @@
                             <span class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
                                 <i class="fa-solid fa-circle-plus text-primary text-xs"></i> Additional Custom Rules <span class="text-slate-400 font-normal text-[10px]">(Optional for this Hotel)</span>
                             </span>
-                            <p class="text-[10px] text-slate-400">Add custom rules specific to this hotel (e.g. Smoking Policy, Child Policy, Quiet Hours, ID Requirement, etc.).</p>
+                            <p class="text-[10px] text-slate-400">Add custom rules specific to this hotel (e.g. Cancellation, Pets, Payment, Smoking Policy, Child Policy).</p>
                         </div>
                         <button type="button" onclick="addCustomRule()" class="px-3 py-1 bg-blue-50 hover:bg-blue-100 text-primary border border-blue-200 rounded-lg text-[10px] font-bold transition flex items-center gap-1.5 shadow-sm">
                             <i class="fa-solid fa-plus text-[9px]"></i> Add Custom Rule
+                        </button>
+                    </div>
+
+                    <!-- Quick suggestions -->
+                    <div class="flex items-center flex-wrap gap-1.5 pt-0.5">
+                        <span class="text-[10px] text-slate-400 font-medium">Quick suggestions:</span>
+                        <button type="button" onclick="addCustomRule('Cancellation', 'Cancellation and prepayment policies vary according to room type. Free cancellation up to 48 hours before check-in.')" class="px-2 py-0.5 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-md text-[10px] font-medium transition flex items-center gap-1">
+                            <i class="fa-solid fa-plus text-[8px] text-slate-400"></i> Cancellation
+                        </button>
+                        <button type="button" onclick="addCustomRule('Pets', 'Pets are not allowed in the hotel premises unless prior arrangement has been made.')" class="px-2 py-0.5 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-md text-[10px] font-medium transition flex items-center gap-1">
+                            <i class="fa-solid fa-plus text-[8px] text-slate-400"></i> Pets
+                        </button>
+                        <button type="button" onclick="addCustomRule('Accepted Payment', 'Credit/Debit Cards (Visa, MasterCard), Net Banking, UPI, and Cash are accepted.')" class="px-2 py-0.5 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-md text-[10px] font-medium transition flex items-center gap-1">
+                            <i class="fa-solid fa-plus text-[8px] text-slate-400"></i> Accepted Payment
+                        </button>
+                        <button type="button" onclick="addCustomRule('Smoking', 'Smoking is strictly prohibited inside the rooms and indoor public areas.')" class="px-2 py-0.5 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-md text-[10px] font-medium transition flex items-center gap-1">
+                            <i class="fa-solid fa-plus text-[8px] text-slate-400"></i> Smoking
                         </button>
                     </div>
 
@@ -423,7 +331,7 @@
                         @php
                             $cTitle = is_array($customRule) ? ($customRule['title'] ?? '') : '';
                             $cDesc = is_array($customRule) ? ($customRule['description'] ?? '') : (string)$customRule;
-                            $cNumber = $cIdx + 5;
+                            $cNumber = $cIdx + 2;
                         @endphp
                         <div class="p-3 bg-white border border-slate-200 rounded-xl space-y-2 relative group shadow-sm" id="custom-rule-row-{{ $cNumber }}">
                             <div class="flex items-center justify-between border-b border-slate-100 pb-1.5">
@@ -450,7 +358,7 @@
                         </div>
                         @empty
                         <div id="no-custom-rules-msg" class="p-4 bg-slate-50/50 border border-dashed border-slate-200 rounded-xl text-center text-xs text-slate-400">
-                            <i class="fa-solid fa-circle-info mr-1 text-slate-400"></i> No extra custom rules added. Fixed default rules above will apply. Click "+ Add Custom Rule" to add hotel-specific policies.
+                            <i class="fa-solid fa-circle-info mr-1 text-slate-400"></i> No extra custom rules added. Only check-in and check-out timings will be displayed. Click "+ Add Custom Rule" or choose a suggestion to add custom policies.
                         </div>
                         @endforelse
                     </div>
@@ -734,10 +642,24 @@
 
 @push('scripts')
 <script>
-    let customRuleCounter = {{ count($customRules) + 5 }};
+    let customRuleCounter = {{ count($customRules) + 2 }};
     let amenityCounter = {{ count($commonAmenities) }};
     let roomCounter = {{ count($roomTypes) }};
     let localFileCounter = 0;
+
+    function updateRuleTimings() {
+        const inTime = document.getElementById('check_in_time')?.value || '12:00 PM';
+        const outTime = document.getElementById('check_out_time')?.value || '11:00 AM';
+        const checkInEl = document.getElementById('core-rule-checkin');
+        const checkOutEl = document.getElementById('core-rule-checkout');
+
+        if (checkInEl && (!checkInEl.dataset.touched || checkInEl.value.startsWith('From '))) {
+            checkInEl.value = `From ${inTime}.`;
+        }
+        if (checkOutEl && (!checkOutEl.dataset.touched || checkOutEl.value.startsWith('Until '))) {
+            checkOutEl.value = `Until ${outTime}.`;
+        }
+    }
 
     function syncLiveSummary() {
         const nameVal = document.getElementById('name')?.value || 'New Hotel Property';
@@ -820,7 +742,7 @@
             } else {
                 container.innerHTML = `
                     <div id="no-custom-rules-msg" class="p-4 bg-slate-50/50 border border-dashed border-slate-200 rounded-xl text-center text-xs text-slate-400">
-                        <i class="fa-solid fa-circle-info mr-1 text-slate-400"></i> No extra custom rules added. Fixed default rules above will apply. Click "+ Add Custom Rule" to add hotel-specific policies.
+                        <i class="fa-solid fa-circle-info mr-1 text-slate-400"></i> No extra custom rules added. Only check-in and check-out timings will be displayed. Click "+ Add Custom Rule" or choose a suggestion to add custom policies.
                     </div>
                 `;
             }
@@ -832,143 +754,17 @@
         }
     }
 
-    function initPaymentOptions() {
-        const hiddenInput = document.getElementById('core-rule-payment');
-        const desc = hiddenInput ? hiddenInput.value.toLowerCase() : '';
-
-        const hasCards = desc.includes('card') || desc.includes('visa') || desc.includes('master');
-        const hasUpi = desc.includes('upi') || desc.includes('gpay') || desc.includes('paytm');
-        const hasNetbanking = desc.includes('net banking') || desc.includes('bank');
-        const hasCash = desc.includes('cash') && !desc.includes('no cash');
-        const hasWallets = desc.includes('wallet');
-
-        const isBlank = !hasCards && !hasUpi && !hasNetbanking && !hasCash && !hasWallets;
-
-        const cardsEl = document.getElementById('pay-opt-cards');
-        const upiEl = document.getElementById('pay-opt-upi');
-        const netbankingEl = document.getElementById('pay-opt-netbanking');
-        const cashEl = document.getElementById('pay-opt-cash');
-        const walletsEl = document.getElementById('pay-opt-wallets');
-
-        if (cardsEl) cardsEl.checked = isBlank ? true : hasCards;
-        if (upiEl) upiEl.checked = isBlank ? true : hasUpi;
-        if (netbankingEl) netbankingEl.checked = isBlank ? true : hasNetbanking;
-        if (cashEl) cashEl.checked = isBlank ? true : hasCash;
-        if (walletsEl) walletsEl.checked = isBlank ? false : hasWallets;
-
-        refreshPaymentChipStyles();
-    }
-
-    function refreshPaymentChipStyles() {
-        const chips = [
-            { id: 'pay-opt-cards', container: 'chip-card-container', icon: '<i class="fa-brands fa-cc-visa text-blue-600" title="Visa"></i><i class="fa-brands fa-cc-mastercard text-orange-500" title="MasterCard"></i>' },
-            { id: 'pay-opt-upi', container: 'chip-upi-container', icon: '<i class="fa-solid fa-qrcode text-indigo-600" title="UPI"></i>' },
-            { id: 'pay-opt-netbanking', container: 'chip-netbanking-container', icon: '<i class="fa-solid fa-building-columns text-sky-600" title="Net Banking"></i>' },
-            { id: 'pay-opt-cash', container: 'chip-cash-container', icon: '<i class="fa-solid fa-money-bill-wave text-emerald-600" title="Cash"></i>' },
-            { id: 'pay-opt-wallets', container: 'chip-wallets-container', icon: '<i class="fa-solid fa-wallet text-amber-500" title="Wallets"></i>' }
-        ];
-
-        const iconsContainer = document.getElementById('payment-live-icons');
-        let activeIconsHtml = '';
-
-        chips.forEach(c => {
-            const input = document.getElementById(c.id);
-            const container = document.getElementById(c.container);
-            if (!input || !container) return;
-
-            const checkBadge = container.querySelector('.check-badge');
-
-            if (input.checked) {
-                container.classList.add('border-emerald-500', 'bg-emerald-50/30', 'shadow-xs');
-                container.classList.remove('border-slate-200', 'bg-white', 'opacity-50');
-                if (checkBadge) checkBadge.classList.remove('opacity-0');
-                activeIconsHtml += c.icon;
-            } else {
-                container.classList.remove('border-emerald-500', 'bg-emerald-50/30', 'shadow-xs');
-                container.classList.add('border-slate-200', 'bg-white', 'opacity-50');
-                if (checkBadge) checkBadge.classList.add('opacity-0');
-            }
-        });
-
-        if (iconsContainer) {
-            iconsContainer.innerHTML = activeIconsHtml;
-        }
-    }
-
-    function updatePaymentDescription() {
-        const cards = document.getElementById('pay-opt-cards')?.checked;
-        const upi = document.getElementById('pay-opt-upi')?.checked;
-        const netbanking = document.getElementById('pay-opt-netbanking')?.checked;
-        const cash = document.getElementById('pay-opt-cash')?.checked;
-        const wallets = document.getElementById('pay-opt-wallets')?.checked;
-
-        const parts = [];
-        if (cards) parts.push('Credit/Debit Cards (Visa, MasterCard)');
-        if (netbanking) parts.push('Net Banking');
-        if (upi) parts.push('UPI');
-        if (wallets) parts.push('Digital Wallets');
-        if (cash) parts.push('Cash');
-
-        let text = '';
-        if (parts.length === 0) {
-            text = 'Prepaid online payment only.';
-        } else if (parts.length === 1) {
-            text = `${parts[0]} is accepted.`;
-        } else {
-            const last = parts.pop();
-            text = `${parts.join(', ')}, and ${last} are accepted.`;
-        }
-
-        const hiddenInput = document.getElementById('core-rule-payment');
-        const previewText = document.getElementById('payment-live-preview-text');
-
-        if (hiddenInput) hiddenInput.value = text;
-        if (previewText) previewText.innerText = text;
-
-        refreshPaymentChipStyles();
-    }
-
-    function setPaymentPreset(type) {
-        if (type === 'all') {
-            if (document.getElementById('pay-opt-cards')) document.getElementById('pay-opt-cards').checked = true;
-            if (document.getElementById('pay-opt-upi')) document.getElementById('pay-opt-upi').checked = true;
-            if (document.getElementById('pay-opt-netbanking')) document.getElementById('pay-opt-netbanking').checked = true;
-            if (document.getElementById('pay-opt-cash')) document.getElementById('pay-opt-cash').checked = true;
-            if (document.getElementById('pay-opt-wallets')) document.getElementById('pay-opt-wallets').checked = false;
-        } else if (type === 'cashless') {
-            if (document.getElementById('pay-opt-cards')) document.getElementById('pay-opt-cards').checked = true;
-            if (document.getElementById('pay-opt-upi')) document.getElementById('pay-opt-upi').checked = true;
-            if (document.getElementById('pay-opt-netbanking')) document.getElementById('pay-opt-netbanking').checked = true;
-            if (document.getElementById('pay-opt-cash')) document.getElementById('pay-opt-cash').checked = false;
-            if (document.getElementById('pay-opt-wallets')) document.getElementById('pay-opt-wallets').checked = true;
-        } else if (type === 'upi_cash') {
-            if (document.getElementById('pay-opt-cards')) document.getElementById('pay-opt-cards').checked = false;
-            if (document.getElementById('pay-opt-upi')) document.getElementById('pay-opt-upi').checked = true;
-            if (document.getElementById('pay-opt-netbanking')) document.getElementById('pay-opt-netbanking').checked = false;
-            if (document.getElementById('pay-opt-cash')) document.getElementById('pay-opt-cash').checked = true;
-            if (document.getElementById('pay-opt-wallets')) document.getElementById('pay-opt-wallets').checked = false;
-        } else if (type === 'cards_upi') {
-            if (document.getElementById('pay-opt-cards')) document.getElementById('pay-opt-cards').checked = true;
-            if (document.getElementById('pay-opt-upi')) document.getElementById('pay-opt-upi').checked = true;
-            if (document.getElementById('pay-opt-netbanking')) document.getElementById('pay-opt-netbanking').checked = false;
-            if (document.getElementById('pay-opt-cash')) document.getElementById('pay-opt-cash').checked = false;
-            if (document.getElementById('pay-opt-wallets')) document.getElementById('pay-opt-wallets').checked = false;
-        }
-        updatePaymentDescription();
-    }
-
     async function resetCoreRuleDescriptions() {
         if (window.confirmDialog) {
             const confirmed = await window.confirmDialog({
                 title: 'Reset Default Rules',
-                message: 'Are you sure you want to reset the core rule descriptions to default values?',
+                message: 'Are you sure you want to reset check-in and check-out rule descriptions to their default timings?',
                 confirmText: 'Reset Rules',
-                type: 'warning',
-                warningText: 'Your current custom text for check-in, check-out, cancellation, and pets will be replaced.'
+                type: 'warning'
             });
             if (!confirmed) return;
         } else {
-            if (!confirm('Are you sure you want to reset the default rule descriptions?')) return;
+            if (!confirm('Are you sure you want to reset check-in and check-out rule descriptions?')) return;
         }
 
         const inTime = document.getElementById('check_in_time').value || '12:00 PM';
@@ -976,14 +772,15 @@
 
         const checkInEl = document.getElementById('core-rule-checkin');
         const checkOutEl = document.getElementById('core-rule-checkout');
-        const cancelEl = document.getElementById('core-rule-cancellation');
-        const petsEl = document.getElementById('core-rule-pets');
 
-        if (checkInEl) checkInEl.value = `From ${inTime}. Guests are required to show a valid government photo ID upon check-in.`;
-        if (checkOutEl) checkOutEl.value = `Until ${outTime}.`;
-        if (cancelEl) cancelEl.value = 'Cancellation and prepayment policies vary according to room type. Free cancellation up to 48 hours before check-in.';
-        if (petsEl) petsEl.value = 'Pets are not allowed in the hotel premises unless prior arrangement has been made.';
-        setPaymentPreset('all');
+        if (checkInEl) {
+            checkInEl.value = `From ${inTime}.`;
+            delete checkInEl.dataset.touched;
+        }
+        if (checkOutEl) {
+            checkOutEl.value = `Until ${outTime}.`;
+            delete checkOutEl.dataset.touched;
+        }
     }
 
     function addAmenity() {
@@ -1240,7 +1037,6 @@
     }
 
     document.addEventListener('DOMContentLoaded', function() {
-        initPaymentOptions();
         syncLiveSummary();
     });
 </script>

@@ -20,7 +20,7 @@
                     <li>
                         <div class="flex items-center">
                             <i class="fa-solid fa-chevron-right text-gray-500 text-[10px] mx-2"></i>
-                            <span class="text-saffron text-sm font-semibold">Refund Policy</span>
+                            <span class="text-[#0A4C95] text-sm font-semibold">Refund Policy</span>
                         </div>
                     </li>
                 </ol>
@@ -31,12 +31,12 @@
     {{-- Content Section --}}
     <section class="py-20 bg-white">
         <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 prose prose-lg prose-navy max-w-none">
-            <h2 class="text-2xl font-bold text-navy border-l-4 border-india-green pl-4 mb-6">Cancellation & Refund Policy</h2>
+            <h2 class="text-2xl font-bold text-navy border-l-4 border-[#0A4C95] pl-4 mb-6">Cancellation & Refund Policy</h2>
             <p class="text-gray-600 mb-8 leading-relaxed">
                 At Travel Shravel, we strive to ensure that you have a seamless travel experience. However, we understand that plans can change. This policy outlines the terms and conditions for cancellations and refunds for the services booked through our platform.
             </p>
 
-            <h2 class="text-2xl font-bold text-navy border-l-4 border-india-green pl-4 mb-6">General Terms</h2>
+            <h2 class="text-2xl font-bold text-navy border-l-4 border-[#0A4C95] pl-4 mb-6">General Terms</h2>
             <p class="text-gray-600 mb-8 leading-relaxed">
                 All cancellations must be communicated in writing to our customer support team. The date of receipt of your written cancellation request will be considered the official cancellation date.
             </p>
@@ -46,7 +46,7 @@
                 <li>Convenience fees or payment gateway charges applied during booking are generally non-refundable.</li>
             </ul>
 
-            <h2 class="text-2xl font-bold text-navy border-l-4 border-india-green pl-4 mb-6">Tour & Package Cancellations</h2>
+            <h2 class="text-2xl font-bold text-navy border-l-4 border-[#0A4C95] pl-4 mb-6">Tour & Package Cancellations</h2>
             <p class="text-gray-600 mb-8 leading-relaxed">
                 Cancellation charges for tour packages depend on the proximity to the departure date. Standard cancellation fees are as follows:
             </p>
@@ -60,7 +60,7 @@
                 <em>* Note: These are standard terms. Specific packages, particularly those involving flights or non-refundable hotel bookings, may have stricter cancellation policies. Please refer to your booking confirmation for specific details.</em>
             </p>
 
-            <h2 class="text-2xl font-bold text-navy border-l-4 border-india-green pl-4 mb-6">Flight & Hotel Bookings</h2>
+            <h2 class="text-2xl font-bold text-navy border-l-4 border-[#0A4C95] pl-4 mb-6">Flight & Hotel Bookings</h2>
             <p class="text-gray-600 mb-8 leading-relaxed">
                 For individual flight or hotel bookings, the cancellation policy of the respective airline or hotel property will apply. Travel Shravel may charge a nominal service fee for processing these cancellations on your behalf.
             </p>

@@ -18,12 +18,12 @@
                 <div>
                     <h1 class="text-3xl md:text-3xl leading-tight mb-2">{{ $car->name }}</h1>
                     <div class="flex items-center gap-4">
-                        <div class="flex text-gray-300 text-xs">
-                            <i class="fa-solid fa-star text-saffron"></i>
-                            <i class="fa-solid fa-star text-saffron"></i>
-                            <i class="fa-solid fa-star text-saffron"></i>
-                            <i class="fa-solid fa-star text-saffron"></i>
-                            <i class="fa-solid fa-star text-saffron"></i>
+                        <div class="flex text-amber-400 text-xs">
+                            <i class="fa-solid fa-star"></i>
+                            <i class="fa-solid fa-star"></i>
+                            <i class="fa-solid fa-star"></i>
+                            <i class="fa-solid fa-star"></i>
+                            <i class="fa-solid fa-star"></i>
                         </div>
                         <span class="text-gray-400 text-sm hover:text-navy cursor-pointer transition-colors hover:underline">View 0 reviews</span>
                     </div>
@@ -38,7 +38,7 @@
             <div class="flex flex-wrap items-center gap-6 mt-6">
                 @foreach($car->features as $feature)
                 <div class="flex items-center gap-2 text-sm text-gray-600">
-                    <i class="fa-solid fa-check text-red-500"></i>
+                    <i class="fa-solid fa-check text-[#0A4C95]"></i>
                     <span>{{ $feature }}</span>
                 </div>
                 @endforeach
@@ -130,7 +130,7 @@
                         <div class="bg-white border border-gray-100 rounded-2xl p-8 mb-8 shadow-sm">
                             <div class="flex flex-col md:flex-row items-center gap-12">
                                 <div class="text-center md:border-r md:border-gray-100 md:pr-12">
-                                    <div class="text-5xl font-semibold text-[#5D99FF] mb-2">0<span class="text-2xl text-gray-300 font-normal">/5</span></div>
+                                    <div class="text-5xl font-semibold text-[#0A4C95] mb-2">0<span class="text-2xl text-gray-300 font-normal">/5</span></div>
                                     <div class="text-lg font-semibold text-navy mb-1">Not Rated</div>
                                     <p class="text-[11px] text-gray-400">Based on 0 review</p>
                                 </div>
@@ -164,13 +164,13 @@
                         {{-- Booking Widget --}}
                         <div class="bg-white rounded-xl border border-gray-100 shadow-[0_8px_30px_rgb(0,0,0,0.04)] overflow-hidden">
                             {{-- Price Header --}}
-                            <div class="bg-[#5D99FF] p-6 text-white">
+                            <div class="bg-[#0A4C95] p-6 text-white">
                                 <p class="text-[13px] opacity-90 mb-1">from <span class="text-2xl font-bold ml-1">₹{{ number_format($car->price, 2) }}</span> /day</p>
                             </div>
 
                             {{-- Tab Switcher --}}
                             <div class="flex border-b border-gray-100 bg-white">
-                                <button class="flex-1 py-4 text-[11px] font-bold tracking-widest text-[#5D99FF] border-b-2 border-[#5D99FF]">BOOK</button>
+                                <button class="flex-1 py-4 text-[11px] font-bold tracking-widest text-[#0A4C95] border-b-2 border-[#0A4C95]">BOOK</button>
                                 <button class="flex-1 py-4 text-[11px] font-bold tracking-widest text-gray-400 border-b-2 border-transparent hover:text-gray-600">INQUIRY</button>
                             </div>
 
@@ -202,7 +202,7 @@
                                     </div>
                                 </div>
 
-                                <button class="w-full mt-4 py-3.5 bg-[#5D99FF] text-white font-semibold rounded-lg hover:bg-blue-500 transition-colors text-sm tracking-wide">
+                                <button class="w-full mt-4 py-3.5 bg-[#0A4C95] hover:bg-[#083B77] text-white font-semibold rounded-xl shadow-lg shadow-[#0A4C95]/20 transition-all text-sm tracking-wide active:scale-95">
                                     BOOK NOW
                                 </button>
                             </div>
@@ -219,7 +219,7 @@
                                 <p class="text-xs text-gray-500 mt-0.5">Member Since Nov 2023</p>
                             </div>
                         </div>
-                        <button class="w-full py-3 bg-[#5D99FF] text-white font-semibold rounded-lg hover:bg-blue-500 transition-colors text-sm tracking-wide">
+                        <button class="w-full py-3.5 bg-white hover:bg-gray-50 text-[#0A4C95] border border-[#0A4C95]/30 font-semibold rounded-xl shadow-sm transition-all text-sm tracking-wide">
                             Ask a question
                         </button>
                     </div>

@@ -75,13 +75,10 @@ class Hotel extends Model
     public const CORE_RULE_TITLES = [
         'Check-in',
         'Check-out',
-        'Cancellation',
-        'Pets',
-        'Accepted Payment',
     ];
 
     /**
-     * Get default set of hotel rules.
+     * Get default set of hotel rules (Check-in and Check-out times only).
      */
     public static function defaultHotelRules(?string $checkInTime = '12:00 PM', ?string $checkOutTime = '11:00 AM'): array
     {
@@ -91,29 +88,17 @@ class Hotel extends Model
         return [
             [
                 'title' => 'Check-in',
-                'description' => "From {$inTime}. Guests are required to show a valid government photo ID upon check-in.",
+                'description' => "From {$inTime}.",
             ],
             [
                 'title' => 'Check-out',
                 'description' => "Until {$outTime}.",
             ],
-            [
-                'title' => 'Cancellation',
-                'description' => 'Cancellation and prepayment policies vary according to room type. Free cancellation up to 48 hours before check-in.',
-            ],
-            [
-                'title' => 'Pets',
-                'description' => 'Pets are not allowed in the hotel premises unless prior arrangement has been made.',
-            ],
-            [
-                'title' => 'Accepted Payment',
-                'description' => 'Credit/Debit Cards (Visa, MasterCard), Net Banking, UPI, and Cash are accepted.',
-            ],
         ];
     }
 
     /**
-     * Get the 5 core rules with saved descriptions or defaults.
+     * Get the core rules (Check-in and Check-out) with saved descriptions or defaults.
      */
     public function getCoreRulesAttribute(): array
     {

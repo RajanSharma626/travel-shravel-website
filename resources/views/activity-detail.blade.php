@@ -18,12 +18,12 @@
                 <div>
                     <h1 class="text-3xl md:text-3xl leading-tight mb-3">{{ $activity->title }}</h1>
                     <div class="flex items-center gap-4">
-                        <span class="px-3 py-1 bg-india-green/10 text-india-green text-xs font-semibold rounded-lg uppercase tracking-wider">Activity</span>
+                        <span class="px-3 py-1 bg-blue-50 text-[#0A4C95] border border-blue-100 text-xs font-semibold rounded-full uppercase tracking-wider">Activity</span>
                         <div class="flex items-center gap-2 text-gray-500 text-sm">
-                            <i class="fa-solid fa-location-dot text-india-green"></i>
+                            <i class="fa-solid fa-location-dot text-[#0A4C95]"></i>
                             <span>{{ $activity->location }}</span>
                         </div>
-                        <div class="flex text-saffron text-xs ml-2">
+                        <div class="flex text-amber-400 text-xs ml-2">
                             <i class="fa-solid fa-star"></i>
                             <i class="fa-solid fa-star"></i>
                             <i class="fa-solid fa-star"></i>
@@ -66,10 +66,10 @@
                 {{-- Controls --}}
                 @if(count($slides) > 1)
                 <div class="absolute inset-0 flex items-center justify-between px-4 sm:px-6 pointer-events-none transition-opacity duration-300">
-                    <button onclick="prevSlide()" class="w-10 h-10 rounded-full bg-white/90 backdrop-blur flex items-center justify-center text-navy shadow-sm pointer-events-auto hover:bg-india-green hover:text-white transition-all focus:outline-none" aria-label="Previous Slide">
+                    <button onclick="prevSlide()" class="w-10 h-10 rounded-full bg-white/90 backdrop-blur flex items-center justify-center text-navy shadow-sm pointer-events-auto hover:bg-[#0A4C95] hover:text-white transition-all focus:outline-none" aria-label="Previous Slide">
                         <i class="fa-solid fa-chevron-left text-sm"></i>
                     </button>
-                    <button onclick="nextSlide()" class="w-10 h-10 rounded-full bg-white/90 backdrop-blur flex items-center justify-center text-navy shadow-sm pointer-events-auto hover:bg-india-green hover:text-white transition-all focus:outline-none" aria-label="Next Slide">
+                    <button onclick="nextSlide()" class="w-10 h-10 rounded-full bg-white/90 backdrop-blur flex items-center justify-center text-navy shadow-sm pointer-events-auto hover:bg-[#0A4C95] hover:text-white transition-all focus:outline-none" aria-label="Next Slide">
                         <i class="fa-solid fa-chevron-right text-sm"></i>
                     </button>
                 </div>
@@ -128,7 +128,7 @@
                     {{-- Description --}}
                     <div>
                         <h2 class="text-2xl font-semibold text-navy mb-6 flex items-center gap-3">
-                            <span class="w-2 h-8 bg-india-green rounded-full"></span>
+                            <span class="w-2 h-8 bg-[#0A4C95] rounded-full"></span>
                             Description
                         </h2>
                         <div class="text-gray-600 leading-relaxed text-[15px] space-y-6">
@@ -140,7 +140,7 @@
                     @if(!empty($activity->highlights) && is_array($activity->highlights))
                     <div>
                         <h2 class="text-2xl font-semibold text-navy mb-8 flex items-center gap-3">
-                            <span class="w-2 h-8 bg-india-green rounded-full"></span>
+                            <span class="w-2 h-8 bg-[#0A4C95] rounded-full"></span>
                             Highlights
                         </h2>
                         <ul class="space-y-4">
@@ -205,7 +205,7 @@
 
                             {{-- Tab Switcher --}}
                             <div class="flex border-b border-gray-100">
-                                <button onclick="switchTab('book')" id="tab-book" class="flex-1 py-4 text-xs font-bold tracking-widest text-saffron border-b-2 border-saffron transition-all">BOOK</button>
+                                <button onclick="switchTab('book')" id="tab-book" class="flex-1 py-4 text-xs font-bold tracking-widest text-[#0A4C95] border-b-2 border-[#0A4C95] transition-all">BOOK</button>
                                 <button onclick="switchTab('inquiry')" id="tab-inquiry" class="flex-1 py-4 text-xs font-bold tracking-widest text-gray-400 border-b-2 border-transparent hover:text-gray-600 transition-all">INQUIRY</button>
                             </div>
 
@@ -285,30 +285,30 @@
                                 <div class="space-y-4">
                                     <div class="relative">
                                         <p class="text-[11px] text-gray-400 mb-1">Name *</p>
-                                        <input type="text" class="w-full bg-transparent border-b border-gray-200 focus:border-india-green outline-none py-2 text-[15px] text-gray-700">
+                                        <input type="text" class="w-full bg-transparent border-b border-gray-200 focus:border-[#0A4C95] outline-none py-2 text-[15px] text-gray-700">
                                     </div>
                                     <div class="relative">
                                         <p class="text-[11px] text-gray-400 mb-1">Email *</p>
-                                        <input type="email" class="w-full bg-transparent border-b border-gray-200 focus:border-india-green outline-none py-2 text-[15px] text-gray-700">
+                                        <input type="email" class="w-full bg-transparent border-b border-gray-200 focus:border-[#0A4C95] outline-none py-2 text-[15px] text-gray-700">
                                     </div>
                                     <div class="relative">
                                         <p class="text-[11px] text-gray-400 mb-1">Phone *</p>
-                                        <input type="tel" class="w-full bg-transparent border-b border-gray-200 focus:border-india-green outline-none py-2 text-[15px] text-gray-700">
+                                        <input type="tel" class="w-full bg-transparent border-b border-gray-200 focus:border-[#0A4C95] outline-none py-2 text-[15px] text-gray-700">
                                     </div>
                                     <div class="relative">
                                         <p class="text-[11px] text-gray-400 mb-1">Note *</p>
-                                        <textarea rows="1" class="w-full bg-transparent border-b border-gray-200 focus:border-india-green outline-none py-2 text-[15px] text-gray-700 resize-none"></textarea>
+                                        <textarea rows="1" class="w-full bg-transparent border-b border-gray-200 focus:border-[#0A4C95] outline-none py-2 text-[15px] text-gray-700 resize-none"></textarea>
                                     </div>
                                 </div>
                                 <div class="flex justify-center pt-4">
-                                    <button class="w-full py-3 bg-navy text-white font-semibold rounded-xl shadow-lg hover:bg-navy/90 transition-all uppercase tracking-widest active:scale-95">
+                                    <button class="w-full py-3 bg-[#0A4C95] hover:bg-[#083B77] text-white font-semibold rounded-xl shadow-lg shadow-[#0A4C95]/20 transition-all uppercase tracking-widest active:scale-95">
                                         SEND
                                     </button>
                                 </div>
                             </div>
                             
                             {{-- Bottom Aesthetic Bar --}}
-                            <div class="h-1 bg-navy"></div>
+                            <div class="h-1 bg-[#0A4C95]"></div>
                         </div>
 
                         {{-- Owner / Hosted By --}}
@@ -319,7 +319,7 @@
                             <div>
                                 <p class="text-xs text-gray-400 uppercase tracking-widest font-semibold mb-1">Hosted By</p>
                                 <h4 class="text-lg font-bold text-navy">Travel Shravel</h4>
-                                <a href="#" class="text-sm text-india-green font-semibold mt-1 inline-block hover:underline">Ask a question</a>
+                                <a href="#" class="text-sm text-[#0A4C95] font-semibold mt-1 inline-block hover:underline">Ask a question</a>
                             </div>
                         </div>
 
@@ -436,7 +436,7 @@
                                             <span class="text-xs font-semibold text-gray-400">{{ $cat }}</span>
                                             <div class="flex gap-1 text-gray-200 text-sm">
                                                 @for($i=0; $i<5; $i++)
-                                                    <i class="fa-solid fa-star cursor-pointer hover:text-saffron transition-colors"></i>
+                                                    <i class="fa-solid fa-star cursor-pointer hover:text-amber-400 transition-colors"></i>
                                                 @endfor
                                             </div>
                                         </div>
@@ -585,16 +585,16 @@
             if (tab === 'book') {
                 bookContent.classList.remove('hidden');
                 inquiryContent.classList.add('hidden');
-                bookBtn.classList.add('text-saffron', 'border-saffron');
+                bookBtn.classList.add('text-[#0A4C95]', 'border-[#0A4C95]');
                 bookBtn.classList.remove('text-gray-400', 'border-transparent');
-                inquiryBtn.classList.remove('text-saffron', 'border-saffron');
+                inquiryBtn.classList.remove('text-[#0A4C95]', 'border-[#0A4C95]');
                 inquiryBtn.classList.add('text-gray-400', 'border-transparent');
             } else {
                 bookContent.classList.add('hidden');
                 inquiryContent.classList.remove('hidden');
-                inquiryBtn.classList.add('text-saffron', 'border-saffron');
+                inquiryBtn.classList.add('text-[#0A4C95]', 'border-[#0A4C95]');
                 inquiryBtn.classList.remove('text-gray-400', 'border-transparent');
-                bookBtn.classList.remove('text-saffron', 'border-saffron');
+                bookBtn.classList.remove('text-[#0A4C95]', 'border-[#0A4C95]');
                 bookBtn.classList.add('text-gray-400', 'border-transparent');
             }
         }

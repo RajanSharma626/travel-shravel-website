@@ -20,7 +20,7 @@
                     <li>
                         <div class="flex items-center">
                             <i class="fa-solid fa-chevron-right text-gray-500 text-[10px] mx-2"></i>
-                            <span class="text-saffron text-sm font-semibold">Terms & Conditions</span>
+                            <span class="text-[#0A4C95] text-sm font-semibold">Terms & Conditions</span>
                         </div>
                     </li>
                 </ol>
@@ -31,12 +31,12 @@
     {{-- Content Section --}}
     <section class="py-20 bg-white">
         <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 prose prose-lg prose-navy max-w-none">
-            <h2 class="text-2xl font-bold text-navy border-l-4 border-india-green pl-4 mb-6">Agreement to Terms</h2>
+            <h2 class="text-2xl font-bold text-navy border-l-4 border-[#0A4C95] pl-4 mb-6">Agreement to Terms</h2>
             <p class="text-gray-600 mb-8 leading-relaxed">
                 These Terms and Conditions constitute a legally binding agreement made between you, whether personally or on behalf of an entity (“you”) and Travel Shravel ("we," "us" or "our"), concerning your access to and use of our website as well as any other media form, media channel, mobile website or mobile application related, linked, or otherwise connected thereto (collectively, the “Site”).
             </p>
 
-            <h2 class="text-2xl font-bold text-navy border-l-4 border-india-green pl-4 mb-6">User Representations</h2>
+            <h2 class="text-2xl font-bold text-navy border-l-4 border-[#0A4C95] pl-4 mb-6">User Representations</h2>
             <p class="text-gray-600 mb-8 leading-relaxed">
                 By using the Site, you represent and warrant that: 
             </p>
@@ -48,12 +48,12 @@
                 <li>You will not access the Site through automated or non-human means, whether through a bot, script, or otherwise.</li>
             </ul>
 
-            <h2 class="text-2xl font-bold text-navy border-l-4 border-india-green pl-4 mb-6">Booking & Payments</h2>
+            <h2 class="text-2xl font-bold text-navy border-l-4 border-[#0A4C95] pl-4 mb-6">Booking & Payments</h2>
             <p class="text-gray-600 mb-8 leading-relaxed">
                 We accept various forms of payment for our services. When you book a travel product or service through our Site, you authorize us and our third-party payment processors to process your payment for the total amount of the booking, including any applicable taxes and fees. We reserve the right to correct any pricing errors on our Site and/or on pending reservations made under an incorrect price.
             </p>
 
-            <h2 class="text-2xl font-bold text-navy border-l-4 border-india-green pl-4 mb-6">Limitation of Liability</h2>
+            <h2 class="text-2xl font-bold text-navy border-l-4 border-[#0A4C95] pl-4 mb-6">Limitation of Liability</h2>
             <p class="text-gray-600 mb-8 leading-relaxed">
                 In no event will we or our directors, employees, or agents be liable to you or any third party for any direct, indirect, consequential, exemplary, incidental, special, or punitive damages, including lost profit, lost revenue, loss of data, or other damages arising from your use of the Site, even if we have been advised of the possibility of such damages.
             </p>

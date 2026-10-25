@@ -18,12 +18,12 @@
                 <div>
                     <h1 class="text-2xl sm:text-3xl lg:text-4xl font-libre-baskerville text-navy leading-tight mb-3">{{ $hotel->name }}</h1>
                     <div class="flex flex-wrap items-center gap-2.5 sm:gap-4">
-                        <span class="px-3 py-1 bg-saffron/10 text-saffron text-xs font-semibold rounded-lg uppercase tracking-wider">{{ $hotel->stars }} Stars</span>
+                        <span class="px-3 py-1 bg-blue-50 text-[#0A4C95] border border-blue-100 text-xs font-semibold rounded-full uppercase tracking-wider">{{ $hotel->stars }} Stars</span>
                         <div class="flex items-center gap-1.5 text-gray-500 text-xs sm:text-sm">
-                            <i class="fa-solid fa-location-dot text-saffron"></i>
+                            <i class="fa-solid fa-location-dot text-[#0A4C95]"></i>
                             <span>{{ $hotel->location }}</span>
                         </div>
-                        <div class="flex text-saffron text-xs">
+                        <div class="flex text-amber-400 text-xs">
                             @for($i = 1; $i <= 5; $i++)
                                 @if($i <= $hotel->stars)
                                     <i class="fa-solid fa-star"></i>
@@ -68,10 +68,10 @@
                 {{-- Controls --}}
                 @if(count($slides) > 1)
                 <div class="absolute inset-0 flex items-center justify-between px-4 sm:px-6 pointer-events-none transition-opacity duration-300">
-                    <button onclick="prevSlide()" class="w-10 h-10 rounded-full bg-white/90 backdrop-blur flex items-center justify-center text-navy shadow-sm pointer-events-auto hover:bg-india-green hover:text-white transition-all focus:outline-none" aria-label="Previous Slide">
+                    <button onclick="prevSlide()" class="w-10 h-10 rounded-full bg-white/90 backdrop-blur flex items-center justify-center text-navy shadow-sm pointer-events-auto hover:bg-[#0A4C95] hover:text-white transition-all focus:outline-none" aria-label="Previous Slide">
                         <i class="fa-solid fa-chevron-left text-sm"></i>
                     </button>
-                    <button onclick="nextSlide()" class="w-10 h-10 rounded-full bg-white/90 backdrop-blur flex items-center justify-center text-navy shadow-sm pointer-events-auto hover:bg-india-green hover:text-white transition-all focus:outline-none" aria-label="Next Slide">
+                    <button onclick="nextSlide()" class="w-10 h-10 rounded-full bg-white/90 backdrop-blur flex items-center justify-center text-navy shadow-sm pointer-events-auto hover:bg-[#0A4C95] hover:text-white transition-all focus:outline-none" aria-label="Next Slide">
                         <i class="fa-solid fa-chevron-right text-sm"></i>
                     </button>
                 </div>
@@ -130,7 +130,7 @@
                     {{-- Description --}}
                     <div>
                         <h2 class="text-2xl font-semibold text-navy mb-6 flex items-center gap-3">
-                            <span class="w-2 h-8 bg-india-green rounded-full"></span>
+                            <span class="w-2 h-8 bg-[#0A4C95] rounded-full"></span>
                             Description
                         </h2>
                         <div class="text-gray-600 leading-relaxed text-[15px] space-y-6">
@@ -143,7 +143,7 @@
                                 @endphp
                                 @if(!empty($topAmenityName))
                                 <li class="flex items-start gap-2">
-                                    <i class="fa-solid fa-circle-check text-india-green mt-1 text-xs"></i>
+                                    <i class="fa-solid fa-circle-check text-[#0A4C95] mt-1 text-xs"></i>
                                     <span>{{ $topAmenityName }}</span>
                                 </li>
                                 @endif
@@ -152,19 +152,19 @@
                             @else
                             <ul class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
                                 <li class="flex items-start gap-2">
-                                    <i class="fa-solid fa-circle-check text-india-green mt-1 text-xs"></i>
+                                    <i class="fa-solid fa-circle-check text-[#0A4C95] mt-1 text-xs"></i>
                                     <span>24/7 Front Desk Support</span>
                                 </li>
                                 <li class="flex items-start gap-2">
-                                    <i class="fa-solid fa-circle-check text-india-green mt-1 text-xs"></i>
+                                    <i class="fa-solid fa-circle-check text-[#0A4C95] mt-1 text-xs"></i>
                                     <span>Daily Housekeeping</span>
                                 </li>
                                 <li class="flex items-start gap-2">
-                                    <i class="fa-solid fa-circle-check text-india-green mt-1 text-xs"></i>
+                                    <i class="fa-solid fa-circle-check text-[#0A4C95] mt-1 text-xs"></i>
                                     <span>Concierge Services</span>
                                 </li>
                                 <li class="flex items-start gap-2">
-                                    <i class="fa-solid fa-circle-check text-india-green mt-1 text-xs"></i>
+                                    <i class="fa-solid fa-circle-check text-[#0A4C95] mt-1 text-xs"></i>
                                     <span>Airport Transfer Available</span>
                                 </li>
                             </ul>
@@ -175,7 +175,7 @@
                     {{-- Amenities --}}
                     <div>
                         <h2 class="text-2xl font-semibold text-navy mb-8 flex items-center gap-3">
-                            <span class="w-2 h-8 bg-india-green rounded-full"></span>
+                            <span class="w-2 h-8 bg-[#0A4C95] rounded-full"></span>
                             Amenities
                         </h2>
                         @php
@@ -231,7 +231,7 @@
                     {{-- Room Availability --}}
                     <div>
                         <h2 class="text-2xl font-semibold text-navy mb-8 flex items-center gap-3">
-                            <span class="w-2 h-8 bg-india-green rounded-full"></span>
+                            <span class="w-2 h-8 bg-[#0A4C95] rounded-full"></span>
                             Available Rooms
                         </h2>
                         @php
@@ -256,7 +256,7 @@
                                         : ($hotel->primary_image ?: 'https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=600&q=80'));
                                 $isSelected = ($index === 0);
                             @endphp
-                            <div id="room-card-{{ $index }}" class="room-card-item rounded-2xl border transition-all duration-300 overflow-hidden flex flex-col sm:flex-row group {{ $isSelected ? 'border-india-green ring-2 ring-india-green/20 bg-emerald-50/20 shadow-md' : 'border-gray-200 bg-gray-50/70 hover:shadow-lg' }}">
+                            <div id="room-card-{{ $index }}" class="room-card-item rounded-2xl border transition-all duration-300 overflow-hidden flex flex-col sm:flex-row group {{ $isSelected ? 'border-[#0A4C95] ring-2 ring-[#0A4C95]/20 bg-blue-50/20 shadow-md' : 'border-gray-200 bg-gray-50/70 hover:shadow-lg' }}">
                                 <div class="sm:w-1/3 h-48 sm:h-auto overflow-hidden relative">
                                     <img src="{{ $rImg }}" alt="{{ $rName }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
                                 </div>
@@ -264,15 +264,15 @@
                                     <div>
                                         <div class="flex items-start justify-between gap-2 mb-2">
                                             <h3 class="text-xl font-bold text-navy">{{ $rName }}</h3>
-                                            <span id="room-badge-{{ $index }}" class="room-selected-badge {{ $isSelected ? '' : 'hidden' }} px-2.5 py-1 bg-india-green text-white text-xs font-bold rounded-lg shadow-sm flex items-center gap-1.5 flex-shrink-0">
+                                            <span id="room-badge-{{ $index }}" class="room-selected-badge {{ $isSelected ? '' : 'hidden' }} px-2.5 py-1 bg-[#0A4C95] text-white text-xs font-bold rounded-lg shadow-sm flex items-center gap-1.5 flex-shrink-0">
                                                 <i class="fa-solid fa-circle-check text-xs"></i> Selected
                                             </span>
                                         </div>
                                         <p class="text-sm text-gray-500 mb-4">{{ $rDesc }}</p>
                                         <div class="flex flex-wrap gap-3 mb-4">
-                                            <span class="text-xs text-gray-500 flex items-center gap-1"><i class="fa-solid fa-user-group text-india-green"></i> {{ $rCapacity }}</span>
-                                            <span class="text-xs text-gray-500 flex items-center gap-1"><i class="fa-solid fa-bed text-india-green"></i> Premium Bedding</span>
-                                            <span class="text-xs text-gray-500 flex items-center gap-1"><i class="fa-solid fa-circle-check text-india-green"></i> Free Cancellation</span>
+                                            <span class="text-xs text-gray-500 flex items-center gap-1"><i class="fa-solid fa-user-group text-[#0A4C95]"></i> {{ $rCapacity }}</span>
+                                            <span class="text-xs text-gray-500 flex items-center gap-1"><i class="fa-solid fa-bed text-[#0A4C95]"></i> Premium Bedding</span>
+                                            <span class="text-xs text-gray-500 flex items-center gap-1"><i class="fa-solid fa-circle-check text-[#0A4C95]"></i> Free Cancellation</span>
                                         </div>
                                     </div>
                                     <div class="flex items-end justify-between mt-4 border-t border-gray-200/60 pt-4">
@@ -281,7 +281,7 @@
                                             <p class="text-xl font-bold text-navy">₹{{ number_format($rPrice, 2) }}</p>
                                         </div>
                                         <button type="button" id="room-btn-{{ $index }}" onclick="selectRoom({{ $index }}, '{{ addslashes($rName) }}', {{ $rPrice }})" 
-                                                class="room-select-btn px-6 py-2 rounded-xl text-sm font-semibold transition-all active:scale-95 flex items-center gap-1.5 {{ $isSelected ? 'bg-india-green text-white shadow-lg shadow-india-green/20 ring-2 ring-india-green/30' : 'bg-white hover:bg-india-green text-navy hover:text-white border border-gray-200 shadow-sm' }}">
+                                                class="room-select-btn px-6 py-2 rounded-xl text-sm font-semibold transition-all active:scale-95 flex items-center gap-1.5 {{ $isSelected ? 'bg-[#0A4C95] text-white shadow-lg shadow-[#0A4C95]/20 ring-2 ring-[#0A4C95]/30' : 'bg-white hover:bg-[#0A4C95] text-navy hover:text-white border border-gray-200 shadow-sm' }}">
                                             @if($isSelected)
                                                 <i class="fa-solid fa-circle-check"></i> Selected
                                             @else
@@ -302,7 +302,7 @@
                     @if(!empty($hotelRulesList) && count($hotelRulesList) > 0)
                     <div>
                         <h2 class="text-2xl font-semibold text-navy mb-8 flex items-center gap-3">
-                            <span class="w-2 h-8 bg-india-green rounded-full"></span>
+                            <span class="w-2 h-8 bg-[#0A4C95] rounded-full"></span>
                             Hotel Rules
                         </h2>
                         <div class="bg-gray-50 rounded-2xl p-8 border border-gray-100">
@@ -373,7 +373,7 @@
 
                             {{-- Tab Switcher --}}
                             <div class="flex border-b border-gray-100">
-                                <button onclick="switchTab('book')" id="tab-book" class="flex-1 py-4 text-xs font-bold tracking-widest text-saffron border-b-2 border-saffron transition-all">BOOK</button>
+                                <button onclick="switchTab('book')" id="tab-book" class="flex-1 py-4 text-xs font-bold tracking-widest text-[#0A4C95] border-b-2 border-[#0A4C95] transition-all">BOOK</button>
                                 <button onclick="switchTab('inquiry')" id="tab-inquiry" class="flex-1 py-4 text-xs font-bold tracking-widest text-gray-400 border-b-2 border-transparent hover:text-gray-600 transition-all">INQUIRY</button>
                             </div>
 
@@ -461,30 +461,30 @@
                                 <div class="space-y-4">
                                     <div class="relative">
                                         <p class="text-[11px] text-gray-400 mb-1">Name *</p>
-                                        <input type="text" placeholder="Enter your full name" class="w-full bg-transparent border-b border-gray-200 focus:border-india-green outline-none py-2 text-[15px] text-gray-700">
+                                        <input type="text" placeholder="Enter your full name" class="w-full bg-transparent border-b border-gray-200 focus:border-[#0A4C95] outline-none py-2 text-[15px] text-gray-700">
                                     </div>
                                     <div class="relative">
                                         <p class="text-[11px] text-gray-400 mb-1">Email *</p>
-                                        <input type="email" placeholder="name@example.com" class="w-full bg-transparent border-b border-gray-200 focus:border-india-green outline-none py-2 text-[15px] text-gray-700">
+                                        <input type="email" placeholder="name@example.com" class="w-full bg-transparent border-b border-gray-200 focus:border-[#0A4C95] outline-none py-2 text-[15px] text-gray-700">
                                     </div>
                                     <div class="relative">
                                         <p class="text-[11px] text-gray-400 mb-1">Phone *</p>
-                                        <input type="tel" placeholder="+91 98765 43210" class="w-full bg-transparent border-b border-gray-200 focus:border-india-green outline-none py-2 text-[15px] text-gray-700">
+                                        <input type="tel" placeholder="+91 98765 43210" class="w-full bg-transparent border-b border-gray-200 focus:border-[#0A4C95] outline-none py-2 text-[15px] text-gray-700">
                                     </div>
                                     <div class="relative">
                                         <p class="text-[11px] text-gray-400 mb-1">Message / Requirements *</p>
-                                        <textarea rows="2" placeholder="Tell us your travel dates or special requests..." class="w-full bg-transparent border-b border-gray-200 focus:border-india-green outline-none py-2 text-[15px] text-gray-700 resize-none"></textarea>
+                                        <textarea rows="2" placeholder="Tell us your travel dates or special requests..." class="w-full bg-transparent border-b border-gray-200 focus:border-[#0A4C95] outline-none py-2 text-[15px] text-gray-700 resize-none"></textarea>
                                     </div>
                                 </div>
                                 <div class="flex justify-center pt-4">
-                                    <button class="w-full py-3 bg-navy text-white font-semibold rounded-xl shadow-lg hover:bg-navy/90 transition-all uppercase tracking-widest active:scale-95">
+                                    <button class="w-full py-3 bg-[#0A4C95] hover:bg-[#083B77] text-white font-semibold rounded-xl shadow-lg shadow-[#0A4C95]/20 transition-all uppercase tracking-widest active:scale-95">
                                         SEND INQUIRY
                                     </button>
                                 </div>
                             </div>
                             
                             {{-- Bottom Aesthetic Bar --}}
-                            <div class="h-1 bg-navy"></div>
+                            <div class="h-1 bg-[#0A4C95]"></div>
                         </div>
 
                         {{-- Why Choose Us --}}
@@ -492,15 +492,15 @@
                             <h4 class="text-lg font-bold text-navy mb-6">Booking Guarantee</h4>
                             <ul class="space-y-4">
                                 <li class="flex items-center gap-3 text-sm text-gray-500">
-                                    <i class="fa-solid fa-headset text-india-green"></i>
+                                    <i class="fa-solid fa-headset text-[#0A4C95]"></i>
                                     <span>24/7 Dedicated Concierge Support</span>
                                 </li>
                                 <li class="flex items-center gap-3 text-sm text-gray-500">
-                                    <i class="fa-solid fa-shield-halved text-india-green"></i>
+                                    <i class="fa-solid fa-shield-halved text-[#0A4C95]"></i>
                                     <span>100% Verified Property Guarantee</span>
                                 </li>
                                 <li class="flex items-center gap-3 text-sm text-gray-500">
-                                    <i class="fa-solid fa-calendar-check text-india-green"></i>
+                                    <i class="fa-solid fa-calendar-check text-[#0A4C95]"></i>
                                     <span>Instant Confirmation & Booking Voucher</span>
                                 </li>
                             </ul>
@@ -522,7 +522,7 @@
                     <p class="text-xs text-gray-400">{{ $hotel->address ? $hotel->address . ', ' : '' }}{{ $hotel->city }}, {{ $hotel->state }}, {{ $hotel->country }}</p>
                 </div>
                 <div class="flex items-center gap-2 text-gray-500 text-sm">
-                    <i class="fa-solid fa-location-dot text-india-green"></i>
+                    <i class="fa-solid fa-location-dot text-[#0A4C95]"></i>
                     <span>{{ $hotel->location }}</span>
                 </div>
             </div>
@@ -592,7 +592,7 @@
             <div class="bg-white border border-gray-100 rounded-2xl p-8 md:p-12 mb-16 shadow-sm">
                 <div class="flex flex-col md:flex-row items-center gap-12">
                     <div class="text-center md:border-r md:border-gray-100 md:pr-12">
-                        <div class="text-6xl font-semibold text-india-green mb-2">{{ $hotel->stars >= 4 ? '4.8' : '4.5' }}<span class="text-2xl text-gray-300 font-normal">/5</span></div>
+                        <div class="text-6xl font-semibold text-[#0A4C95] mb-2">{{ $hotel->stars >= 4 ? '4.8' : '4.5' }}<span class="text-2xl text-gray-300 font-normal">/5</span></div>
                         <div class="text-xl font-semibold text-navy mb-1">{{ $hotel->stars >= 4 ? 'Excellent' : 'Very Good' }}</div>
                         <p class="text-xs text-gray-400">Based on verified traveler reviews</p>
                     </div>
@@ -601,7 +601,7 @@
                             <div class="flex items-center gap-4 text-xs font-medium">
                                 <span class="w-20 text-gray-500">{{ $bar[0] }}</span>
                                 <div class="flex-1 h-1.5 bg-gray-100 rounded-full overflow-hidden">
-                                    <div class="h-full bg-india-green rounded-full" style="width: {{ $bar[2] }}"></div>
+                                    <div class="h-full bg-[#0A4C95] rounded-full" style="width: {{ $bar[2] }}"></div>
                                 </div>
                                 <span class="w-6 text-gray-400 text-right">{{ $bar[1] }}%</span>
                             </div>
@@ -637,7 +637,7 @@
                                             <span class="text-xs font-semibold text-gray-400">{{ $cat }}</span>
                                             <div class="flex gap-1 text-gray-200 text-sm">
                                                 @for($i=0; $i<5; $i++)
-                                                    <i class="fa-solid fa-star cursor-pointer hover:text-saffron transition-colors"></i>
+                                                    <i class="fa-solid fa-star cursor-pointer hover:text-amber-400 transition-colors"></i>
                                                 @endfor
                                             </div>
                                         </div>
@@ -808,7 +808,7 @@
 
             // Reset all room cards and buttons
             document.querySelectorAll('.room-card-item').forEach(card => {
-                card.classList.remove('border-india-green', 'ring-2', 'ring-india-green/20', 'bg-emerald-50/20', 'shadow-md');
+                card.classList.remove('border-[#0A4C95]', 'ring-2', 'ring-[#0A4C95]/20', 'bg-blue-50/20', 'shadow-md');
                 card.classList.add('border-gray-200', 'bg-gray-50/70');
             });
 
@@ -817,8 +817,8 @@
             });
 
             document.querySelectorAll('.room-select-btn').forEach(btn => {
-                btn.classList.remove('bg-india-green', 'text-white', 'shadow-lg', 'shadow-india-green/20', 'ring-2', 'ring-india-green/30');
-                btn.classList.add('bg-white', 'hover:bg-india-green', 'text-navy', 'hover:text-white', 'border', 'border-gray-200', 'shadow-sm');
+                btn.classList.remove('bg-[#0A4C95]', 'text-white', 'shadow-lg', 'shadow-[#0A4C95]/20', 'ring-2', 'ring-[#0A4C95]/30');
+                btn.classList.add('bg-white', 'hover:bg-[#0A4C95]', 'text-navy', 'hover:text-white', 'border', 'border-gray-200', 'shadow-sm');
                 btn.innerHTML = 'Select Room';
             });
 
@@ -826,7 +826,7 @@
             const activeCard = document.getElementById(`room-card-${index}`);
             if (activeCard) {
                 activeCard.classList.remove('border-gray-200', 'bg-gray-50/70');
-                activeCard.classList.add('border-india-green', 'ring-2', 'ring-india-green/20', 'bg-emerald-50/20', 'shadow-md');
+                activeCard.classList.add('border-[#0A4C95]', 'ring-2', 'ring-[#0A4C95]/20', 'bg-blue-50/20', 'shadow-md');
             }
 
             const activeBadge = document.getElementById(`room-badge-${index}`);
@@ -836,8 +836,8 @@
 
             const activeBtn = document.getElementById(`room-btn-${index}`);
             if (activeBtn) {
-                activeBtn.classList.remove('bg-white', 'hover:bg-india-green', 'text-navy', 'hover:text-white', 'border', 'border-gray-200', 'shadow-sm');
-                activeBtn.classList.add('bg-india-green', 'text-white', 'shadow-lg', 'shadow-india-green/20', 'ring-2', 'ring-india-green/30');
+                activeBtn.classList.remove('bg-white', 'hover:bg-[#0A4C95]', 'text-navy', 'hover:text-white', 'border', 'border-gray-200', 'shadow-sm');
+                activeBtn.classList.add('bg-[#0A4C95]', 'text-white', 'shadow-lg', 'shadow-[#0A4C95]/20', 'ring-2', 'ring-[#0A4C95]/30');
                 activeBtn.innerHTML = '<i class="fa-solid fa-circle-check"></i> Selected';
             }
 
@@ -853,16 +853,16 @@
             if (tab === 'book') {
                 bookContent.classList.remove('hidden');
                 inquiryContent.classList.add('hidden');
-                bookBtn.classList.add('text-saffron', 'border-saffron');
+                bookBtn.classList.add('text-[#0A4C95]', 'border-[#0A4C95]');
                 bookBtn.classList.remove('text-gray-400', 'border-transparent');
-                inquiryBtn.classList.remove('text-saffron', 'border-saffron');
+                inquiryBtn.classList.remove('text-[#0A4C95]', 'border-[#0A4C95]');
                 inquiryBtn.classList.add('text-gray-400', 'border-transparent');
             } else {
                 bookContent.classList.add('hidden');
                 inquiryContent.classList.remove('hidden');
-                inquiryBtn.classList.add('text-saffron', 'border-saffron');
+                inquiryBtn.classList.add('text-[#0A4C95]', 'border-[#0A4C95]');
                 inquiryBtn.classList.remove('text-gray-400', 'border-transparent');
-                bookBtn.classList.remove('text-saffron', 'border-saffron');
+                bookBtn.classList.remove('text-[#0A4C95]', 'border-[#0A4C95]');
                 bookBtn.classList.add('text-gray-400', 'border-transparent');
             }
         }

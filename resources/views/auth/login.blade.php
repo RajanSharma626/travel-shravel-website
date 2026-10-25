@@ -23,9 +23,9 @@
                 <div>
                     <div class="relative group">
                         <input id="email" type="text" name="email" value="{{ old('email') }}" required autocomplete="username" autofocus
-                               class="block w-full px-5 py-3 rounded-xl bg-white border border-gray-200 text-navy font-medium placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-india-green/20 focus:border-india-green transition-all @error('email') border-red-500 @enderror"
+                               class="block w-full px-5 py-3 rounded-xl bg-white border border-gray-200 text-navy font-medium placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#0A4C95]/20 focus:border-[#0A4C95] transition-all @error('email') border-red-500 @enderror"
                                placeholder="Email or Username">
-                        <div class="absolute right-5 top-1/2 -translate-y-1/2 text-gray-300 group-focus-within:text-india-green transition-colors">
+                        <div class="absolute right-5 top-1/2 -translate-y-1/2 text-gray-300 group-focus-within:text-[#0A4C95] transition-colors">
                             <i class="fa-solid fa-envelope text-lg"></i>
                         </div>
                     </div>
@@ -38,9 +38,9 @@
                 <div>
                     <div class="relative group">
                         <input id="password" type="password" name="password" required autocomplete="current-password"
-                               class="block w-full px-5 py-3 rounded-xl bg-white border border-gray-200 text-navy font-medium placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-india-green/20 focus:border-india-green transition-all @error('password') border-red-500 @enderror"
+                               class="block w-full px-5 py-3 rounded-xl bg-white border border-gray-200 text-navy font-medium placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#0A4C95]/20 focus:border-[#0A4C95] transition-all @error('password') border-red-500 @enderror"
                                placeholder="Password">
-                        <div class="absolute right-5 top-1/2 -translate-y-1/2 text-gray-300 group-focus-within:text-india-green transition-colors">
+                        <div class="absolute right-5 top-1/2 -translate-y-1/2 text-gray-300 group-focus-within:text-[#0A4C95] transition-colors">
                             <i class="fa-solid fa-lock text-lg"></i>
                         </div>
                     </div>
@@ -53,14 +53,14 @@
                 <div class="flex items-center justify-between">
                     <div class="flex items-center">
                         <input id="remember" name="remember" type="checkbox" {{ old('remember') ? 'checked' : '' }}
-                               class="h-5 w-5 rounded border-gray-300 text-india-green focus:ring-india-green transition-all cursor-pointer">
+                               class="h-5 w-5 rounded border-gray-300 text-[#0A4C95] focus:ring-[#0A4C95] transition-all cursor-pointer">
                         <label for="remember" class="ml-3 block text-sm text-gray-500 font-semibold cursor-pointer">
                             Remember me
                         </label>
                     </div>
 
                     <div class="text-sm">
-                        <a href="{{ url('/forgot-password') }}" class="font-semibold text-navy hover:text-india-green transition-colors">
+                        <a href="{{ url('/forgot-password') }}" class="font-semibold text-navy hover:text-[#0A4C95] transition-colors">
                             Forgot Password?
                         </a>
                     </div>
@@ -68,7 +68,7 @@
 
                 <div>
                     <button type="submit" 
-                            class="w-full flex justify-center py-2 px-6 rounded-xl shadow-lg shadow-india-green/20 bg-india-green text-white  tracking-widest uppercase hover:bg-india-green/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-india-green transition-all active:scale-[0.98]">
+                            class="w-full flex justify-center py-2 px-6 rounded-xl shadow-lg shadow-[#0A4C95]/20 bg-[#0A4C95] text-white tracking-widest uppercase hover:bg-[#083B77] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#0A4C95] transition-all active:scale-[0.98]">
                         Log In
                     </button>
                 </div>
@@ -85,7 +85,7 @@
                 </div>
 
                 <div class="mt-6 flex justify-center">
-                    <a href="{{ url('/register') }}" class="text-navy font-semibold hover:text-india-green transition-colors flex items-center gap-2">
+                    <a href="{{ url('/register') }}" class="text-navy font-semibold hover:text-[#0A4C95] transition-colors flex items-center gap-2">
                         Create an account <i class="fa-solid fa-arrow-right text-[10px]"></i>
                     </a>    
                 </div>

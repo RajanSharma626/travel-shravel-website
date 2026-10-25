@@ -55,7 +55,7 @@
             width: 100% !important;
             height: 100% !important;
             border-radius: 9999px !important;
-            background-color: var(--color-india-green, #10B981) !important;
+            background-color: #0A4C95 !important;
             opacity: 0.75 !important;
         }
         .status-dot-static {
@@ -64,7 +64,7 @@
             width: 0.5rem !important;
             height: 0.5rem !important;
             border-radius: 9999px !important;
-            background-color: var(--color-india-green, #10B981) !important;
+            background-color: #0A4C95 !important;
         }
     </style>
 @endpush
@@ -82,7 +82,7 @@
 
         {{-- Hero Content --}}
         <div class="hero-content-shift relative w-full max-w-7xl px-4 sm:px-6 lg:px-8 text-center">
-            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-saffron/20 border border-saffron/30 text-white text-xs font-semibold tracking-wider uppercase mb-4 animate-pulse">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#0A4C95]/30 border border-[#0A4C95]/40 text-white text-xs font-semibold tracking-wider uppercase mb-4 animate-pulse">
                 <i class="fa-solid fa-ship text-[10px]"></i> Luxury Ocean Cruises
             </span>
             <h1 class="text-4xl md:text-5xl lg:text-6xl text-white font-libre-baskerville mb-4 drop-shadow-lg uppercase tracking-wide">
@@ -100,7 +100,7 @@
             {{-- Tab Header --}}
             <div class="form-header bg-gradient-to-r from-navy to-navy/90 px-8 py-5 border-b border-white/10 flex items-center justify-between">
                 <div class="flex items-center gap-3 text-white">
-                    <div class="w-10 h-10 rounded-xl bg-saffron/20 flex items-center justify-center text-saffron">
+                    <div class="w-10 h-10 rounded-xl bg-[#0A4C95]/20 flex items-center justify-center text-[#0A4C95]">
                         <i class="fa-solid fa-ship text-base"></i>
                     </div>
                     <div>
@@ -130,14 +130,14 @@
                     {{-- Cruise Line / Name of Cruise --}}
                     <div class="space-y-2">
                         <label for="cruise_name" class="text-xs font-semibold text-gray-700 tracking-wide uppercase flex items-center gap-1.5">
-                            <i class="fa-solid fa-anchor text-saffron text-[10px]"></i> Name of Cruise <span class="text-red-500">*</span>
+                            <i class="fa-solid fa-anchor text-[#0A4C95] text-[10px]"></i> Name of Cruise <span class="text-red-500">*</span>
                         </label>
                         <div class="relative">
                             <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">
                                 <i class="fa-solid fa-ship"></i>
                             </span>
                             <select id="cruise_name" name="cruise_name" required
-                                class="w-full pl-11 pr-10 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-saffron/20 focus:border-saffron transition-all appearance-none cursor-pointer">
+                                class="w-full pl-11 pr-10 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0A4C95]/20 focus:border-[#0A4C95] transition-all appearance-none cursor-pointer">
                                 <option value="Resorts World Cruises" selected>Resorts World Cruises</option>
                                 <option value="Royal Caribbean">Royal Caribbean International</option>
                                 <option value="Norwegian Cruise Line">Norwegian Cruise Line (NCL)</option>
@@ -154,56 +154,56 @@
                     {{-- Port of Departure --}}
                     <div class="space-y-2">
                         <label for="origin" class="text-xs font-semibold text-gray-700 tracking-wide uppercase flex items-center gap-1.5">
-                            <i class="fa-solid fa-circle-dot text-saffron text-[10px]"></i> Port of Departure <span class="text-red-500">*</span>
+                            <i class="fa-solid fa-circle-dot text-[#0A4C95] text-[10px]"></i> Port of Departure <span class="text-red-500">*</span>
                         </label>
                         <div class="relative group">
-                            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-saffron transition-colors">
+                            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-[#0A4C95] transition-colors">
                                 <i class="fa-solid fa-compass"></i>
                             </span>
                             <input type="text" id="origin" name="origin" required placeholder="e.g. Mumbai, Singapore"
-                                class="w-full pl-11 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-saffron/20 focus:border-saffron transition-all">
+                                class="w-full pl-11 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0A4C95]/20 focus:border-[#0A4C95] transition-all">
                         </div>
                     </div>
 
                     {{-- Destination --}}
                     <div class="space-y-2">
                         <label for="destination" class="text-xs font-semibold text-gray-700 tracking-wide uppercase flex items-center gap-1.5">
-                            <i class="fa-solid fa-location-arrow text-india-green text-[10px]"></i> Destination <span class="text-red-500">*</span>
+                            <i class="fa-solid fa-location-arrow text-[#0A4C95] text-[10px]"></i> Destination <span class="text-red-500">*</span>
                         </label>
                         <div class="relative group">
-                            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-india-green transition-colors">
+                            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-[#0A4C95] transition-colors">
                                 <i class="fa-solid fa-map-pin"></i>
                             </span>
                             <input type="text" id="destination" name="destination" required placeholder="e.g. Goa, Lakshadweep, Phuket"
-                                class="w-full pl-11 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-india-green/20 focus:border-india-green transition-all">
+                                class="w-full pl-11 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0A4C95]/20 focus:border-[#0A4C95] transition-all">
                         </div>
                     </div>
 
                     {{-- Travel Date --}}
                     <div class="space-y-2">
                         <label for="travel_date" class="text-xs font-semibold text-gray-700 tracking-wide uppercase flex items-center gap-1.5">
-                            <i class="fa-regular fa-calendar-days text-saffron text-[10px]"></i> Date of Travel <span class="text-red-500">*</span>
+                            <i class="fa-regular fa-calendar-days text-[#0A4C95] text-[10px]"></i> Date of Travel <span class="text-red-500">*</span>
                         </label>
                         <div class="relative group">
-                            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-saffron transition-colors">
+                            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-[#0A4C95] transition-colors">
                                 <i class="fa-regular fa-calendar"></i>
                             </span>
                             <input type="date" id="travel_date" name="travel_date" required min="{{ date('Y-m-d') }}"
-                                class="w-full pl-11 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-saffron/20 focus:border-saffron transition-all">
+                                class="w-full pl-11 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0A4C95]/20 focus:border-[#0A4C95] transition-all">
                         </div>
                     </div>
 
                     {{-- Cabin Type --}}
                     <div class="space-y-2">
                         <label for="cabin_type" class="text-xs font-semibold text-gray-700 tracking-wide uppercase flex items-center gap-1.5">
-                            <i class="fa-solid fa-hotel text-india-green text-[10px]"></i> Cabin Type <span class="text-red-500">*</span>
+                            <i class="fa-solid fa-hotel text-[#0A4C95] text-[10px]"></i> Cabin Type <span class="text-red-500">*</span>
                         </label>
                         <div class="relative">
                             <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">
                                 <i class="fa-solid fa-door-open"></i>
                             </span>
                             <select id="cabin_type" name="cabin_type" required
-                                class="w-full pl-11 pr-10 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-india-green/20 focus:border-india-green transition-all appearance-none cursor-pointer">
+                                class="w-full pl-11 pr-10 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0A4C95]/20 focus:border-[#0A4C95] transition-all appearance-none cursor-pointer">
                                 <option value="Balcony Cabin" selected>Balcony Cabin</option>
                                 <option value="Ocean View">Ocean View (Window)</option>
                                 <option value="Interior / Inside">Interior / Inside Cabin</option>
@@ -219,56 +219,56 @@
                     {{-- Number of Persons --}}
                     <div class="space-y-2">
                         <label for="persons" class="text-xs font-semibold text-gray-700 tracking-wide uppercase flex items-center gap-1.5">
-                            <i class="fa-solid fa-users text-saffron text-[10px]"></i> Number of Persons <span class="text-red-500">*</span>
+                            <i class="fa-solid fa-users text-[#0A4C95] text-[10px]"></i> Number of Persons <span class="text-red-500">*</span>
                         </label>
                         <div class="relative group">
-                            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-saffron transition-colors">
+                            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-[#0A4C95] transition-colors">
                                 <i class="fa-solid fa-user-group"></i>
                             </span>
                             <input type="number" id="persons" name="persons" required min="1" max="10" value="2"
-                                class="w-full pl-11 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-saffron/20 focus:border-saffron transition-all">
+                                class="w-full pl-11 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0A4C95]/20 focus:border-[#0A4C95] transition-all">
                         </div>
                     </div>
 
                     {{-- Name --}}
                     <div class="space-y-2">
                         <label for="name" class="text-xs font-semibold text-gray-700 tracking-wide uppercase flex items-center gap-1.5">
-                            <i class="fa-regular fa-user text-saffron text-[10px]"></i> Passenger Name <span class="text-red-500">*</span>
+                            <i class="fa-regular fa-user text-[#0A4C95] text-[10px]"></i> Passenger Name <span class="text-red-500">*</span>
                         </label>
                         <div class="relative group">
-                            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-saffron transition-colors">
+                            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-[#0A4C95] transition-colors">
                                 <i class="fa-solid fa-user-tag"></i>
                             </span>
                             <input type="text" id="name" name="name" required placeholder="Enter full name"
-                                class="w-full pl-11 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-saffron/20 focus:border-saffron transition-all">
+                                class="w-full pl-11 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0A4C95]/20 focus:border-[#0A4C95] transition-all">
                         </div>
                     </div>
 
                     {{-- Contact Number --}}
                     <div class="space-y-2">
                         <label for="mobile" class="text-xs font-semibold text-gray-700 tracking-wide uppercase flex items-center gap-1.5">
-                            <i class="fa-solid fa-phone text-india-green text-[10px]"></i> Contact Number <span class="text-red-500">*</span>
+                            <i class="fa-solid fa-phone text-[#0A4C95] text-[10px]"></i> Contact Number <span class="text-red-500">*</span>
                         </label>
                         <div class="relative group">
-                            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-india-green transition-colors">
+                            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-[#0A4C95] transition-colors">
                                 <i class="fa-solid fa-mobile-screen-button"></i>
                             </span>
                             <input type="tel" id="mobile" name="mobile" required placeholder="Enter mobile number"
-                                class="w-full pl-11 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-india-green/20 focus:border-india-green transition-all">
+                                class="w-full pl-11 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0A4C95]/20 focus:border-[#0A4C95] transition-all">
                         </div>
                     </div>
 
                     {{-- Email ID --}}
                     <div class="space-y-2">
                         <label for="email" class="text-xs font-semibold text-gray-700 tracking-wide uppercase flex items-center gap-1.5">
-                            <i class="fa-regular fa-envelope text-saffron text-[10px]"></i> Email ID <span class="text-red-500">*</span>
+                            <i class="fa-regular fa-envelope text-[#0A4C95] text-[10px]"></i> Email ID <span class="text-red-500">*</span>
                         </label>
                         <div class="relative group">
-                            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-saffron transition-colors">
+                            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-[#0A4C95] transition-colors">
                                 <i class="fa-solid fa-at"></i>
                             </span>
                             <input type="email" id="email" name="email" required placeholder="e.g. yourname@domain.com"
-                                class="w-full pl-11 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-saffron/20 focus:border-saffron transition-all">
+                                class="w-full pl-11 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0A4C95]/20 focus:border-[#0A4C95] transition-all">
                         </div>
                     </div>
                 </div>
@@ -276,11 +276,11 @@
                 {{-- Action Panel --}}
                 <div class="pt-4 flex flex-col sm:flex-row items-center justify-between border-t border-gray-100 gap-4">
                     <p class="text-xs text-gray-400 flex items-center gap-2">
-                        <i class="fa-solid fa-shield-halved text-india-green"></i> 
+                        <i class="fa-solid fa-shield-halved text-[#0A4C95]"></i> 
                         Your booking query is protected by encrypted transmission.
                     </p>
                     <button type="submit"
-                        class="w-full sm:w-auto px-10 py-4 bg-saffron text-white rounded-xl font-bold text-sm tracking-wide shadow-lg shadow-saffron/20 hover:bg-saffron-deep hover:shadow-saffron/30 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-300 flex items-center justify-center gap-2 cursor-pointer">
+                        class="w-full sm:w-auto px-10 py-4 bg-[#0A4C95] text-white rounded-xl font-bold text-sm tracking-wide shadow-lg shadow-[#0A4C95]/20 hover:bg-[#083B77] hover:shadow-[#0A4C95]/30 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-300 flex items-center justify-center gap-2 cursor-pointer">
                         <i class="fa-regular fa-paper-plane text-xs"></i> Send Cruise Inquiry
                     </button>
                 </div>
@@ -292,9 +292,9 @@
     <section class="py-20 bg-gray-50">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="text-center max-w-3xl mx-auto mb-16">
-                <span class="text-saffron text-xs font-bold uppercase tracking-widest block mb-2">Luxury Operators</span>
+                <span class="text-[#0A4C95] text-xs font-bold uppercase tracking-widest block mb-2">Luxury Operators</span>
                 <h2 class="text-3xl font-bold text-navy mb-4 tracking-tight">Our Premium Cruise Partners</h2>
-                <div class="w-12 h-1 bg-saffron mx-auto mb-6 rounded-full"></div>
+                <div class="w-12 h-1 bg-[#0A4C95] mx-auto mb-6 rounded-full"></div>
                 <p class="text-gray-500 leading-relaxed font-light">
                     We partner with the world's leading ocean liners to bring you the best deals, five-star accommodations, and unforgettable routes.
                 </p>
@@ -306,7 +306,7 @@
                     <div class="h-48 overflow-hidden relative">
                         <img src="https://images.unsplash.com/photo-1548574505-5e239809ee19?auto=format&fit=crop&q=80&w=800" alt="Resorts World Cruises"
                             class="w-full h-full object-cover">
-                        <span class="absolute top-4 left-4 px-2.5 py-1 text-[10px] font-bold tracking-widest rounded-md bg-india-green text-white uppercase shadow-sm">Featured</span>
+                        <span class="absolute top-4 left-4 px-3 py-1 text-[10px] font-bold tracking-widest rounded-full bg-[#0A4C95] text-white uppercase shadow-sm">Featured</span>
                     </div>
                     <div class="p-6 flex-1 flex flex-col justify-between space-y-6">
                         <div>
@@ -317,7 +317,7 @@
                         </div>
                         <div class="border-t border-gray-50 pt-4 flex items-center justify-between">
                             <span class="text-xs font-semibold text-gray-400">Best Experience with</span>
-                            <button type="button" onclick="selectCruise('Resorts World Cruises')" class="px-5 py-2.5 bg-saffron/10 text-saffron text-xs font-bold rounded-xl hover:bg-saffron hover:text-white transition-colors cursor-pointer">
+                            <button type="button" onclick="selectCruise('Resorts World Cruises')" class="px-5 py-2.5 bg-[#0A4C95]/10 text-[#0A4C95] text-xs font-bold rounded-xl hover:bg-[#0A4C95] hover:text-white transition-colors cursor-pointer">
                                 Call for Price
                             </button>
                         </div>
@@ -329,7 +329,7 @@
                     <div class="h-48 overflow-hidden relative">
                         <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&q=80&w=800" alt="Royal Caribbean"
                             class="w-full h-full object-cover">
-                        <span class="absolute top-4 left-4 px-2.5 py-1 text-[10px] font-bold tracking-widest rounded-md bg-india-green text-white uppercase shadow-sm">Popular</span>
+                        <span class="absolute top-4 left-4 px-3 py-1 text-[10px] font-bold tracking-widest rounded-full bg-[#0A4C95] text-white uppercase shadow-sm">Popular</span>
                     </div>
                     <div class="p-6 flex-1 flex flex-col justify-between space-y-6">
                         <div>
@@ -340,7 +340,7 @@
                         </div>
                         <div class="border-t border-gray-50 pt-4 flex items-center justify-between">
                             <span class="text-xs font-semibold text-gray-400">Best Experience with</span>
-                            <button type="button" onclick="selectCruise('Royal Caribbean')" class="px-5 py-2.5 bg-saffron/10 text-saffron text-xs font-bold rounded-xl hover:bg-saffron hover:text-white transition-colors cursor-pointer">
+                            <button type="button" onclick="selectCruise('Royal Caribbean')" class="px-5 py-2.5 bg-[#0A4C95]/10 text-[#0A4C95] text-xs font-bold rounded-xl hover:bg-[#0A4C95] hover:text-white transition-colors cursor-pointer">
                                 Call for Price
                             </button>
                         </div>
@@ -352,7 +352,7 @@
                     <div class="h-48 overflow-hidden relative">
                         <img src="https://images.unsplash.com/photo-1569263979104-865ab7cd8d13?auto=format&fit=crop&q=80&w=800" alt="Norwegian Cruise Line"
                             class="w-full h-full object-cover">
-                        <span class="absolute top-4 left-4 px-2.5 py-1 text-[10px] font-bold tracking-widest rounded-md bg-saffron text-white uppercase shadow-sm">Premium</span>
+                        <span class="absolute top-4 left-4 px-3 py-1 text-[10px] font-bold tracking-widest rounded-full bg-[#0A4C95] text-white uppercase shadow-sm">Premium</span>
                     </div>
                     <div class="p-6 flex-1 flex flex-col justify-between space-y-6">
                         <div>
@@ -363,7 +363,7 @@
                         </div>
                         <div class="border-t border-gray-50 pt-4 flex items-center justify-between">
                             <span class="text-xs font-semibold text-gray-400">Best Experience with</span>
-                            <button type="button" onclick="selectCruise('Norwegian Cruise Line')" class="px-5 py-2.5 bg-saffron/10 text-saffron text-xs font-bold rounded-xl hover:bg-saffron hover:text-white transition-colors cursor-pointer">
+                            <button type="button" onclick="selectCruise('Norwegian Cruise Line')" class="px-5 py-2.5 bg-[#0A4C95]/10 text-[#0A4C95] text-xs font-bold rounded-xl hover:bg-[#0A4C95] hover:text-white transition-colors cursor-pointer">
                                 Call for Price
                             </button>
                         </div>

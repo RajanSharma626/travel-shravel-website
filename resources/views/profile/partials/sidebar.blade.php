@@ -8,7 +8,7 @@
             $initials = strtoupper(substr($names[0], 0, 1) . (isset($names[1]) ? substr($names[1], 0, 1) : ''));
         @endphp
         <div class="flex items-center gap-4 pb-6 border-b border-gray-50">
-            <div class="w-14 h-14 rounded-full bg-navy-tint text-navy flex items-center justify-center text-xl font-bold border border-navy/10 shadow-inner select-none flex-shrink-0">
+            <div class="w-14 h-14 rounded-full bg-blue-50 text-[#0A4C95] flex items-center justify-center text-xl font-bold border border-[#0A4C95]/15 shadow-inner select-none flex-shrink-0">
                 {{ $initials }}
             </div>
             <div class="min-w-0">
@@ -19,13 +19,13 @@
 
         {{-- Navigation Menu --}}
         <nav class="flex flex-col gap-1.5">
-            <a href="{{ route('profile') }}" class="flex items-center gap-3 px-4 py-3.5 rounded-xl text-sm font-semibold transition-all w-full text-left cursor-pointer {{ $active === 'profile' ? 'bg-navy text-white shadow-md shadow-navy/10' : 'text-gray-500 hover:bg-gray-50 hover:text-navy' }}">
+            <a href="{{ route('profile') }}" class="flex items-center gap-3 px-4 py-3.5 rounded-xl text-sm font-semibold transition-all w-full text-left cursor-pointer {{ $active === 'profile' ? 'bg-[#0A4C95] text-white shadow-md shadow-[#0A4C95]/20' : 'text-gray-500 hover:bg-gray-50 hover:text-navy' }}">
                 <i class="fa-regular fa-user text-base"></i> My Profile
             </a>
-            <a href="{{ route('profile.bookings') }}" class="flex items-center gap-3 px-4 py-3.5 rounded-xl text-sm font-semibold transition-all w-full text-left cursor-pointer {{ $active === 'bookings' ? 'bg-navy text-white shadow-md shadow-navy/10' : 'text-gray-500 hover:bg-gray-50 hover:text-navy' }}">
+            <a href="{{ route('profile.bookings') }}" class="flex items-center gap-3 px-4 py-3.5 rounded-xl text-sm font-semibold transition-all w-full text-left cursor-pointer {{ $active === 'bookings' ? 'bg-[#0A4C95] text-white shadow-md shadow-[#0A4C95]/20' : 'text-gray-500 hover:bg-gray-50 hover:text-navy' }}">
                 <i class="fa-regular fa-calendar-check text-base"></i> Booking History
             </a>
-            <a href="{{ route('profile.wishlist') }}" class="flex items-center gap-3 px-4 py-3.5 rounded-xl text-sm font-semibold transition-all w-full text-left cursor-pointer {{ $active === 'wishlist' ? 'bg-navy text-white shadow-md shadow-navy/10' : 'text-gray-500 hover:bg-gray-50 hover:text-navy' }}">
+            <a href="{{ route('profile.wishlist') }}" class="flex items-center gap-3 px-4 py-3.5 rounded-xl text-sm font-semibold transition-all w-full text-left cursor-pointer {{ $active === 'wishlist' ? 'bg-[#0A4C95] text-white shadow-md shadow-[#0A4C95]/20' : 'text-gray-500 hover:bg-gray-50 hover:text-navy' }}">
                 <i class="fa-regular fa-heart text-base"></i> Wishlist
             </a>
             

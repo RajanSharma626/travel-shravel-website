@@ -133,7 +133,7 @@
                     <span class="text-[11px] sm:text-xs font-semibold text-slate-700 group-hover:text-[#0A4C95] transition">Trains</span>
                 </a>
                 {{-- Service 3: Hotels --}}
-                <a href="{{ url('/hotel-search-layout') }}" class="group flex flex-col items-center p-2 rounded-xl hover:bg-blue-50/60 transition">
+                <a href="{{ url('/hotels') }}" class="group flex flex-col items-center p-2 rounded-xl hover:bg-blue-50/60 transition">
                     <div class="w-11 h-11 rounded-full bg-blue-50 text-[#0A4C95] group-hover:bg-[#0A4C95] group-hover:text-white transition-all flex items-center justify-center text-base mb-2 shadow-sm">
                         <i class="fa-solid fa-hotel"></i>
                     </div>
@@ -147,7 +147,7 @@
                     <span class="text-[11px] sm:text-xs font-semibold text-slate-700 group-hover:text-[#0A4C95] transition">Transfers</span>
                 </a>
                 {{-- Service 5: Tours & Packages --}}
-                <a href="{{ url('/tour') }}" class="group flex flex-col items-center p-2 rounded-xl hover:bg-blue-50/60 transition">
+                <a href="{{ url('/tours') }}" class="group flex flex-col items-center p-2 rounded-xl hover:bg-blue-50/60 transition">
                     <div class="w-11 h-11 rounded-full bg-blue-50 text-[#0A4C95] group-hover:bg-[#0A4C95] group-hover:text-white transition-all flex items-center justify-center text-base mb-2 shadow-sm">
                         <i class="fa-solid fa-map-location-dot"></i>
                     </div>
@@ -190,7 +190,7 @@
                 {{-- Category Tabs --}}
                 <div class="flex items-center gap-1.5 bg-slate-100/80 p-1 rounded-full self-start lg:self-auto overflow-x-auto max-w-full">
                     <button type="button" class="search-category-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-[#0A4C95] text-white shadow-sm transition">Holidays</button>
-                    <a href="{{ url('/hotel-search-layout') }}" class="search-category-btn px-4 py-1.5 rounded-full text-xs font-semibold text-slate-600 hover:text-slate-900 transition">Hotels</a>
+                    <a href="{{ url('/hotels') }}" class="search-category-btn px-4 py-1.5 rounded-full text-xs font-semibold text-slate-600 hover:text-slate-900 transition">Hotels</a>
                     <a href="{{ url('/flights') }}" class="search-category-btn px-4 py-1.5 rounded-full text-xs font-semibold text-slate-600 hover:text-slate-900 transition">Flights</a>
                     <a href="{{ url('/cars') }}" class="search-category-btn px-4 py-1.5 rounded-full text-xs font-semibold text-slate-600 hover:text-slate-900 transition">Transfers</a>
                     <a href="{{ url('/contact') }}?type=b2b" class="search-category-btn px-4 py-1.5 rounded-full text-xs font-semibold text-slate-600 hover:text-slate-900 transition">B2B Enquiry</a>

@@ -113,7 +113,7 @@
             width: 100% !important;
             height: 100% !important;
             border-radius: 9999px !important;
-            background-color: var(--color-india-green, #10B981) !important;
+            background-color: #0A4C95 !important;
             opacity: 0.75 !important;
         }
         .status-dot-static {
@@ -122,7 +122,7 @@
             width: 0.5rem !important;
             height: 0.5rem !important;
             border-radius: 9999px !important;
-            background-color: var(--color-india-green, #10B981) !important;
+            background-color: #0A4C95 !important;
         }
     </style>
 @endpush
@@ -140,7 +140,7 @@
 
         {{-- Hero Content --}}
         <div class="hero-content-shift relative w-full max-w-7xl px-4 sm:px-6 lg:px-8 text-center">
-            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-saffron/20 border border-saffron/30 text-white text-xs font-semibold tracking-wider uppercase mb-4 animate-pulse">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#0A4C95]/30 border border-[#0A4C95]/40 text-white text-xs font-semibold tracking-wider uppercase mb-4 shadow-sm">
                 <i class="fa-solid fa-bus text-[10px]"></i> Authorized Bus Booking Partner
             </span>
             <h1 class="text-4xl md:text-5xl lg:text-6xl text-white font-libre-baskerville mb-4 drop-shadow-lg uppercase tracking-wide">
@@ -158,7 +158,7 @@
             {{-- Tab Header --}}
             <div class="form-header bg-gradient-to-r from-navy to-navy/90 px-8 py-5 border-b border-white/10 flex items-center justify-between">
                 <div class="flex items-center gap-3 text-white">
-                    <div class="w-10 h-10 rounded-xl bg-saffron/20 flex items-center justify-center text-saffron">
+                    <div class="w-10 h-10 rounded-xl bg-[#0A4C95]/40 flex items-center justify-center text-white">
                         <i class="fa-solid fa-bus-simple text-lg"></i>
                     </div>
                     <div>
@@ -188,56 +188,56 @@
                     {{-- Origin/Source --}}
                     <div class="space-y-2">
                         <label for="origin" class="text-xs font-semibold text-gray-700 tracking-wide uppercase flex items-center gap-1.5">
-                            <i class="fa-solid fa-circle-dot text-saffron text-[10px]"></i> Source (Origin) <span class="text-red-500">*</span>
+                            <i class="fa-solid fa-circle-dot text-[#0A4C95] text-[10px]"></i> Source (Origin) <span class="text-red-500">*</span>
                         </label>
                         <div class="relative group">
-                            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-saffron transition-colors">
+                            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-[#0A4C95] transition-colors">
                                 <i class="fa-solid fa-location-dot"></i>
                             </span>
                             <input type="text" id="origin" name="origin" required placeholder="Enter boarding city (e.g. Delhi)"
-                                class="w-full pl-11 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-saffron/20 focus:border-saffron transition-all">
+                                class="w-full pl-11 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0A4C95]/20 focus:border-[#0A4C95] transition-all">
                         </div>
                     </div>
 
                     {{-- Destination --}}
                     <div class="space-y-2">
                         <label for="destination" class="text-xs font-semibold text-gray-700 tracking-wide uppercase flex items-center gap-1.5">
-                            <i class="fa-solid fa-location-arrow text-india-green text-[10px]"></i> Destination <span class="text-red-500">*</span>
+                            <i class="fa-solid fa-location-arrow text-[#0A4C95] text-[10px]"></i> Destination <span class="text-red-500">*</span>
                         </label>
                         <div class="relative group">
-                            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-india-green transition-colors">
+                            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-[#0A4C95] transition-colors">
                                 <i class="fa-solid fa-map-pin"></i>
                             </span>
                             <input type="text" id="destination" name="destination" required placeholder="Enter destination city (e.g. Manali)"
-                                class="w-full pl-11 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-india-green/20 focus:border-india-green transition-all">
+                                class="w-full pl-11 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0A4C95]/20 focus:border-[#0A4C95] transition-all">
                         </div>
                     </div>
 
                     {{-- Travel Date --}}
                     <div class="space-y-2">
                         <label for="travel_date" class="text-xs font-semibold text-gray-700 tracking-wide uppercase flex items-center gap-1.5">
-                            <i class="fa-regular fa-calendar-days text-saffron text-[10px]"></i> Date of Journey <span class="text-red-500">*</span>
+                            <i class="fa-regular fa-calendar-days text-[#0A4C95] text-[10px]"></i> Date of Journey <span class="text-red-500">*</span>
                         </label>
                         <div class="relative group">
-                            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-saffron transition-colors">
+                            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-[#0A4C95] transition-colors">
                                 <i class="fa-regular fa-calendar"></i>
                             </span>
                             <input type="date" id="travel_date" name="travel_date" required min="{{ date('Y-m-d') }}"
-                                class="w-full pl-11 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-saffron/20 focus:border-saffron transition-all">
+                                class="w-full pl-11 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0A4C95]/20 focus:border-[#0A4C95] transition-all">
                         </div>
                     </div>
 
                     {{-- Seat Type --}}
                     <div class="space-y-2">
                         <label for="seat_type" class="text-xs font-semibold text-gray-700 tracking-wide uppercase flex items-center gap-1.5">
-                            <i class="fa-solid fa-chair text-india-green text-[10px]"></i> Seat / Coach Type <span class="text-red-500">*</span>
+                            <i class="fa-solid fa-chair text-[#0A4C95] text-[10px]"></i> Seat / Coach Type <span class="text-red-500">*</span>
                         </label>
                         <div class="relative">
                             <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">
                                 <i class="fa-solid fa-couch"></i>
                             </span>
                             <select id="seat_type" name="seat_type" required
-                                class="w-full pl-11 pr-10 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-india-green/20 focus:border-india-green transition-all appearance-none cursor-pointer">
+                                class="w-full pl-11 pr-10 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0A4C95]/20 focus:border-[#0A4C95] transition-all appearance-none cursor-pointer">
                                 <option value="Sitter" selected>Sitter (Sitting)</option>
                                 <option value="Sleeper">Sleeper (AC / Non-AC)</option>
                                 <option value="Semi-Sleeper">Semi-Sleeper</option>
@@ -254,56 +254,56 @@
                     {{-- Name --}}
                     <div class="space-y-2">
                         <label for="name" class="text-xs font-semibold text-gray-700 tracking-wide uppercase flex items-center gap-1.5">
-                            <i class="fa-regular fa-user text-saffron text-[10px]"></i> Passenger Name <span class="text-red-500">*</span>
+                            <i class="fa-regular fa-user text-[#0A4C95] text-[10px]"></i> Passenger Name <span class="text-red-500">*</span>
                         </label>
                         <div class="relative group">
-                            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-saffron transition-colors">
+                            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-[#0A4C95] transition-colors">
                                 <i class="fa-solid fa-user-tag"></i>
                             </span>
                             <input type="text" id="name" name="name" required placeholder="Enter full name"
-                                class="w-full pl-11 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-saffron/20 focus:border-saffron transition-all">
+                                class="w-full pl-11 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0A4C95]/20 focus:border-[#0A4C95] transition-all">
                         </div>
                     </div>
 
                     {{-- Contact Number --}}
                     <div class="space-y-2">
                         <label for="mobile" class="text-xs font-semibold text-gray-700 tracking-wide uppercase flex items-center gap-1.5">
-                            <i class="fa-solid fa-phone text-india-green text-[10px]"></i> Contact Number <span class="text-red-500">*</span>
+                            <i class="fa-solid fa-phone text-[#0A4C95] text-[10px]"></i> Contact Number <span class="text-red-500">*</span>
                         </label>
                         <div class="relative group">
-                            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-india-green transition-colors">
+                            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-[#0A4C95] transition-colors">
                                 <i class="fa-solid fa-mobile-screen-button"></i>
                             </span>
                             <input type="tel" id="mobile" name="mobile" required placeholder="Enter mobile number"
-                                class="w-full pl-11 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-india-green/20 focus:border-india-green transition-all">
+                                class="w-full pl-11 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0A4C95]/20 focus:border-[#0A4C95] transition-all">
                         </div>
                     </div>
 
                     {{-- Email ID --}}
                     <div class="space-y-2">
                         <label for="email" class="text-xs font-semibold text-gray-700 tracking-wide uppercase flex items-center gap-1.5">
-                            <i class="fa-regular fa-envelope text-saffron text-[10px]"></i> Email ID <span class="text-red-500">*</span>
+                            <i class="fa-regular fa-envelope text-[#0A4C95] text-[10px]"></i> Email ID <span class="text-red-500">*</span>
                         </label>
                         <div class="relative group">
-                            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-saffron transition-colors">
+                            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-[#0A4C95] transition-colors">
                                 <i class="fa-solid fa-at"></i>
                             </span>
                             <input type="email" id="email" name="email" required placeholder="e.g. yourname@domain.com"
-                                class="w-full pl-11 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-saffron/20 focus:border-saffron transition-all">
+                                class="w-full pl-11 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0A4C95]/20 focus:border-[#0A4C95] transition-all">
                         </div>
                     </div>
 
                     {{-- Number of Persons --}}
                     <div class="space-y-2">
                         <label for="persons" class="text-xs font-semibold text-gray-700 tracking-wide uppercase flex items-center gap-1.5">
-                            <i class="fa-solid fa-users text-saffron text-[10px]"></i> Number of Persons <span class="text-red-500">*</span>
+                            <i class="fa-solid fa-users text-[#0A4C95] text-[10px]"></i> Number of Persons <span class="text-red-500">*</span>
                         </label>
                         <div class="relative group">
-                            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-saffron transition-colors">
+                            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-[#0A4C95] transition-colors">
                                 <i class="fa-solid fa-user-group"></i>
                             </span>
                             <input type="number" id="persons" name="persons" required min="1" max="15" value="1"
-                                class="w-full pl-11 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-saffron/20 focus:border-saffron transition-all">
+                                class="w-full pl-11 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0A4C95]/20 focus:border-[#0A4C95] transition-all">
                         </div>
                     </div>
                 </div>
@@ -311,11 +311,11 @@
                 {{-- Action Panel --}}
                 <div class="pt-4 flex flex-col sm:flex-row items-center justify-between border-t border-gray-100 gap-4">
                     <p class="text-xs text-gray-400 flex items-center gap-2">
-                        <i class="fa-solid fa-shield-halved text-india-green"></i> 
+                        <i class="fa-solid fa-shield-halved text-[#0A4C95]"></i> 
                         Your booking query is protected by encrypted transmission.
                     </p>
                     <button type="submit"
-                        class="w-full sm:w-auto px-10 py-4 bg-saffron text-white rounded-xl font-bold text-sm tracking-wide shadow-lg shadow-saffron/20 hover:bg-saffron-deep hover:shadow-saffron/30 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-300 flex items-center justify-center gap-2 cursor-pointer">
+                        class="w-full sm:w-auto px-10 py-4 bg-[#0A4C95] hover:bg-[#083B77] text-white rounded-xl font-bold text-sm tracking-wide shadow-lg shadow-[#0A4C95]/20 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-300 flex items-center justify-center gap-2 cursor-pointer">
                         <i class="fa-regular fa-paper-plane text-xs"></i> Send Bus Inquiry
                     </button>
                 </div>
@@ -329,23 +329,23 @@
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
                 {{-- Column 1 --}}
                 <div class="bg-white rounded-3xl p-8 md:p-10 border border-gray-100 shadow-sm">
-                    <span class="text-saffron text-xs font-bold uppercase tracking-wider block mb-2">Booking Process</span>
+                    <span class="text-[#0A4C95] text-xs font-bold uppercase tracking-wider block mb-2">Booking Process</span>
                     <h3 class="text-2xl font-bold text-navy mb-4">How to Book Bus Ticket?</h3>
-                    <div class="w-10 h-1 bg-saffron mb-6 rounded-full"></div>
+                    <div class="w-10 h-1 bg-[#0A4C95] mb-6 rounded-full"></div>
                     <p class="text-gray-500 leading-relaxed font-light mb-6">
                         Bus ticket booking is very much easy with Travel Shravel. All you have to do is fill up the form mentioned above. We have internal systems to book bus tickets for you for domestic and a few international sectors. Our bus booking facility allows you having a copy of your ticket in your inbox. You can obtain your bus ticket again from your email id if you lost your ticket.
                     </p>
                     <ul class="space-y-3.5 text-sm text-gray-600 font-light">
                         <li class="flex items-center gap-2.5">
-                            <i class="fa-solid fa-circle-check text-india-green"></i>
+                            <i class="fa-solid fa-circle-check text-[#0A4C95]"></i>
                             Fill out the Origin, Destination & Travel Date.
                         </li>
                         <li class="flex items-center gap-2.5">
-                            <i class="fa-solid fa-circle-check text-india-green"></i>
+                            <i class="fa-solid fa-circle-check text-[#0A4C95]"></i>
                             Select your desired Coach category (Sleeper/Volvo/AC).
                         </li>
                         <li class="flex items-center gap-2.5">
-                            <i class="fa-solid fa-circle-check text-india-green"></i>
+                            <i class="fa-solid fa-circle-check text-[#0A4C95]"></i>
                             Receive a confirmation callback or direct tickets in mail.
                         </li>
                     </ul>
@@ -353,27 +353,27 @@
 
                 {{-- Column 2 --}}
                 <div class="bg-white rounded-3xl p-8 md:p-10 border border-gray-100 shadow-sm">
-                    <span class="text-india-green text-xs font-bold uppercase tracking-wider block mb-2">Fleet Options</span>
+                    <span class="text-[#0A4C95] text-xs font-bold uppercase tracking-wider block mb-2">Fleet Options</span>
                     <h3 class="text-2xl font-bold text-navy mb-4">Kind of Buses we book!</h3>
-                    <div class="w-10 h-1 bg-india-green mb-6 rounded-full"></div>
+                    <div class="w-10 h-1 bg-[#0A4C95] mb-6 rounded-full"></div>
                     <p class="text-gray-500 leading-relaxed font-light mb-6">
                         You can get different type of bus tickets for you depending on your choice: ticket for AC Bus, Non-AC Bus, Volvo AC Seater Bus, Volvo AC Sleeper Bus, AC Sleeper Coach Bus, Sleeper Seater Bus, AC Luxury Bus can be booked. Booking bus tickets for buses is ideal for travelers. People prefer AC sleeper buses for long distance or overnight travel. Simply give us a call for your queries related to bus ticket.
                     </p>
                     <div class="grid grid-cols-2 gap-4 text-xs font-semibold text-navy">
                         <div class="p-3 bg-gray-50 rounded-xl border border-gray-100 flex items-center gap-2">
-                            <i class="fa-solid fa-fan text-saffron"></i>
+                            <i class="fa-solid fa-fan text-[#0A4C95]"></i>
                             Volvo Multi-Axle AC
                         </div>
                         <div class="p-3 bg-gray-50 rounded-xl border border-gray-100 flex items-center gap-2">
-                            <i class="fa-solid fa-bed text-india-green"></i>
+                            <i class="fa-solid fa-bed text-[#0A4C95]"></i>
                             Sleeper Coaches
                         </div>
                         <div class="p-3 bg-gray-50 rounded-xl border border-gray-100 flex items-center gap-2">
-                            <i class="fa-solid fa-bus text-saffron"></i>
+                            <i class="fa-solid fa-bus text-[#0A4C95]"></i>
                             Non-AC Express
                         </div>
                         <div class="p-3 bg-gray-50 rounded-xl border border-gray-100 flex items-center gap-2">
-                            <i class="fa-solid fa-star text-india-green"></i>
+                            <i class="fa-solid fa-star text-amber-400"></i>
                             Luxury Multi-Axle
                         </div>
                     </div>
@@ -397,7 +397,7 @@
                         <p class="text-xs text-white/90 font-light">
                             Make instant bookings inclusive of <strong>Bus + Car + Accommodation</strong>. Available for Shimla, Katra, Delhi, Manali, and Dharamshala.
                         </p>
-                        <button type="button" onclick="fillInquiry('Delhi', 'Manali')" class="mt-4 px-6 py-2 bg-white text-amber-600 rounded-xl text-xs font-bold hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 transition-all cursor-pointer">
+                        <button type="button" onclick="fillInquiry('Delhi', 'Manali')" class="mt-4 px-6 py-2 bg-white text-[#0A4C95] rounded-xl text-xs font-bold hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 transition-all cursor-pointer">
                             Inquire Now
                         </button>
                     </div>
@@ -414,7 +414,7 @@
                         <p class="text-xs text-white/90 font-light">
                             Get early bird discounts on popular weekend destinations. Verified tickets for Solang, Kullu, and Manikaran routes.
                         </p>
-                        <button type="button" onclick="fillInquiry('Delhi', 'Kullu')" class="mt-4 px-6 py-2 bg-white text-sky-600 rounded-xl text-xs font-bold hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 transition-all cursor-pointer">
+                        <button type="button" onclick="fillInquiry('Delhi', 'Kullu')" class="mt-4 px-6 py-2 bg-white text-[#0A4C95] rounded-xl text-xs font-bold hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 transition-all cursor-pointer">
                             Claim Offer
                         </button>
                     </div>
@@ -427,9 +427,9 @@
     <section class="py-20 bg-gray-50 border-t border-gray-100">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="text-center max-w-3xl mx-auto mb-16">
-                <span class="text-saffron text-xs font-bold uppercase tracking-widest block mb-2">Quick Booking</span>
+                <span class="text-[#0A4C95] text-xs font-bold uppercase tracking-widest block mb-2">Quick Booking</span>
                 <h2 class="text-3xl font-bold text-navy tracking-tight">Popular Bus Routes</h2>
-                <div class="w-12 h-1 bg-saffron mx-auto mt-4 rounded-full"></div>
+                <div class="w-12 h-1 bg-[#0A4C95] mx-auto mt-4 rounded-full"></div>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
@@ -474,7 +474,7 @@
                     <div onclick="fillInquiry('{{ addslashes($r['from']) }}', '{{ addslashes($r['to']) }}')"
                         class="bg-white hover:bg-navy hover:text-white p-4 rounded-xl border border-gray-150 flex items-center justify-between group cursor-pointer shadow-sm hover:shadow-md transition-all duration-300">
                         <div class="flex items-center gap-2.5 truncate">
-                            <span class="route-icon-box bg-gray-50 group-hover:bg-white/10 text-gray-500 group-hover:text-saffron transition-colors">
+                            <span class="route-icon-box bg-gray-50 group-hover:bg-white/10 text-gray-500 group-hover:text-[#0A4C95] transition-colors">
                                 <i class="fa-solid fa-bus text-xs"></i>
                             </span>
                             <div class="truncate text-left">
@@ -483,7 +483,7 @@
                                 </h4>
                             </div>
                         </div>
-                        <span class="text-[10px] text-saffron group-hover:text-white font-bold flex items-center gap-0.5 flex-shrink-0">
+                        <span class="text-[10px] text-[#0A4C95] group-hover:text-white font-bold flex items-center gap-0.5 flex-shrink-0">
                             Book <i class="fa-solid fa-chevron-right text-[8px] group-hover:translate-x-0.5 transition-transform"></i>
                         </span>
                     </div>

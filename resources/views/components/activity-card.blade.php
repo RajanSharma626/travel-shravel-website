@@ -15,7 +15,7 @@
         <img src="{{ $image }}" alt="{{ $title }}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
         
         @if($featured)
-            <span class="absolute top-3 sm:top-4 left-3 sm:left-4 bg-india-green text-white text-[10px] font-semibold uppercase tracking-wider px-2.5 sm:px-3 py-1 rounded-sm shadow-sm">Featured</span>
+            <span class="absolute top-3 sm:top-4 left-3 sm:left-4 bg-[#0A4C95] text-white text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full shadow-sm">Featured</span>
         @endif
         
         <button onclick="event.preventDefault(); event.stopPropagation();" class="absolute top-3 sm:top-4 right-3 sm:right-4 h-8 w-8 bg-white/20 backdrop-blur-md rounded-full flex items-center justify-center text-white hover:bg-white hover:text-red-500 transition-all z-10">
@@ -25,11 +25,11 @@
     <div class="flex-1 p-4 sm:p-5 flex flex-col justify-between">
         <div>
             <div class="flex items-center gap-1.5 text-gray-400 text-[11px] sm:text-xs font-medium mb-2">
-                <i class="fa-solid fa-location-dot text-saffron"></i>
+                <i class="fa-solid fa-location-dot text-[#0A4C95]"></i>
                 <span class="truncate">{{ $location }}</span>
             </div>
             
-            <h3 class="text-base sm:text-lg text-gray-900 mb-2 leading-snug group-hover:text-navy transition-colors line-clamp-2 font-semibold md:list-view-title-h">
+            <h3 class="text-base sm:text-lg text-gray-900 mb-2 leading-snug group-hover:text-[#0A4C95] transition-colors line-clamp-2 font-semibold md:list-view-title-h">
                 {{ $title }}
             </h3>
             
@@ -37,7 +37,7 @@
                 @if($rating > 0)
                     <div class="flex items-center gap-0.5">
                         @for($i = 0; $i < $rating; $i++)
-                            <i class="fa-solid fa-star text-saffron text-[10px]"></i>
+                            <i class="fa-solid fa-star text-amber-400 text-[10px]"></i>
                         @endfor
                     </div>
                 @else
@@ -48,9 +48,9 @@
         </div>
         
         <div class="flex items-center justify-between pt-3 border-t border-gray-50">
-            <span class="text-base sm:text-lg font-bold text-navy">{{ $price }}</span>
+            <span class="text-base sm:text-lg font-bold text-[#0A192F]">{{ $price }}</span>
             <div class="flex items-center gap-1.5 text-gray-500 text-xs font-medium">
-                <i class="fa-regular fa-clock text-saffron"></i>
+                <i class="fa-regular fa-clock text-[#0A4C95]"></i>
                 <span>{{ $duration }}</span>
             </div>
         </div>

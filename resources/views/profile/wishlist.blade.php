@@ -17,7 +17,7 @@
                 {{-- Panel 3: Wishlist --}}
                 <div class="bg-white rounded-[32px] p-8 md:p-10 shadow-[0_20px_50px_rgba(0,0,0,0.03)] border border-gray-100">
                     <h3 class="text-xl font-bold text-navy mb-2 flex items-center gap-3">
-                        <i class="fa-regular fa-heart text-india-green"></i> My Wishlist
+                        <i class="fa-regular fa-heart text-[#0A4C95]"></i> My Wishlist
                     </h3>
                     <p class="text-sm text-gray-400 font-medium mb-8">Your saved travel tours, hotel properties, and experiences.</p>
 
@@ -40,7 +40,7 @@
                                         <p class="text-[10px] text-gray-400 uppercase font-semibold">Starting from</p>
                                         <p class="text-base font-bold text-navy">₹12,499</p>
                                     </div>
-                                    <a href="#" class="px-4 py-2 rounded-lg bg-india-green text-white text-[11px] font-semibold hover:bg-india-green/90 transition-all">Book Now</a>
+                                    <a href="#" class="px-4 py-2 rounded-lg bg-[#0A4C95] text-white text-[11px] font-semibold hover:bg-[#083B77] transition-all">Book Now</a>
                                 </div>
                             </div>
                         </div>
@@ -63,7 +63,7 @@
                                         <p class="text-[10px] text-gray-400 uppercase font-semibold">Starting from</p>
                                         <p class="text-base font-bold text-navy">₹1,799</p>
                                     </div>
-                                    <a href="#" class="px-4 py-2 rounded-lg bg-india-green text-white text-[11px] font-semibold hover:bg-india-green/90 transition-all">Book Now</a>
+                                    <a href="#" class="px-4 py-2 rounded-lg bg-[#0A4C95] text-white text-[11px] font-semibold hover:bg-[#083B77] transition-all">Book Now</a>
                                 </div>
                             </div>
                         </div>

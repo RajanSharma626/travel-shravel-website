@@ -10,17 +10,9 @@
             padding-left: 2.75rem !important;
         }
 
-        /* Fix background disappearing on hover due to compilation latency of new tailwind variants */
-        .group:hover .group-hover\:bg-saffron {
-            background-color: var(--color-saffron) !important;
-        }
-        .group:hover .group-hover\:bg-india-green {
-            background-color: var(--color-india-green) !important;
-        }
-
         /* Fallback for the popular trains cards to prevent invisible white text on white backgrounds */
         .train-card {
-            background-image: linear-gradient(135deg, var(--color-ashoka-navy, #1E3A8A), var(--color-navy-deep, #172554)) !important;
+            background-image: linear-gradient(135deg, #0A4C95, #0A192F) !important;
         }
         .train-card-icon {
             position: absolute !important;
@@ -85,7 +77,7 @@
             width: 100% !important;
             height: 100% !important;
             border-radius: 9999px !important;
-            background-color: var(--color-india-green, #10B981) !important;
+            background-color: #0A4C95 !important;
             opacity: 0.75 !important;
         }
         .status-dot-static {
@@ -94,7 +86,7 @@
             width: 0.5rem !important;
             height: 0.5rem !important;
             border-radius: 9999px !important;
-            background-color: var(--color-india-green, #10B981) !important;
+            background-color: #0A4C95 !important;
         }
     </style>
 @endpush
@@ -112,7 +104,7 @@
 
         {{-- Hero Content --}}
         <div class="hero-content-shift relative w-full max-w-7xl px-4 sm:px-6 lg:px-8 text-center">
-            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-saffron/20 border border-saffron/30 text-white text-xs font-semibold tracking-wider uppercase mb-4 animate-pulse">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#0A4C95]/30 border border-[#0A4C95]/40 text-white text-xs font-semibold tracking-wider uppercase mb-4 shadow-sm">
                 <i class="fa-solid fa-train text-[10px]"></i> Indian Railways Booking Partner
             </span>
             <h1 class="text-4xl md:text-5xl lg:text-6xl text-white font-libre-baskerville mb-4 drop-shadow-lg uppercase tracking-wide">
@@ -130,7 +122,7 @@
             {{-- Tab Header --}}
             <div class="form-header bg-gradient-to-r from-navy to-navy/90 px-8 py-5 border-b border-white/10 flex items-center justify-between">
                 <div class="flex items-center gap-3 text-white">
-                    <div class="w-10 h-10 rounded-xl bg-saffron/20 flex items-center justify-center text-saffron">
+                    <div class="w-10 h-10 rounded-xl bg-[#0A4C95]/40 flex items-center justify-center text-white">
                         <i class="fa-solid fa-train-subway text-lg"></i>
                     </div>
                     <div>
@@ -170,112 +162,112 @@
                     {{-- Origin/Source --}}
                     <div class="space-y-2">
                         <label for="origin" class="text-xs font-semibold text-gray-700 tracking-wide uppercase flex items-center gap-1.5">
-                            <i class="fa-solid fa-circle-dot text-saffron text-[10px]"></i> Source (Origin) <span class="text-red-500">*</span>
+                            <i class="fa-solid fa-circle-dot text-[#0A4C95] text-[10px]"></i> Source (Origin) <span class="text-red-500">*</span>
                         </label>
                         <div class="relative group">
-                            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-saffron transition-colors">
+                            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-[#0A4C95] transition-colors">
                                 <i class="fa-solid fa-location-dot"></i>
                             </span>
                             <input type="text" id="origin" name="origin" required placeholder="Enter boarding station (e.g. Katra)"
-                                class="w-full pl-11 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-saffron/20 focus:border-saffron transition-all">
+                                class="w-full pl-11 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0A4C95]/20 focus:border-[#0A4C95] transition-all">
                         </div>
                     </div>
 
                     {{-- Destination --}}
                     <div class="space-y-2">
                         <label for="destination" class="text-xs font-semibold text-gray-700 tracking-wide uppercase flex items-center gap-1.5">
-                            <i class="fa-solid fa-location-arrow text-india-green text-[10px]"></i> Destination <span class="text-red-500">*</span>
+                            <i class="fa-solid fa-location-arrow text-[#0A4C95] text-[10px]"></i> Destination <span class="text-red-500">*</span>
                         </label>
                         <div class="relative group">
-                            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-india-green transition-colors">
+                            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-[#0A4C95] transition-colors">
                                 <i class="fa-solid fa-map-pin"></i>
                             </span>
                             <input type="text" id="destination" name="destination" required placeholder="Enter destination (e.g. New Delhi)"
-                                class="w-full pl-11 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-india-green/20 focus:border-india-green transition-all">
+                                class="w-full pl-11 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0A4C95]/20 focus:border-[#0A4C95] transition-all">
                         </div>
                     </div>
 
                     {{-- Travel Date --}}
                     <div class="space-y-2">
                         <label for="travel_date" class="text-xs font-semibold text-gray-700 tracking-wide uppercase flex items-center gap-1.5">
-                            <i class="fa-regular fa-calendar-days text-saffron text-[10px]"></i> Date of Travel <span class="text-red-500">*</span>
+                            <i class="fa-regular fa-calendar-days text-[#0A4C95] text-[10px]"></i> Date of Travel <span class="text-red-500">*</span>
                         </label>
                         <div class="relative group">
-                            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-saffron transition-colors">
+                            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-[#0A4C95] transition-colors">
                                 <i class="fa-regular fa-calendar"></i>
                             </span>
                             <input type="date" id="travel_date" name="travel_date" required min="{{ date('Y-m-d') }}"
-                                class="w-full pl-11 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-saffron/20 focus:border-saffron transition-all">
+                                class="w-full pl-11 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0A4C95]/20 focus:border-[#0A4C95] transition-all">
                         </div>
                     </div>
 
                     {{-- Name --}}
                     <div class="space-y-2">
                         <label for="name" class="text-xs font-semibold text-gray-700 tracking-wide uppercase flex items-center gap-1.5">
-                            <i class="fa-regular fa-user text-saffron text-[10px]"></i> Passenger Name <span class="text-red-500">*</span>
+                            <i class="fa-regular fa-user text-[#0A4C95] text-[10px]"></i> Passenger Name <span class="text-red-500">*</span>
                         </label>
                         <div class="relative group">
-                            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-saffron transition-colors">
+                            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-[#0A4C95] transition-colors">
                                 <i class="fa-solid fa-user-tag"></i>
                             </span>
                             <input type="text" id="name" name="name" required placeholder="Enter full name"
-                                class="w-full pl-11 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-saffron/20 focus:border-saffron transition-all">
+                                class="w-full pl-11 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0A4C95]/20 focus:border-[#0A4C95] transition-all">
                         </div>
                     </div>
 
                     {{-- Mobile Number --}}
                     <div class="space-y-2">
                         <label for="mobile" class="text-xs font-semibold text-gray-700 tracking-wide uppercase flex items-center gap-1.5">
-                            <i class="fa-solid fa-phone text-india-green text-[10px]"></i> Mobile Number <span class="text-red-500">*</span>
+                            <i class="fa-solid fa-phone text-[#0A4C95] text-[10px]"></i> Mobile Number <span class="text-red-500">*</span>
                         </label>
                         <div class="relative group">
-                            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-india-green transition-colors">
+                            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-[#0A4C95] transition-colors">
                                 <i class="fa-solid fa-mobile-screen-button"></i>
                             </span>
                             <input type="tel" id="mobile" name="mobile" required placeholder="Enter mobile number"
-                                class="w-full pl-11 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-india-green/20 focus:border-india-green transition-all">
+                                class="w-full pl-11 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0A4C95]/20 focus:border-[#0A4C95] transition-all">
                         </div>
                     </div>
 
                     {{-- Email ID --}}
                     <div class="space-y-2">
                         <label for="email" class="text-xs font-semibold text-gray-700 tracking-wide uppercase flex items-center gap-1.5">
-                            <i class="fa-regular fa-envelope text-saffron text-[10px]"></i> Email ID <span class="text-red-500">*</span>
+                            <i class="fa-regular fa-envelope text-[#0A4C95] text-[10px]"></i> Email ID <span class="text-red-500">*</span>
                         </label>
                         <div class="relative group">
-                            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-saffron transition-colors">
+                            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-[#0A4C95] transition-colors">
                                 <i class="fa-solid fa-at"></i>
                             </span>
                             <input type="email" id="email" name="email" required placeholder="e.g. yourname@domain.com"
-                                class="w-full pl-11 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-saffron/20 focus:border-saffron transition-all">
+                                class="w-full pl-11 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0A4C95]/20 focus:border-[#0A4C95] transition-all">
                         </div>
                     </div>
 
                     {{-- Number of Persons --}}
                     <div class="space-y-2">
                         <label for="persons" class="text-xs font-semibold text-gray-700 tracking-wide uppercase flex items-center gap-1.5">
-                            <i class="fa-solid fa-users text-saffron text-[10px]"></i> Number of Persons <span class="text-red-500">*</span>
+                            <i class="fa-solid fa-users text-[#0A4C95] text-[10px]"></i> Number of Persons <span class="text-red-500">*</span>
                         </label>
                         <div class="relative group">
-                            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-saffron transition-colors">
+                            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-[#0A4C95] transition-colors">
                                 <i class="fa-solid fa-user-group"></i>
                             </span>
                             <input type="number" id="persons" name="persons" required min="1" max="10" value="1"
-                                class="w-full pl-11 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-saffron/20 focus:border-saffron transition-all">
+                                class="w-full pl-11 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0A4C95]/20 focus:border-[#0A4C95] transition-all">
                         </div>
                     </div>
 
                     {{-- Quota --}}
                     <div class="space-y-2">
                         <label for="quota" class="text-xs font-semibold text-gray-700 tracking-wide uppercase flex items-center gap-1.5">
-                            <i class="fa-solid fa-percentage text-india-green text-[10px]"></i> Quota <span class="text-red-500">*</span>
+                            <i class="fa-solid fa-percentage text-[#0A4C95] text-[10px]"></i> Quota <span class="text-red-500">*</span>
                         </label>
                         <div class="relative">
                             <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">
                                 <i class="fa-solid fa-sliders"></i>
                             </span>
                             <select id="quota" name="quota" required
-                                class="w-full pl-11 pr-10 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-india-green/20 focus:border-india-green transition-all appearance-none cursor-pointer">
+                                class="w-full pl-11 pr-10 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0A4C95]/20 focus:border-[#0A4C95] transition-all appearance-none cursor-pointer">
                                 <option value="General" selected>General</option>
                                 <option value="Ladies">Ladies</option>
                                 <option value="Tatkal">Tatkal</option>
@@ -291,14 +283,14 @@
                     {{-- Class of Travel --}}
                     <div class="space-y-2">
                         <label for="travel_class" class="text-xs font-semibold text-gray-700 tracking-wide uppercase flex items-center gap-1.5">
-                            <i class="fa-solid fa-chair text-saffron text-[10px]"></i> Class of Travel <span class="text-red-500">*</span>
+                            <i class="fa-solid fa-chair text-[#0A4C95] text-[10px]"></i> Class of Travel <span class="text-red-500">*</span>
                         </label>
                         <div class="relative">
                             <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">
                                 <i class="fa-solid fa-couch"></i>
                             </span>
                             <select id="travel_class" name="travel_class" required
-                                class="w-full pl-11 pr-10 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-saffron/20 focus:border-saffron transition-all appearance-none cursor-pointer">
+                                class="w-full pl-11 pr-10 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0A4C95]/20 focus:border-[#0A4C95] transition-all appearance-none cursor-pointer">
                                 <option value="Second Sitting (2S)" selected>Second Sitting (2S)</option>
                                 <option value="Sleeper Class (SL)">Sleeper Class (SL)</option>
                                 <option value="AC Chair Car (CC)">AC Chair Car (CC)</option>
@@ -317,11 +309,11 @@
                 {{-- Action Panel --}}
                 <div class="pt-4 flex flex-col sm:flex-row items-center justify-between border-t border-gray-100 gap-4">
                     <p class="text-xs text-gray-400 flex items-center gap-2">
-                        <i class="fa-solid fa-shield-halved text-india-green"></i> 
+                        <i class="fa-solid fa-shield-halved text-[#0A4C95]"></i> 
                         Your personal information is secure and encrypted.
                     </p>
                     <button type="submit"
-                        class="w-full sm:w-auto px-10 py-4 bg-saffron text-white rounded-xl font-bold text-sm tracking-wide shadow-lg shadow-saffron/20 hover:bg-saffron-deep hover:shadow-saffron/30 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-300 flex items-center justify-center gap-2 cursor-pointer">
+                        class="w-full sm:w-auto px-10 py-4 bg-[#0A4C95] hover:bg-[#083B77] text-white rounded-xl font-bold text-sm tracking-wide shadow-lg shadow-[#0A4C95]/20 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-300 flex items-center justify-center gap-2 cursor-pointer">
                         <i class="fa-regular fa-paper-plane text-xs"></i> Send Ticket Inquiry
                     </button>
                 </div>
@@ -333,9 +325,9 @@
     <section class="py-20 bg-gray-50">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="text-center max-w-3xl mx-auto mb-16">
-                <span class="text-saffron text-xs font-bold uppercase tracking-widest block mb-2">Why Choose Rail Travel</span>
+                <span class="text-[#0A4C95] text-xs font-bold uppercase tracking-widest block mb-2">Why Choose Rail Travel</span>
                 <h2 class="text-3xl font-bold text-navy mb-4 tracking-tight">Why Book Train Tickets with Us?</h2>
-                <div class="w-12 h-1 bg-saffron mx-auto mb-6 rounded-full"></div>
+                <div class="w-12 h-1 bg-[#0A4C95] mx-auto mb-6 rounded-full"></div>
                 <p class="text-gray-500 leading-relaxed font-light">
                     Traveling by train in India is a popular choice among travelers for short journeys and long journeys. Indian Railways has an immense network. The expanse of routes connecting cities is unparalleled. Book with confidence and enjoy a stress-free travel assistance process.
                 </p>
@@ -344,7 +336,7 @@
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                 {{-- Feature 1 --}}
                 <div class="bg-white rounded-2xl p-8 border border-gray-100 shadow-sm hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 group">
-                    <div class="w-12 h-12 rounded-xl bg-saffron/10 text-saffron flex items-center justify-center mb-6 group-hover:bg-saffron group-hover:text-white transition-colors duration-300">
+                    <div class="w-12 h-12 rounded-xl bg-[#0A4C95]/10 text-[#0A4C95] flex items-center justify-center mb-6 group-hover:bg-[#0A4C95] group-hover:text-white transition-colors duration-300">
                         <i class="fa-solid fa-network-wired text-lg"></i>
                     </div>
                     <h3 class="text-[17px] font-bold text-navy mb-3">Vast Route Network</h3>
@@ -355,7 +347,7 @@
 
                 {{-- Feature 2 --}}
                 <div class="bg-white rounded-2xl p-8 border border-gray-100 shadow-sm hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 group">
-                    <div class="w-12 h-12 rounded-xl bg-india-green/10 text-india-green flex items-center justify-center mb-6 group-hover:bg-india-green group-hover:text-white transition-colors duration-300">
+                    <div class="w-12 h-12 rounded-xl bg-[#0A4C95]/10 text-[#0A4C95] flex items-center justify-center mb-6 group-hover:bg-[#0A4C95] group-hover:text-white transition-colors duration-300">
                         <i class="fa-solid fa-ticket-simple text-lg"></i>
                     </div>
                     <h3 class="text-[17px] font-bold text-navy mb-3">Smooth Verification</h3>
@@ -366,7 +358,7 @@
 
                 {{-- Feature 3 --}}
                 <div class="bg-white rounded-2xl p-8 border border-gray-100 shadow-sm hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 group">
-                    <div class="w-12 h-12 rounded-xl bg-saffron/10 text-saffron flex items-center justify-center mb-6 group-hover:bg-saffron group-hover:text-white transition-colors duration-300">
+                    <div class="w-12 h-12 rounded-xl bg-[#0A4C95]/10 text-[#0A4C95] flex items-center justify-center mb-6 group-hover:bg-[#0A4C95] group-hover:text-white transition-colors duration-300">
                         <i class="fa-solid fa-wallet text-lg"></i>
                     </div>
                     <h3 class="text-[17px] font-bold text-navy mb-3">Pocket-Friendly Travel</h3>
@@ -377,7 +369,7 @@
 
                 {{-- Feature 4 --}}
                 <div class="bg-white rounded-2xl p-8 border border-gray-100 shadow-sm hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 group">
-                    <div class="w-12 h-12 rounded-xl bg-india-green/10 text-india-green flex items-center justify-center mb-6 group-hover:bg-india-green group-hover:text-white transition-colors duration-300">
+                    <div class="w-12 h-12 rounded-xl bg-[#0A4C95]/10 text-[#0A4C95] flex items-center justify-center mb-6 group-hover:bg-[#0A4C95] group-hover:text-white transition-colors duration-300">
                         <i class="fa-solid fa-headset text-lg"></i>
                     </div>
                     <h3 class="text-[17px] font-bold text-navy mb-3">Dedicated Support</h3>
@@ -388,7 +380,7 @@
 
                 {{-- Feature 5 --}}
                 <div class="bg-white rounded-2xl p-8 border border-gray-100 shadow-sm hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 group">
-                    <div class="w-12 h-12 rounded-xl bg-saffron/10 text-saffron flex items-center justify-center mb-6 group-hover:bg-saffron group-hover:text-white transition-colors duration-300">
+                    <div class="w-12 h-12 rounded-xl bg-[#0A4C95]/10 text-[#0A4C95] flex items-center justify-center mb-6 group-hover:bg-[#0A4C95] group-hover:text-white transition-colors duration-300">
                         <i class="fa-solid fa-leaf text-lg"></i>
                     </div>
                     <h3 class="text-[17px] font-bold text-navy mb-3">Eco-Friendly Option</h3>
@@ -399,7 +391,7 @@
 
                 {{-- Feature 6 --}}
                 <div class="bg-white rounded-2xl p-8 border border-gray-100 shadow-sm hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 group">
-                    <div class="w-12 h-12 rounded-xl bg-india-green/10 text-india-green flex items-center justify-center mb-6 group-hover:bg-india-green group-hover:text-white transition-colors duration-300">
+                    <div class="w-12 h-12 rounded-xl bg-[#0A4C95]/10 text-[#0A4C95] flex items-center justify-center mb-6 group-hover:bg-[#0A4C95] group-hover:text-white transition-colors duration-300">
                         <i class="fa-solid fa-star text-lg"></i>
                     </div>
                     <h3 class="text-[17px] font-bold text-navy mb-3">Authorised Partner</h3>
@@ -416,9 +408,9 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex flex-col md:flex-row md:items-end justify-between mb-16">
                 <div>
-                    <span class="text-saffron text-xs font-bold uppercase tracking-widest block mb-2">Top Selections</span>
+                    <span class="text-[#0A4C95] text-xs font-bold uppercase tracking-widest block mb-2">Top Selections</span>
                     <h2 class="text-3xl font-bold text-navy tracking-tight">Popular Express & SF Trains</h2>
-                    <div class="w-12 h-1 bg-saffron mt-4 rounded-full"></div>
+                    <div class="w-12 h-1 bg-[#0A4C95] mt-4 rounded-full"></div>
                 </div>
                 <p class="text-gray-500 text-sm max-w-md mt-4 md:mt-0 font-light">
                     Direct trains connecting beautiful pilgrimage hubs like Katra (Vaishno Devi) with major capitals like Delhi.
@@ -471,15 +463,15 @@
                         </div>
                         
                         <div class="flex items-center justify-between mb-4">
-                            <span class="train-badge px-3 text-[10px] font-bold tracking-wider rounded-md bg-saffron text-white uppercase shadow-sm shadow-saffron/10">
+                            <span class="train-badge px-3 text-[10px] font-bold tracking-wider rounded-md bg-[#0A4C95] text-white uppercase shadow-sm shadow-[#0A4C95]/20">
                                 {{ $t['num'] }}
                             </span>
                             <span class="text-[10px] font-semibold text-white/70 flex items-center gap-1">
-                                <i class="fa-regular fa-clock text-[9px] text-india-green"></i> Runs: {{ $t['runs'] }}
+                                <i class="fa-regular fa-clock text-[9px] text-[#5D99FF]"></i> Runs: {{ $t['runs'] }}
                             </span>
                         </div>
 
-                        <h3 class="text-base font-bold text-white mb-6 group-hover:text-saffron transition-colors truncate">
+                        <h3 class="text-base font-bold text-white mb-6 group-hover:text-[#5D99FF] transition-colors truncate">
                             {{ $t['name'] }}
                         </h3>
 
@@ -509,9 +501,9 @@
     <section class="py-20 bg-gray-50 border-t border-gray-100">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="text-center max-w-3xl mx-auto mb-16">
-                <span class="text-saffron text-xs font-bold uppercase tracking-widest block mb-2">Fast Connections</span>
+                <span class="text-[#0A4C95] text-xs font-bold uppercase tracking-widest block mb-2">Fast Connections</span>
                 <h2 class="text-3xl font-bold text-navy tracking-tight">Popular Train Routes</h2>
-                <div class="w-12 h-1 bg-saffron mx-auto mt-4 rounded-full"></div>
+                <div class="w-12 h-1 bg-[#0A4C95] mx-auto mt-4 rounded-full"></div>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-5xl mx-auto">
@@ -551,7 +543,7 @@
                         <div onclick="fillInquiry('{{ addslashes($r['from']) }}', '{{ addslashes($r['to']) }}')"
                             class="bg-white hover:bg-navy hover:text-white p-4 rounded-xl border border-gray-150 flex items-center justify-between group cursor-pointer shadow-sm hover:shadow-md transition-all duration-300">
                             <div class="flex items-center gap-3">
-                                <span class="w-8 h-8 rounded-lg bg-gray-50 group-hover:bg-white/10 text-gray-500 group-hover:text-saffron flex items-center justify-center transition-colors">
+                                <span class="w-8 h-8 rounded-lg bg-gray-50 group-hover:bg-white/10 text-gray-500 group-hover:text-[#0A4C95] flex items-center justify-center transition-colors">
                                     <i class="fa-solid fa-train text-xs"></i>
                                 </span>
                                 <div>
@@ -563,7 +555,7 @@
                                     </p>
                                 </div>
                             </div>
-                            <span class="text-xs text-saffron group-hover:text-white font-semibold flex items-center gap-1">
+                            <span class="text-xs text-[#0A4C95] group-hover:text-white font-semibold flex items-center gap-1">
                                 Search <i class="fa-solid fa-arrow-right text-[10px] group-hover:translate-x-1 transition-transform"></i>
                             </span>
                         </div>
@@ -576,7 +568,7 @@
                         <div onclick="fillInquiry('{{ addslashes($r['from']) }}', '{{ addslashes($r['to']) }}')"
                             class="bg-white hover:bg-navy hover:text-white p-4 rounded-xl border border-gray-150 flex items-center justify-between group cursor-pointer shadow-sm hover:shadow-md transition-all duration-300">
                             <div class="flex items-center gap-3">
-                                <span class="w-8 h-8 rounded-lg bg-gray-50 group-hover:bg-white/10 text-gray-500 group-hover:text-saffron flex items-center justify-center transition-colors">
+                                <span class="w-8 h-8 rounded-lg bg-gray-50 group-hover:bg-white/10 text-gray-500 group-hover:text-[#0A4C95] flex items-center justify-center transition-colors">
                                     <i class="fa-solid fa-train text-xs"></i>
                                 </span>
                                 <div>
@@ -588,7 +580,7 @@
                                     </p>
                                 </div>
                             </div>
-                            <span class="text-xs text-saffron group-hover:text-white font-semibold flex items-center gap-1">
+                            <span class="text-xs text-[#0A4C95] group-hover:text-white font-semibold flex items-center gap-1">
                                 Search <i class="fa-solid fa-arrow-right text-[10px] group-hover:translate-x-1 transition-transform"></i>
                             </span>
                         </div>

@@ -124,7 +124,7 @@
                         </button>
                         <div class="invisible absolute top-full left-0 w-52 opacity-0 translate-y-2 group-hover:visible group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200 z-50 pt-2">
                             <div class="bg-white shadow-xl rounded-2xl border border-slate-100 overflow-hidden py-1.5">
-                                <a href="#b2b-section" class="block px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-[#0A4C95]">B2B Travel Partner</a>
+                                <a href="{{ Request::is('/') ? '#b2b-section' : url('/#b2b-section') }}" class="block px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-[#0A4C95]">B2B Travel Partner</a>
                                 <a href="{{ url('/contact') }}?type=b2b" class="block px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-[#0A4C95]">Partner With Us</a>
                                 <a href="{{ url('/tours') }}" class="block px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-[#0A4C95]">J&K Ground Services</a>
                             </div>
@@ -160,7 +160,7 @@
                 {{-- Right Side Actions --}}
                 <div class="flex items-center gap-3">
                     {{-- Search Icon Button --}}
-                    <a href="{{ url('/tour') }}" title="Search" class="w-9 h-9 rounded-full hover:bg-slate-100 text-slate-600 hover:text-[#0A4C95] flex items-center justify-center transition">
+                    <a href="{{ url('/tours') }}" title="Search" class="w-9 h-9 rounded-full hover:bg-slate-100 text-slate-600 hover:text-[#0A4C95] flex items-center justify-center transition">
                         <i class="fa-solid fa-magnifying-glass text-sm"></i>
                     </a>
 
@@ -180,7 +180,7 @@
                                     <form method="POST" action="{{ route('logout') }}" class="block">
                                         @csrf
                                         <button type="submit" class="w-full text-left px-4 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 transition cursor-pointer">
-                                            <i class="fa-solid fa-arrow-right-from-bracket mr-2"></i> Logout
+                                             <i class="fa-solid fa-arrow-right-from-bracket mr-2"></i> Logout
                                         </button>
                                     </form>
                                 </div>
@@ -193,7 +193,7 @@
                     @endauth
 
                     {{-- Plan a Trip Button (Matching Reference) --}}
-                    <a href="#main-search-bar" 
+                    <a href="{{ Request::is('/') ? '#main-search-bar' : url('/#main-search-bar') }}" 
                        class="hidden sm:inline-flex items-center gap-1.5 bg-[#0A4C95] hover:bg-[#083B77] active:scale-95 text-white text-xs font-semibold px-5 py-2.5 rounded-full shadow-sm shadow-[#0A4C95]/20 transition duration-150">
                         <span>Plan a Trip</span>
                         <i class="fa-solid fa-arrow-right text-[10px]"></i>
@@ -229,7 +229,7 @@
             <div class="flex-1 overflow-y-auto py-4 px-4 space-y-1">
                 <a href="{{ url('/') }}" class="flex items-center px-4 py-2.5 rounded-xl text-xs font-bold {{ url('/') == Request::url() ? 'bg-blue-50 text-[#0A4C95]' : 'text-slate-700 hover:bg-slate-50' }}">Home</a>
                 <a href="{{ url('/tours') }}" class="flex items-center px-4 py-2.5 rounded-xl text-xs font-medium text-slate-700 hover:bg-slate-50">Tours & Destinations</a>
-                <a href="{{ url('/hotel-search-layout') }}" class="flex items-center px-4 py-2.5 rounded-xl text-xs font-medium text-slate-700 hover:bg-slate-50">Hotels</a>
+                <a href="{{ url('/hotels') }}" class="flex items-center px-4 py-2.5 rounded-xl text-xs font-medium text-slate-700 hover:bg-slate-50">Hotels</a>
                 <a href="{{ url('/flights') }}" class="flex items-center px-4 py-2.5 rounded-xl text-xs font-medium text-slate-700 hover:bg-slate-50">Flights</a>
                 <a href="{{ url('/cars') }}" class="flex items-center px-4 py-2.5 rounded-xl text-xs font-medium text-slate-700 hover:bg-slate-50">Car Transfers</a>
                 <a href="{{ url('/train') }}" class="flex items-center px-4 py-2.5 rounded-xl text-xs font-medium text-slate-700 hover:bg-slate-50">Trains</a>
@@ -273,7 +273,7 @@
             {{-- Recognised By Section --}}
             <section class="py-12 bg-gray-50 overflow-hidden">
                 <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-                    <h2 class="text-xl font-semibold text-navy mb-10 border-l-4 border-india-green pl-4">Recognised By</h2>
+                    <h2 class="text-xl font-bold text-[#0A192F] mb-10 border-l-4 border-[#0A4C95] pl-4">Recognised By</h2>
     
                     <div class="logo-carousel">
                         @php
@@ -332,9 +332,9 @@
                         <ul class="space-y-2 text-xs text-slate-400">
                             <li><a href="{{ url('/flights') }}" class="hover:text-white transition">Flight Booking</a></li>
                             <li><a href="{{ url('/train') }}" class="hover:text-white transition">Train Booking</a></li>
-                            <li><a href="{{ url('/hotel-search-layout') }}" class="hover:text-white transition">Hotel Booking</a></li>
+                            <li><a href="{{ url('/hotels') }}" class="hover:text-white transition">Hotel Booking</a></li>
                             <li><a href="{{ url('/cars') }}" class="hover:text-white transition">Taxi Booking</a></li>
-                            <li><a href="{{ url('/tour') }}" class="hover:text-white transition">Tour Packages</a></li>
+                            <li><a href="{{ url('/tours') }}" class="hover:text-white transition">Tour Packages</a></li>
                             <li><a href="{{ url('/insurance') }}" class="hover:text-white transition">Travel Insurance</a></li>
                             <li><a href="{{ url('/visa') }}" class="hover:text-white transition">Visa Assistance</a></li>
                             <li><a href="{{ url('/cruise') }}" class="hover:text-white transition">Cruise Booking</a></li>
@@ -364,6 +364,7 @@
                             <li><a href="{{ url('/reviews') }}" class="hover:text-white transition">Testimonials</a></li>
                             <li><a href="{{ url('/terms-conditions') }}" class="hover:text-white transition">Terms & Conditions</a></li>
                             <li><a href="{{ url('/privacy-policy') }}" class="hover:text-white transition">Privacy Policy</a></li>
+                            <li><a href="{{ url('/refund-policy') }}" class="hover:text-white transition">Refund Policy</a></li>
                         </ul>
                     </div>
 

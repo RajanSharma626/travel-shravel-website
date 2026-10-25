@@ -17,7 +17,7 @@
                 {{-- Panel 2: Booking History --}}
                 <div class="bg-white rounded-[32px] p-8 md:p-10 shadow-[0_20px_50px_rgba(0,0,0,0.03)] border border-gray-100">
                     <h3 class="text-xl font-bold text-navy mb-2 flex items-center gap-3">
-                        <i class="fa-regular fa-calendar-check text-india-green"></i> Booking History
+                        <i class="fa-regular fa-calendar-check text-[#0A4C95]"></i> Booking History
                     </h3>
                     <p class="text-sm text-gray-400 font-medium mb-8">View and manage your tour packages, hotel reservations, and car rentals.</p>
 
@@ -25,7 +25,7 @@
                         {{-- Dummy Booking 1 --}}
                         <div class="p-6 rounded-2xl border border-gray-100 bg-gray-50/30 hover:border-navy/15 transition-all flex flex-col md:flex-row md:items-center justify-between gap-4">
                             <div class="space-y-1">
-                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-green-tint text-india-green border border-india-green/10">
+                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200">
                                     Completed
                                 </span>
                                 <h4 class="text-base font-bold text-navy pt-1.5">Darshan of Shri Mata Vaishno Devi // TSP 075</h4>
@@ -36,7 +36,7 @@
                                     <p class="text-xs text-gray-400">Total Price</p>
                                     <p class="text-lg font-bold text-navy">₹8,499.00</p>
                                 </div>
-                                <a href="{{ route('profile.booking-detail') }}" class="px-5 py-2.5 rounded-lg bg-navy text-white text-xs font-semibold hover:bg-navy-deep transition-all">
+                                <a href="{{ route('profile.booking-detail') }}" class="px-5 py-2.5 rounded-lg bg-[#0A4C95] text-white text-xs font-semibold hover:bg-[#083B77] transition-all">
                                     View Details
                                 </a>
                             </div>
@@ -45,7 +45,7 @@
                         {{-- Dummy Booking 2 --}}
                         <div class="p-6 rounded-2xl border border-gray-100 bg-gray-50/30 hover:border-navy/15 transition-all flex flex-col md:flex-row md:items-center justify-between gap-4">
                             <div class="space-y-1">
-                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-blue-50 text-blue-600 border border-blue-100">
+                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-blue-50 text-[#0A4C95] border border-blue-100">
                                     Upcoming
                                 </span>
                                 <h4 class="text-base font-bold text-navy pt-1.5">Jannat-e-Kashmir (4N Srinagar) // TSP 161</h4>
@@ -56,7 +56,7 @@
                                     <p class="text-xs text-gray-400">Total Price</p>
                                     <p class="text-lg font-bold text-navy">₹18,250.00</p>
                                 </div>
-                                <a href="{{ route('profile.booking-detail') }}" class="px-5 py-2.5 rounded-lg bg-navy text-white text-xs font-semibold hover:bg-navy-deep transition-all">
+                                <a href="{{ route('profile.booking-detail') }}" class="px-5 py-2.5 rounded-lg bg-[#0A4C95] text-white text-xs font-semibold hover:bg-[#083B77] transition-all">
                                     View Details
                                 </a>
                             </div>

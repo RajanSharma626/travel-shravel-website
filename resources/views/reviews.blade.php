@@ -16,7 +16,7 @@
             <nav class="flex justify-center" aria-label="Breadcrumb">
                 <ol class="inline-flex items-center space-x-1 md:space-x-3">
                     <li><a href="{{ url('/') }}" class="text-gray-300 hover:text-white text-sm font-medium transition-colors">Home</a></li>
-                    <li><div class="flex items-center"><i class="fa-solid fa-chevron-right text-gray-400 text-[10px] mx-2"></i><span class="text-saffron text-sm font-semibold">Reviews</span></div></li>
+                    <li><div class="flex items-center"><i class="fa-solid fa-chevron-right text-gray-400 text-[10px] mx-2"></i><span class="text-[#0A4C95] text-sm font-semibold">Reviews</span></div></li>
                 </ol>
             </nav>
         </div>
@@ -28,12 +28,12 @@
             <div class="flex flex-wrap justify-center gap-12 md:gap-24 text-center">
                 <div>
                     <div class="text-4xl font-extrabold text-navy">4.9/5</div>
-                    <div class="flex text-saffron mt-1 justify-center">
+                    <div class="flex text-amber-400 mt-1 justify-center">
                         <i class="fa-solid fa-star"></i>
                         <i class="fa-solid fa-star"></i>
                         <i class="fa-solid fa-star"></i>
                         <i class="fa-solid fa-star"></i>
-                        <i class="fa-solid fa-star text-saffron/30"></i>
+                        <i class="fa-solid fa-star text-amber-400/30"></i>
                     </div>
                     <div class="text-gray-500 text-sm mt-2 uppercase tracking-widest font-semibold">Average Rating</div>
                 </div>
@@ -111,7 +111,7 @@
                                 <p class="text-xs text-gray-400 font-medium">{{ $review['date'] }}</p>
                             </div>
                         </div>
-                        <div class="flex text-saffron text-sm mb-4">
+                        <div class="flex text-amber-400 text-sm mb-4">
                             @for ($i = 1; $i <= 5; $i++)
                                 <i class="fa-solid fa-star {{ $i <= $review['rating'] ? '' : 'text-gray-200' }}"></i>
                             @endfor
@@ -134,15 +134,15 @@
                         <p class="text-gray-400 mb-8 leading-relaxed italic">"Your feedback helps us create better adventures for everyone."</p>
                         <ul class="space-y-4">
                             <li class="flex items-center gap-3 text-gray-300">
-                                <i class="fa-solid fa-circle-check text-india-green"></i>
+                                <i class="fa-solid fa-circle-check text-[#0A4C95]"></i>
                                 <span>Tell us about your trip</span>
                             </li>
                             <li class="flex items-center gap-3 text-gray-300">
-                                <i class="fa-solid fa-circle-check text-india-green"></i>
+                                <i class="fa-solid fa-circle-check text-[#0A4C95]"></i>
                                 <span>Rate our service</span>
                             </li>
                             <li class="flex items-center gap-3 text-gray-300">
-                                <i class="fa-solid fa-circle-check text-india-green"></i>
+                                <i class="fa-solid fa-circle-check text-[#0A4C95]"></i>
                                 <span>Help fellow travelers</span>
                             </li>
                         </ul>
@@ -153,18 +153,18 @@
                         <div>
                             <label class="block text-sm font-bold text-navy mb-2">Rating</label>
                             <div class="flex text-2xl text-gray-200 gap-2">
-                                <i class="fa-solid fa-star hover:text-saffron cursor-pointer"></i>
-                                <i class="fa-solid fa-star hover:text-saffron cursor-pointer"></i>
-                                <i class="fa-solid fa-star hover:text-saffron cursor-pointer"></i>
-                                <i class="fa-solid fa-star hover:text-saffron cursor-pointer"></i>
-                                <i class="fa-solid fa-star hover:text-saffron cursor-pointer"></i>
+                                <i class="fa-solid fa-star hover:text-amber-400 cursor-pointer"></i>
+                                <i class="fa-solid fa-star hover:text-amber-400 cursor-pointer"></i>
+                                <i class="fa-solid fa-star hover:text-amber-400 cursor-pointer"></i>
+                                <i class="fa-solid fa-star hover:text-amber-400 cursor-pointer"></i>
+                                <i class="fa-solid fa-star hover:text-amber-400 cursor-pointer"></i>
                             </div>
                         </div>
                         <div>
                             <label class="block text-sm font-bold text-navy mb-2">Your Review</label>
-                            <textarea rows="4" placeholder="Write your feedback..." class="w-full px-5 py-4 bg-gray-50 border border-gray-100 rounded-2xl focus:ring-2 focus:ring-saffron/20 focus:border-saffron outline-none transition-all resize-none"></textarea>
+                            <textarea rows="4" placeholder="Write your feedback..." class="w-full px-5 py-4 bg-gray-50 border border-gray-100 rounded-2xl focus:ring-2 focus:ring-[#0A4C95]/20 focus:border-[#0A4C95] outline-none transition-all resize-none"></textarea>
                         </div>
-                        <button class="w-full py-4 bg-red-600 text-white font-bold rounded-2xl hover:bg-red-700 hover:shadow-xl transition-all active:scale-[0.98]">
+                        <button class="w-full py-4 bg-[#0A4C95] text-white font-bold rounded-2xl hover:bg-[#083B77] hover:shadow-xl shadow-lg shadow-[#0A4C95]/20 transition-all active:scale-[0.98]">
                             Submit Review
                         </button>
                     </form>

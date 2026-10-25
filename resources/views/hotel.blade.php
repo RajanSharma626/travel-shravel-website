@@ -13,14 +13,14 @@
         padding: 10px !important; 
     }
     .flatpickr-day.selected, .flatpickr-day.startRange, .flatpickr-day.endRange, .flatpickr-day.selected.inRange, .flatpickr-day.startRange.inRange, .flatpickr-day.endRange.inRange, .flatpickr-day.selected:focus, .flatpickr-day.startRange:focus, .flatpickr-day.endRange:focus, .flatpickr-day.selected:hover, .flatpickr-day.startRange:hover, .flatpickr-day.endRange:hover, .flatpickr-day.selected.prevMonthDay, .flatpickr-day.startRange.prevMonthDay, .flatpickr-day.endRange.prevMonthDay, .flatpickr-day.selected.nextMonthDay, .flatpickr-day.startRange.nextMonthDay, .flatpickr-day.endRange.nextMonthDay { 
-        background: #4b8df8 !important; 
-        border-color: #4b8df8 !important; 
+        background: #0A4C95 !important; 
+        border-color: #0A4C95 !important; 
     }
     .flatpickr-day.inRange {
-        background: #e8f1fd !important;
-        border-color: #e8f1fd !important;
-        box-shadow: -5px 0 0 #e8f1fd, 5px 0 0 #e8f1fd !important;
-        color: #1e3a8a !important;
+        background: #EBF4FC !important;
+        border-color: #EBF4FC !important;
+        box-shadow: -5px 0 0 #EBF4FC, 5px 0 0 #EBF4FC !important;
+        color: #0A4C95 !important;
     }
 
     /* Default Card View styles */
@@ -72,23 +72,23 @@
         height: 16px;
         width: 16px;
         border-radius: 50%;
-        border: 2px solid #2563EB;
+        border: 2px solid #0A4C95;
         background: #ffffff;
         pointer-events: auto;
         -webkit-appearance: none;
         cursor: pointer;
-        box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+        box-shadow: 0 1px 3px rgba(10, 76, 149, 0.25);
         margin-top: -5px;
     }
     .price-slider-container input[type="range"]::-moz-range-thumb {
         height: 16px;
         width: 16px;
         border-radius: 50%;
-        border: 2px solid #2563EB;
+        border: 2px solid #0A4C95;
         background: #ffffff;
         pointer-events: auto;
         cursor: pointer;
-        box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+        box-shadow: 0 1px 3px rgba(10, 76, 149, 0.25);
     }
     .price-slider-container .slider-track {
         position: absolute;
@@ -165,7 +165,7 @@
             right: 0.375rem !important;
             font-size: 0.7rem !important;
         }
-        .list-layout .list-view-horizontal span.bg-india-green,
+        .list-layout .list-view-horizontal span[class*="bg-"],
         .list-layout .list-view-horizontal span.bg-red-600 {
             top: 0.375rem !important;
             left: 0.375rem !important;
@@ -244,7 +244,7 @@
                     <div
                         class="flex-1 flex items-center gap-3 sm:gap-4 px-4 sm:px-6 md:px-7 py-3 md:py-3 border-b md:border-b-0 md:border-r border-gray-100 group cursor-pointer hover:bg-gray-50/50 rounded-2xl md:rounded-l-full md:rounded-r-none transition-all">
                         <div
-                            class="w-10 h-10 flex items-center justify-center text-gray-400 group-hover:text-saffron transition-colors flex-shrink-0">
+                            class="w-10 h-10 flex items-center justify-center text-gray-400 group-hover:text-[#0A4C95] transition-colors flex-shrink-0">
                             <i class="fa-solid fa-location-dot text-lg sm:text-xl"></i>
                         </div>
                         <div class="text-left flex-1 min-w-0">
@@ -258,7 +258,7 @@
                     <div id="date-picker-trigger" class="flex-none flex items-center justify-between sm:justify-start border-b md:border-b-0 md:border-r border-gray-100 cursor-pointer hover:bg-gray-50/50 transition-all py-1 md:py-0 px-2 sm:px-4 md:px-0">
                         {{-- Check In --}}
                         <div class="flex items-center gap-2.5 sm:gap-3 px-3 sm:px-4 md:px-6 py-2.5 md:py-3 group flex-1 sm:flex-initial">
-                            <div class="w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center text-gray-400 group-hover:text-saffron transition-colors flex-shrink-0">
+                            <div class="w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center text-gray-400 group-hover:text-[#0A4C95] transition-colors flex-shrink-0">
                                 <i class="fa-regular fa-calendar-plus text-lg sm:text-xl"></i>
                             </div>
                             <div class="text-left min-w-0">
@@ -275,7 +275,7 @@
 
                         {{-- Check Out --}}
                         <div class="flex items-center gap-2.5 sm:gap-3 px-3 sm:px-4 md:px-6 py-2.5 md:py-3 group flex-1 sm:flex-initial">
-                            <div class="w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center text-gray-400 group-hover:text-saffron transition-colors flex-shrink-0">
+                            <div class="w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center text-gray-400 group-hover:text-[#0A4C95] transition-colors flex-shrink-0">
                                 <i class="fa-regular fa-calendar-check text-lg sm:text-xl"></i>
                             </div>
                             <div class="text-left min-w-0">
@@ -290,7 +290,7 @@
                     <div id="guests_container"
                         class="relative flex-1 flex items-center gap-3 sm:gap-4 px-4 sm:px-6 md:px-7 py-3 md:py-3 group cursor-pointer hover:bg-gray-50/50 transition-all border-b md:border-b-0 border-gray-100">
                         <div
-                            class="w-10 h-10 flex items-center justify-center text-gray-400 group-hover:text-saffron transition-colors flex-shrink-0">
+                            class="w-10 h-10 flex items-center justify-center text-gray-400 group-hover:text-[#0A4C95] transition-colors flex-shrink-0">
                             <i class="fa-solid fa-user-group text-lg sm:text-xl"></i>
                         </div>
                         <div class="text-left flex-1 min-w-0">
@@ -306,11 +306,11 @@
                                 <div class="flex items-center justify-between">
                                     <span class="text-sm font-semibold text-gray-800">Rooms</span>
                                     <div class="flex items-center gap-3">
-                                        <button type="button" id="btn_minus_rooms" class="w-8 h-8 rounded-full border border-gray-300 flex items-center justify-center text-gray-500 hover:border-saffron hover:text-saffron transition-all focus:outline-none">
+                                        <button type="button" id="btn_minus_rooms" class="w-8 h-8 rounded-full border border-gray-300 flex items-center justify-center text-gray-500 hover:border-[#0A4C95] hover:text-[#0A4C95] transition-all focus:outline-none">
                                             <i class="fa-solid fa-minus text-xs"></i>
                                         </button>
                                         <span id="txt_rooms" class="text-sm font-bold text-gray-800 w-5 text-center">1</span>
-                                        <button type="button" id="btn_plus_rooms" class="w-8 h-8 rounded-full border border-gray-300 flex items-center justify-center text-gray-500 hover:border-saffron hover:text-saffron transition-all focus:outline-none">
+                                        <button type="button" id="btn_plus_rooms" class="w-8 h-8 rounded-full border border-gray-300 flex items-center justify-center text-gray-500 hover:border-[#0A4C95] hover:text-[#0A4C95] transition-all focus:outline-none">
                                             <i class="fa-solid fa-plus text-xs"></i>
                                         </button>
                                     </div>
@@ -320,11 +320,11 @@
                                 <div class="flex items-center justify-between">
                                     <span class="text-sm font-semibold text-gray-800">Adults</span>
                                     <div class="flex items-center gap-3">
-                                        <button type="button" id="btn_minus_adults" class="w-8 h-8 rounded-full border border-gray-300 flex items-center justify-center text-gray-500 hover:border-saffron hover:text-saffron transition-all focus:outline-none">
+                                        <button type="button" id="btn_minus_adults" class="w-8 h-8 rounded-full border border-gray-300 flex items-center justify-center text-gray-500 hover:border-[#0A4C95] hover:text-[#0A4C95] transition-all focus:outline-none">
                                             <i class="fa-solid fa-minus text-xs"></i>
                                         </button>
                                         <span id="txt_adults" class="text-sm font-bold text-gray-800 w-5 text-center">1</span>
-                                        <button type="button" id="btn_plus_adults" class="w-8 h-8 rounded-full border border-gray-300 flex items-center justify-center text-gray-500 hover:border-saffron hover:text-saffron transition-all focus:outline-none">
+                                        <button type="button" id="btn_plus_adults" class="w-8 h-8 rounded-full border border-gray-300 flex items-center justify-center text-gray-500 hover:border-[#0A4C95] hover:text-[#0A4C95] transition-all focus:outline-none">
                                             <i class="fa-solid fa-plus text-xs"></i>
                                         </button>
                                     </div>
@@ -334,11 +334,11 @@
                                 <div class="flex items-center justify-between">
                                     <span class="text-sm font-semibold text-gray-800">Children</span>
                                     <div class="flex items-center gap-3">
-                                        <button type="button" id="btn_minus_children" class="w-8 h-8 rounded-full border border-gray-300 flex items-center justify-center text-gray-500 hover:border-saffron hover:text-saffron transition-all focus:outline-none">
+                                        <button type="button" id="btn_minus_children" class="w-8 h-8 rounded-full border border-gray-300 flex items-center justify-center text-gray-500 hover:border-[#0A4C95] hover:text-[#0A4C95] transition-all focus:outline-none">
                                             <i class="fa-solid fa-minus text-xs"></i>
                                         </button>
                                         <span id="txt_children" class="text-sm font-bold text-gray-800 w-5 text-center">0</span>
-                                        <button type="button" id="btn_plus_children" class="w-8 h-8 rounded-full border border-gray-300 flex items-center justify-center text-gray-500 hover:border-saffron hover:text-saffron transition-all focus:outline-none">
+                                        <button type="button" id="btn_plus_children" class="w-8 h-8 rounded-full border border-gray-300 flex items-center justify-center text-gray-500 hover:border-[#0A4C95] hover:text-[#0A4C95] transition-all focus:outline-none">
                                             <i class="fa-solid fa-plus text-xs"></i>
                                         </button>
                                     </div>
@@ -350,7 +350,7 @@
                     {{-- Search Button --}}
                     <div class="p-1 mt-2 md:mt-0">
                         <button type="submit"
-                            class="w-full md:w-auto bg-saffron text-white px-8 md:px-10 py-3.5 md:py-4 rounded-2xl md:rounded-full shadow-lg hover:bg-saffron/90 transition-all active:scale-95 flex items-center justify-center gap-2.5 font-semibold text-sm whitespace-nowrap">
+                            class="w-full md:w-auto bg-[#0A4C95] hover:bg-[#083B77] text-white px-8 md:px-10 py-3.5 md:py-4 rounded-2xl md:rounded-full shadow-lg shadow-[#0A4C95]/25 transition-all active:scale-95 flex items-center justify-center gap-2.5 font-semibold text-sm whitespace-nowrap">
                             <i class="fa-solid fa-magnifying-glass"></i>
                             Search
                         </button>
@@ -390,7 +390,7 @@
                         <i class="fa-solid fa-sliders text-[11px]"></i>
                         <span>Filters</span>
                         @if(request()->filled('stars') || (request()->filled('min_price') && request('min_price') > 0) || (request()->filled('max_price') && request('max_price') > 0))
-                            <span class="w-2 h-2 rounded-full bg-saffron inline-block"></span>
+                            <span class="w-2 h-2 rounded-full bg-[#0A4C95] inline-block"></span>
                         @endif
                     </button>
 
@@ -398,7 +398,7 @@
                         <div class="relative" id="sort-dropdown-container">
                             <button id="sort-dropdown-button"
                                 class="flex items-center gap-2 px-3.5 sm:px-4 py-2 bg-gray-50/80 border border-gray-200/50 rounded-full cursor-pointer hover:bg-gray-100/50 hover:border-gray-200 transition-all group">
-                                <i class="fa-solid fa-arrow-down-wide-short text-[12px] text-gray-400 group-hover:text-saffron transition-colors"></i>
+                                <i class="fa-solid fa-arrow-down-wide-short text-[12px] text-gray-400 group-hover:text-[#0A4C95] transition-colors"></i>
                                 <span class="text-xs sm:text-[13px] font-medium text-gray-500">Sort:</span>
                                 <span class="text-xs sm:text-[13px] font-medium text-gray-900">{{ $currentLabel }}</span>
                                 <i id="sort-dropdown-arrow" class="fa-solid fa-chevron-down text-[10px] text-gray-400 ml-1 transition-transform duration-200"></i>
@@ -410,8 +410,8 @@
                                     {{-- Option: New hotel --}}
                                     <label class="flex items-center gap-3 cursor-pointer group">
                                         <input type="radio" name="sort_by" value="new" class="peer hidden" {{ $currentSort == 'new' ? 'checked' : '' }} onclick="applySort('new')">
-                                        <div class="w-4 h-4 rounded-full border border-gray-300 flex items-center justify-center peer-checked:border-saffron group-hover:border-saffron transition-all">
-                                            <div class="w-2 h-2 rounded-full bg-saffron scale-0 peer-checked:scale-100 transition-transform"></div>
+                                        <div class="w-4 h-4 rounded-full border border-gray-300 flex items-center justify-center peer-checked:border-[#0A4C95] group-hover:border-[#0A4C95] transition-all">
+                                            <div class="w-2 h-2 rounded-full bg-[#0A4C95] scale-0 peer-checked:scale-100 transition-transform"></div>
                                         </div>
                                         <span class="text-[13px] text-gray-600 font-medium group-hover:text-gray-900 peer-checked:text-gray-950 transition-colors">New hotel</span>
                                     </label>
@@ -422,15 +422,15 @@
                                         <div class="space-y-3 pl-1">
                                             <label class="flex items-center gap-3 cursor-pointer group">
                                                 <input type="radio" name="sort_by" value="price_asc" class="peer hidden" {{ $currentSort == 'price_asc' ? 'checked' : '' }} onclick="applySort('price_asc')">
-                                                <div class="w-4 h-4 rounded-full border border-gray-300 flex items-center justify-center peer-checked:border-saffron group-hover:border-saffron transition-all">
-                                                    <div class="w-2 h-2 rounded-full bg-saffron scale-0 peer-checked:scale-100 transition-transform"></div>
+                                                <div class="w-4 h-4 rounded-full border border-gray-300 flex items-center justify-center peer-checked:border-[#0A4C95] group-hover:border-[#0A4C95] transition-all">
+                                                    <div class="w-2 h-2 rounded-full bg-[#0A4C95] scale-0 peer-checked:scale-100 transition-transform"></div>
                                                 </div>
                                                 <span class="text-[13px] text-gray-600 font-medium group-hover:text-gray-900 peer-checked:text-gray-950 transition-colors">Low to High</span>
                                             </label>
                                             <label class="flex items-center gap-3 cursor-pointer group">
                                                 <input type="radio" name="sort_by" value="price_desc" class="peer hidden" {{ $currentSort == 'price_desc' ? 'checked' : '' }} onclick="applySort('price_desc')">
-                                                <div class="w-4 h-4 rounded-full border border-gray-300 flex items-center justify-center peer-checked:border-saffron group-hover:border-saffron transition-all">
-                                                    <div class="w-2 h-2 rounded-full bg-saffron scale-0 peer-checked:scale-100 transition-transform"></div>
+                                                <div class="w-4 h-4 rounded-full border border-gray-300 flex items-center justify-center peer-checked:border-[#0A4C95] group-hover:border-[#0A4C95] transition-all">
+                                                    <div class="w-2 h-2 rounded-full bg-[#0A4C95] scale-0 peer-checked:scale-100 transition-transform"></div>
                                                 </div>
                                                 <span class="text-[13px] text-gray-600 font-medium group-hover:text-gray-900 peer-checked:text-gray-950 transition-colors">High to Low</span>
                                             </label>
@@ -443,15 +443,15 @@
                                         <div class="space-y-3 pl-1">
                                             <label class="flex items-center gap-3 cursor-pointer group">
                                                 <input type="radio" name="sort_by" value="name_asc" class="peer hidden" {{ $currentSort == 'name_asc' ? 'checked' : '' }} onclick="applySort('name_asc')">
-                                                <div class="w-4 h-4 rounded-full border border-gray-300 flex items-center justify-center peer-checked:border-saffron group-hover:border-saffron transition-all">
-                                                    <div class="w-2 h-2 rounded-full bg-saffron scale-0 peer-checked:scale-100 transition-transform"></div>
+                                                <div class="w-4 h-4 rounded-full border border-gray-300 flex items-center justify-center peer-checked:border-[#0A4C95] group-hover:border-[#0A4C95] transition-all">
+                                                    <div class="w-2 h-2 rounded-full bg-[#0A4C95] scale-0 peer-checked:scale-100 transition-transform"></div>
                                                 </div>
                                                 <span class="text-[13px] text-gray-600 font-medium group-hover:text-gray-900 peer-checked:text-gray-950 transition-colors">a - z</span>
                                             </label>
                                             <label class="flex items-center gap-3 cursor-pointer group">
                                                 <input type="radio" name="sort_by" value="name_desc" class="peer hidden" {{ $currentSort == 'name_desc' ? 'checked' : '' }} onclick="applySort('name_desc')">
-                                                <div class="w-4 h-4 rounded-full border border-gray-300 flex items-center justify-center peer-checked:border-saffron group-hover:border-saffron transition-all">
-                                                    <div class="w-2 h-2 rounded-full bg-saffron scale-0 peer-checked:scale-100 transition-transform"></div>
+                                                <div class="w-4 h-4 rounded-full border border-gray-300 flex items-center justify-center peer-checked:border-[#0A4C95] group-hover:border-[#0A4C95] transition-all">
+                                                    <div class="w-2 h-2 rounded-full bg-[#0A4C95] scale-0 peer-checked:scale-100 transition-transform"></div>
                                                 </div>
                                                 <span class="text-[13px] text-gray-600 font-medium group-hover:text-gray-900 peer-checked:text-gray-950 transition-colors">z - a</span>
                                             </label>
@@ -460,7 +460,7 @@
 
                                     @if ($currentSort !== 'recommended')
                                         <div class="border-t border-gray-100/80 pt-3 flex justify-end items-center mt-2">
-                                            <button onclick="applySort('recommended')" class="text-[12px] font-semibold text-gray-400 hover:text-[#FF5A3C] transition-colors flex items-center gap-1.5">
+                                            <button onclick="applySort('recommended')" class="text-[12px] font-semibold text-gray-400 hover:text-[#0A4C95] transition-colors flex items-center gap-1.5">
                                                 <i class="fa-solid fa-rotate-left text-[10px]"></i> Clear Sort
                                             </button>
                                         </div>
@@ -474,7 +474,7 @@
                                 <i class="fa-solid fa-list-ul text-[13px]"></i>
                             </button>
                             <button id="view-mode-grid"
-                                class="w-8 h-8 flex items-center justify-center rounded-full text-saffron bg-white shadow-sm border border-gray-200/20">
+                                class="w-8 h-8 flex items-center justify-center rounded-full text-[#0A4C95] bg-white shadow-sm border border-gray-200/20">
                                 <i class="fa-solid fa-table-cells text-[13px]"></i>
                             </button>
                         </div>
@@ -536,7 +536,7 @@
                                         <div class="relative">
                                             <span class="absolute left-3 top-1/2 -translate-y-1/2 text-[13px] text-gray-900">₹</span>
                                             <input type="number" id="filter_min_price" name="min_price" value="{{ request('min_price', 0) }}" placeholder="0"
-                                                class="w-full pl-6 pr-3 py-2 bg-gray-50 border-none rounded-lg text-[13px] font-medium focus:ring-1 focus:ring-saffron/20 outline-none">
+                                                class="w-full pl-6 pr-3 py-2 bg-gray-50 border-none rounded-lg text-[13px] font-medium focus:ring-1 focus:ring-[#0A4C95]/20 outline-none">
                                         </div>
                                     </div>
                                     <span class="text-gray-300 mt-5">—</span>
@@ -545,7 +545,7 @@
                                         <div class="relative">
                                             <span class="absolute left-3 top-1/2 -translate-y-1/2 text-[13px] text-gray-900">₹</span>
                                             <input type="number" id="filter_max_price" name="max_price" value="{{ request('max_price', 0) }}" placeholder="25000"
-                                                class="w-full pl-6 pr-3 py-2 bg-gray-50 border-none rounded-lg text-[13px] font-medium focus:ring-1 focus:ring-saffron/20 outline-none">
+                                                class="w-full pl-6 pr-3 py-2 bg-gray-50 border-none rounded-lg text-[13px] font-medium focus:ring-1 focus:ring-[#0A4C95]/20 outline-none">
                                         </div>
                                     </div>
                                 </div>
@@ -553,12 +553,12 @@
                                 <div class="flex items-center justify-between border-t border-gray-50 pt-4">
                                     @if ((request()->filled('min_price') && request('min_price') > 0) || (request()->filled('max_price') && request('max_price') > 0))
                                         <button type="button" onclick="document.getElementById('filter_min_price').value='0'; document.getElementById('filter_max_price').value='0'; document.getElementById('filters-form').submit();" 
-                                            class="text-[13px] font-semibold text-saffron hover:underline">Clear</button>
+                                            class="text-[13px] font-semibold text-[#0A4C95] hover:underline">Clear</button>
                                     @else
                                         <div></div>
                                     @endif
                                     <button type="submit"
-                                        class="bg-saffron text-white px-6 py-2 rounded-xl text-[13px] font-semibold shadow-md shadow-saffron/20 hover:bg-saffron/90 transition-all">Apply</button>
+                                        class="bg-[#0A4C95] text-white px-6 py-2 rounded-xl text-[13px] font-semibold shadow-md shadow-[#0A4C95]/20 hover:bg-[#083B77] transition-all">Apply</button>
                                 </div>
                             </div>
 
@@ -571,11 +571,11 @@
                                     @for ($i = 5; $i >= 1; $i--)
                                         <label class="flex items-center gap-3 group cursor-pointer">
                                             <input type="checkbox" name="stars[]" value="{{ $i }}" 
-                                                class="w-4 h-4 rounded border-gray-300 text-saffron focus:ring-saffron cursor-pointer" 
+                                                class="w-4 h-4 rounded border-gray-300 text-[#0A4C95] focus:ring-[#0A4C95] cursor-pointer" 
                                                 {{ in_array($i, (array) request('stars', [])) ? 'checked' : '' }}>
                                             <div class="flex items-center gap-0.5">
                                                 @for ($j = 1; $j <= $i; $j++)
-                                                    <i class="fa-solid fa-star text-[11px] text-[#FF5A3C]"></i>
+                                                    <i class="fa-solid fa-star text-[11px] text-amber-400"></i>
                                                 @endfor
                                             </div>
                                         </label>
@@ -585,12 +585,12 @@
                                 <div class="flex items-center justify-between border-t border-gray-50 pt-4 mt-4">
                                     @if (request()->filled('stars'))
                                         <button type="button" onclick="const checkboxes = document.querySelectorAll('input[name=\'stars[]\']'); checkboxes.forEach(cb => cb.checked = false); document.getElementById('filters-form').submit();" 
-                                            class="text-[13px] font-semibold text-saffron hover:underline">Clear</button>
+                                            class="text-[13px] font-semibold text-[#0A4C95] hover:underline">Clear</button>
                                     @else
                                         <div></div>
                                     @endif
                                     <button type="submit"
-                                        class="bg-saffron text-white px-6 py-2 rounded-xl text-[13px] font-semibold shadow-md shadow-saffron/20 hover:bg-saffron/90 transition-all">Apply</button>
+                                        class="bg-[#0A4C95] text-white px-6 py-2 rounded-xl text-[13px] font-semibold shadow-md shadow-[#0A4C95]/20 hover:bg-[#083B77] transition-all">Apply</button>
                                 </div>
                             </div>
                         </form>
@@ -611,7 +611,7 @@
                                 link="{{ url('/hotel/' . $hotel->slug) }}" />
                         @empty
                             <div class="col-span-full py-16 sm:py-20 flex flex-col items-center justify-center text-center bg-gray-50/50 rounded-3xl border border-gray-100">
-                                <div class="w-20 h-20 bg-saffron/10 text-saffron rounded-full flex items-center justify-center mb-6">
+                                <div class="w-20 h-20 bg-[#0A4C95]/10 text-[#0A4C95] rounded-full flex items-center justify-center mb-6">
                                     <i class="fa-solid fa-hotel text-3xl"></i>
                                 </div>
                                 <h3 class="text-xl font-bold text-gray-900 mb-2">No Hotels Found</h3>
@@ -619,7 +619,7 @@
                                     We couldn't find any hotels matching your current search or filters.
                                 </p>
                                 @if(request()->filled('search') || (request()->filled('min_price') && request('min_price') > 0) || (request()->filled('max_price') && request('max_price') > 0) || request()->filled('stars'))
-                                    <a href="{{ request()->url() }}" class="inline-flex items-center gap-2 px-6 py-3 bg-saffron text-white rounded-xl text-[13px] font-semibold hover:bg-saffron/90 shadow-lg shadow-saffron/20 transition-all duration-200">
+                                    <a href="{{ request()->url() }}" class="inline-flex items-center gap-2 px-6 py-3 bg-[#0A4C95] text-white rounded-xl text-[13px] font-semibold hover:bg-[#083B77] shadow-lg shadow-[#0A4C95]/20 transition-all duration-200">
                                         <i class="fa-solid fa-rotate-right text-xs"></i>
                                         Reset Search & Filters
                                     </a>
@@ -873,7 +873,7 @@
                     container.className = "grid grid-cols-1 gap-6 list-layout";
                 }
                 if (listBtn) {
-                    listBtn.className = "w-8 h-8 flex items-center justify-center rounded-full text-saffron bg-white shadow-sm border border-gray-200/20";
+                    listBtn.className = "w-8 h-8 flex items-center justify-center rounded-full text-[#0A4C95] bg-white shadow-sm border border-gray-200/20";
                 }
                 if (gridBtn) {
                     gridBtn.className = "w-8 h-8 flex items-center justify-center rounded-full text-gray-400 hover:text-gray-900 transition-all";
@@ -886,7 +886,7 @@
                     container.className = "grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5 sm:gap-6";
                 }
                 if (gridBtn) {
-                    gridBtn.className = "w-8 h-8 flex items-center justify-center rounded-full text-saffron bg-white shadow-sm border border-gray-200/20";
+                    gridBtn.className = "w-8 h-8 flex items-center justify-center rounded-full text-[#0A4C95] bg-white shadow-sm border border-gray-200/20";
                 }
                 if (listBtn) {
                     listBtn.className = "w-8 h-8 flex items-center justify-center rounded-full text-gray-400 hover:text-gray-900 transition-all";

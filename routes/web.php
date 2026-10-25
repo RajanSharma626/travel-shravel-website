@@ -23,19 +23,19 @@ Route::middleware('guest')->group(function () {
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middleware('auth');
 
 // Navbar Placeholder Routes
-Route::get('/flights', [HomeController::class, 'index']);
+Route::get('/flights', [HomeController::class, 'index'])->name('flights');
 Route::get('/train', function () {
     return view('train');
-});
+})->name('train');
 
 Route::post('/train-inquiry', [\App\Http\Controllers\TrainInquiryController::class, 'store'])->name('train.inquiry.store');
-Route::get('/bus', function () { return view('bus'); });
+Route::get('/bus', function () { return view('bus'); })->name('bus');
 Route::post('/bus-inquiry', [\App\Http\Controllers\BusInquiryController::class, 'store'])->name('bus.inquiry.store');
-Route::get('/cruise', function () { return view('cruise'); });
+Route::get('/cruise', function () { return view('cruise'); })->name('cruise');
 Route::post('/cruise-inquiry', [\App\Http\Controllers\CruiseInquiryController::class, 'store'])->name('cruise.inquiry.store');
-Route::get('/insurance', function () { return view('insurance'); });
+Route::get('/insurance', function () { return view('insurance'); })->name('insurance');
 Route::post('/insurance-inquiry', [\App\Http\Controllers\InsuranceInquiryController::class, 'store'])->name('insurance.inquiry.store');
-Route::get('/visa', function () { return view('visa'); });
+Route::get('/visa', function () { return view('visa'); })->name('visa');
 
 Route::get('/forgot-password', function () {
     return view('auth.forgot-password');
@@ -46,28 +46,28 @@ Route::post('/forgot-password', function () {
 })->name('password.email');
 
 Route::get('/hotel-search-layout', [HotelController::class, 'index']);
-Route::get('/hotels', [HotelController::class, 'index']);
+Route::get('/hotels', [HotelController::class, 'index'])->name('hotels');
 Route::get('/tour', [TourController::class, 'index']);
-Route::get('/tours', [TourController::class, 'index']);
-Route::get('/activities', [ActivityController::class, 'index']);
-Route::get('/cars', [CarController::class, 'index']);
+Route::get('/tours', [TourController::class, 'index'])->name('tours');
+Route::get('/activities', [ActivityController::class, 'index'])->name('activities');
+Route::get('/cars', [CarController::class, 'index'])->name('cars');
 
 Route::get('/about-us', function () {
     return view('about-us');
-});
+})->name('about-us');
 
 Route::get('/contact', function () {
     return view('contact');
-});
+})->name('contact');
 
 Route::get('/faqs', function () {
     $faqs = \App\Models\Faq::where('is_active', true)->get();
     return view('faqs', compact('faqs'));
-});
+})->name('faqs');
 
 Route::get('/reviews', function () {
     return view('reviews');
-});
+})->name('reviews');
 
 Route::get('/tour/{slug}', [TourController::class, 'show'])->name('tour.detail');
 Route::get('/hotel/{slug}', [HotelController::class, 'show'])->name('hotel.detail');
@@ -76,19 +76,19 @@ Route::get('/car/{slug}', [CarController::class, 'show'])->name('car.detail');
 
 Route::get('/become-local-expert', function () {
     return view('become-local-expert');
-});
+})->name('become-local-expert');
 
 Route::get('/privacy-policy', function () {
     return view('privacy-policy');
-});
+})->name('privacy-policy');
 
 Route::get('/refund-policy', function () {
     return view('refund-policy');
-});
+})->name('refund-policy');
 
 Route::get('/terms-conditions', function () {
     return view('terms-conditions');
-});
+})->name('terms-conditions');
 
 use App\Http\Controllers\ProfileController;
 

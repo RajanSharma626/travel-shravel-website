@@ -16,7 +16,7 @@
         <img src="{{ $image }}" alt="{{ $title }}" class="max-w-full max-h-full object-contain transition-transform duration-500 group-hover:scale-105 mx-auto">
         
         @if($featured)
-            <span class="absolute top-3 sm:top-4 left-3 sm:left-4 bg-india-green text-white text-[10px] font-semibold uppercase tracking-wider px-2.5 sm:px-3 py-1 rounded-sm shadow-sm">Featured</span>
+            <span class="absolute top-3 sm:top-4 left-3 sm:left-4 bg-[#0A4C95] text-white text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full shadow-sm">Featured</span>
         @endif
         
         <button onclick="event.preventDefault(); event.stopPropagation();" class="absolute top-3 sm:top-4 right-3 sm:right-4 h-8 w-8 bg-white/20 backdrop-blur-md rounded-full flex items-center justify-center text-gray-400 hover:bg-white hover:text-red-500 transition-all border border-gray-100 z-10">
@@ -25,8 +25,8 @@
     </div>
     <div class="flex-1 p-4 sm:p-5 flex flex-col justify-between">
         <div>
-            <p class="text-[11px] sm:text-xs text-saffron mb-1 font-semibold uppercase tracking-wider">{{ $type }}</p>
-            <h3 class="text-base sm:text-lg font-semibold text-gray-900 mb-3 leading-snug group-hover:text-navy transition-colors line-clamp-2 md:list-view-title-h">
+            <p class="text-[11px] sm:text-xs text-[#0A4C95] mb-1 font-semibold uppercase tracking-wider">{{ $type }}</p>
+            <h3 class="text-base sm:text-lg font-semibold text-gray-900 mb-3 leading-snug group-hover:text-[#0A4C95] transition-colors line-clamp-2 md:list-view-title-h">
                 {{ $title }}
             </h3>
             
@@ -52,10 +52,10 @@
 
         <div class="pt-3 border-t border-gray-50 flex items-center justify-between mt-auto">
             <div class="flex items-baseline gap-1">
-                <span class="text-base sm:text-lg font-bold text-navy">{{ $price }}</span>
+                <span class="text-base sm:text-lg font-bold text-[#0A192F]">{{ $price }}</span>
                 <span class="text-[11px] sm:text-xs text-gray-400 font-medium">/ day</span>
             </div>
-            <span class="text-xs text-saffron font-semibold group-hover:translate-x-0.5 transition-transform flex items-center gap-1">
+            <span class="text-xs text-[#0A4C95] font-semibold group-hover:translate-x-0.5 transition-transform flex items-center gap-1">
                 View <i class="fa-solid fa-arrow-right text-[10px]"></i>
             </span>
         </div>

@@ -28,9 +28,9 @@
                 {{-- Email Address --}}
                 <div class="relative group">
                     <input id="email" type="email" name="email" value="{{ old('email') }}" required autocomplete="email" autofocus
-                           class="block w-full px-5 py-3 rounded-xl bg-white border border-gray-200 text-navy font-medium placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-india-green/20 focus:border-india-green transition-all @error('email') border-red-500 @enderror"
+                           class="block w-full px-5 py-3 rounded-xl bg-white border border-gray-200 text-navy font-medium placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#0A4C95]/20 focus:border-[#0A4C95] transition-all @error('email') border-red-500 @enderror"
                            placeholder="Enter your email">
-                    <div class="absolute right-5 top-1/2 -translate-y-1/2 text-gray-300 group-focus-within:text-india-green transition-colors">
+                    <div class="absolute right-5 top-1/2 -translate-y-1/2 text-gray-300 group-focus-within:text-[#0A4C95] transition-colors">
                         <i class="fa-solid fa-envelope text-lg"></i>
                     </div>
                 </div>
@@ -40,14 +40,14 @@
 
                 <div>
                     <button type="submit" 
-                            class="w-full flex justify-center py-2 px-6 rounded-xl shadow-lg shadow-india-green/20 bg-india-green text-white tracking-widest uppercase hover:bg-india-green/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-india-green transition-all active:scale-[0.98]">
+                            class="w-full flex justify-center py-2 px-6 rounded-xl shadow-lg shadow-[#0A4C95]/20 bg-[#0A4C95] text-white tracking-widest uppercase hover:bg-[#083B77] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#0A4C95] transition-all active:scale-[0.98]">
                         Send Reset Link
                     </button>
                 </div>
             </form>
 
             <div class="mt-10 pt-8 border-t border-gray-50 text-center">
-                <a href="{{ url('/login') }}" class="text-navy font-semibold hover:text-india-green transition-colors flex items-center justify-center gap-2">
+                <a href="{{ route('login') }}" class="text-navy font-semibold hover:text-[#0A4C95] transition-colors flex items-center justify-center gap-2">
                     <i class="fa-solid fa-arrow-left text-[10px]"></i> Back to Login
                 </a>
             </div>

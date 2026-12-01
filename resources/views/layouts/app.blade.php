@@ -38,148 +38,132 @@
 </head>
 
 <body class="min-h-screen flex flex-col bg-slate-50 text-slate-900 font-sans antialiased">
+    {{-- Top Ribbon Bar (Patti) --}}
+    @php
+        $ribbonSetting = $siteSetting ?? null;
+        $ribbonPhone = !empty($ribbonSetting?->contact_phone) ? $ribbonSetting->contact_phone : '+91 9086 421 601';
+        $ribbonPhoneHref = preg_replace('/[^0-9+]/', '', $ribbonPhone);
+        $ribbonEmail = !empty($ribbonSetting?->contact_email) ? $ribbonSetting->contact_email : 'info@travelshravel.com';
+    @endphp
+    <div class="bg-gradient-to-r from-[#08182D] via-[#0A4C95] to-[#08182D] text-white text-xs sm:text-sm border-b border-white/10 relative z-[60]">
+        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between gap-3">
+            {{-- Left: Contact Info --}}
+            <div class="flex items-center gap-3.5 sm:gap-5 min-w-0">
+                <a href="tel:{{ $ribbonPhoneHref }}" class="inline-flex items-center gap-2 text-white/95 hover:text-sky-200 transition-colors whitespace-nowrap">
+                    <i class="fa-solid fa-phone text-xs sm:text-sm text-sky-300"></i>
+                    <span class="font-medium">{{ $ribbonPhone }}</span>
+                </a>
+                <span class="hidden sm:inline-block h-3.5 w-px bg-white/20"></span>
+                <a href="mailto:{{ $ribbonEmail }}" class="hidden sm:inline-flex items-center gap-2 text-white/90 hover:text-sky-200 transition-colors truncate">
+                    <i class="fa-regular fa-envelope text-xs sm:text-sm text-sky-300"></i>
+                    <span>{{ $ribbonEmail }}</span>
+                </a>
+            </div>
+
+            {{-- Right: Socials --}}
+            <div class="flex items-center gap-3 shrink-0">
+                <div class="flex items-center gap-3.5">
+                    @php
+                        $ribbonSocials = [
+                            ['url' => $ribbonSetting?->facebook_url, 'label' => 'Facebook', 'icon' => 'fa-facebook-f', 'hideMobile' => false],
+                            ['url' => $ribbonSetting?->instagram_url, 'label' => 'Instagram', 'icon' => 'fa-instagram', 'hideMobile' => false],
+                            ['url' => $ribbonSetting?->linkedin_url, 'label' => 'LinkedIn', 'icon' => 'fa-linkedin-in', 'hideMobile' => false],
+                            ['url' => $ribbonSetting?->youtube_url, 'label' => 'YouTube', 'icon' => 'fa-youtube', 'hideMobile' => true],
+                        ];
+                    @endphp
+                    @foreach ($ribbonSocials as $social)
+                        <a href="{{ !empty($social['url']) ? $social['url'] : '#' }}"
+                           @if (!empty($social['url'])) target="_blank" rel="noopener noreferrer" @endif
+                           aria-label="{{ $social['label'] }}"
+                           class="{{ $social['hideMobile'] ? 'hidden sm:inline-block ' : '' }}text-white/85 hover:text-white transition-colors">
+                            <i class="fa-brands {{ $social['icon'] }} text-sm sm:text-[15px]"></i>
+                        </a>
+                    @endforeach
+                </div>
+            </div>
+        </div>
+    </div>
+
     {{-- Modern Clean Navbar matching reference --}}
     <header class="bg-white/95 backdrop-blur-md border-b border-slate-100 shadow-sm sticky top-0 z-50">
         <nav class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8" aria-label="Main navigation">
-            <div class="flex h-18 sm:h-20 items-center justify-between gap-4">
-                {{-- Logo Section --}}
-                <div class="flex flex-shrink-0 items-center">
-                    <a href="{{ url('/') }}" class="flex items-center gap-2 group">
-                        <img src="{{ asset('assets/img/logo-travel-shravel.png') }}" alt="Travel Shravel"
-                            class="h-10 sm:h-12 w-auto object-contain transition-transform duration-300 group-hover:scale-105">
-                    </a>
-                </div>
+            <div class="flex items-center justify-between gap-4 py-2">
+                {{-- Left: Logo & Desktop Navigation --}}
+                <div class="flex items-center gap-6 xl:gap-10">
+                    {{-- Logo Section --}}
+                    <div class="flex flex-shrink-0 items-center">
+                        <a href="{{ url('/') }}" class="flex items-center gap-2 group">
+                            <img src="{{ asset('assets/img/logo-travel-shravel.png') }}" alt="Travel Shravel"
+                                class="h-9 sm:h-10 w-auto object-contain transition-transform duration-300 group-hover:scale-105">
+                        </a>
+                    </div>
 
-                {{-- Desktop Navigation (Matching Reference Design) --}}
-                <div class="hidden lg:flex lg:items-center lg:gap-x-7">
-                    <a href="{{ url('/') }}"
-                        class="text-[13px] font-semibold transition-colors {{ url('/') == Request::url() ? 'text-[#0A4C95]' : 'text-slate-700 hover:text-[#0A4C95]' }}">
-                        Home
-                    </a>
+                    {{-- Desktop Navigation --}}
+                    @php
+                        $navLinks = [
+                            ['label' => 'HOME', 'url' => url('/'), 'active' => Request::is('/')],
+                            ['label' => 'FLIGHTS', 'url' => url('/flights'), 'active' => Request::is('flights')],
+                            ['label' => 'HOTEL', 'url' => url('/hotel-search-layout'), 'active' => Request::is('hotel*')],
+                            ['label' => 'TRAIN', 'url' => url('/train'), 'active' => Request::is('train*')],
+                            ['label' => 'TOUR', 'url' => url('/tour'), 'active' => Request::is('tour*')],
+                            ['label' => 'ACTIVITIES', 'url' => url('/activities'), 'active' => Request::is('activities*')],
+                            ['label' => 'CAR', 'url' => url('/cars'), 'active' => Request::is('car*')],
+                        ];
+                        $moreLinks = [
+                            ['label' => 'Bus', 'url' => url('/bus'), 'active' => Request::is('bus*')],
+                            ['label' => 'Cruise', 'url' => url('/cruise'), 'active' => Request::is('cruise*')],
+                            ['label' => 'Insurance', 'url' => url('/insurance'), 'active' => Request::is('insurance*')],
+                            ['label' => 'Visa', 'url' => url('/visa'), 'active' => Request::is('visa*')],
+                        ];
+                        $moreActive = collect($moreLinks)->contains('active', true);
+                    @endphp
+                    <div class="hidden lg:flex lg:items-center lg:gap-x-6 xl:gap-x-7">
+                        @foreach ($navLinks as $link)
+                            <a href="{{ $link['url'] }}"
+                                class="text-[13px] font-semibold tracking-wider transition-colors {{ $link['active'] ? 'text-[#0A4C95]' : 'text-slate-700 hover:text-[#0A4C95]' }}">
+                                {{ $link['label'] }}
+                            </a>
+                        @endforeach
 
-                    {{-- Destinations Dropdown --}}
-                    <div class="relative group">
-                        <button class="flex items-center gap-1 text-[13px] font-medium text-slate-700 group-hover:text-[#0A4C95] transition-colors py-2 cursor-pointer">
-                            <span>Destinations</span>
-                            <i class="fa-solid fa-chevron-down text-[9px] text-slate-400 group-hover:text-[#0A4C95] transition-transform duration-200 group-hover:rotate-180"></i>
-                        </button>
-                        <div class="invisible absolute top-full left-0 w-52 opacity-0 translate-y-2 group-hover:visible group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200 z-50 pt-2">
-                            <div class="bg-white shadow-xl rounded-2xl border border-slate-100 overflow-hidden py-1.5">
-                                <a href="{{ url('/tours') }}?destination=Kashmir" class="block px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-[#0A4C95]">Kashmir</a>
-                                <a href="{{ url('/tours') }}?destination=Jammu" class="block px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-[#0A4C95]">Jammu</a>
-                                <a href="{{ url('/tours') }}?destination=Ladakh" class="block px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-[#0A4C95]">Ladakh</a>
-                                <a href="{{ url('/tours') }}?destination=Himachal" class="block px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-[#0A4C95]">Himachal</a>
-                                <a href="{{ url('/tours') }}?destination=Goa" class="block px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-[#0A4C95]">Goa</a>
-                                <a href="{{ url('/tours') }}?destination=Dubai" class="block px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-[#0A4C95]">Dubai</a>
-                                <a href="{{ url('/tours') }}?destination=Bali" class="block px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-[#0A4C95]">Bali</a>
-                                <a href="{{ url('/tours') }}?destination=Thailand" class="block px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-[#0A4C95]">Thailand</a>
+                        {{-- More Dropdown --}}
+                        <div class="relative group">
+                            <button type="button"
+                                class="flex items-center gap-1.5 text-[13px] font-semibold tracking-wider transition-colors py-2 cursor-pointer {{ $moreActive ? 'text-[#0A4C95]' : 'text-slate-700 group-hover:text-[#0A4C95]' }}">
+                                <span>MORE</span>
+                                <i class="fa-solid fa-chevron-down text-[11px] text-slate-400 group-hover:text-[#0A4C95] transition-transform duration-200 group-hover:rotate-180"></i>
+                            </button>
+                            <div class="invisible absolute top-full left-0 w-44 opacity-0 translate-y-2 group-hover:visible group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200 z-50 pt-2">
+                                <div class="bg-white shadow-xl rounded-2xl border border-slate-100 overflow-hidden py-1.5">
+                                    @foreach ($moreLinks as $subLink)
+                                        <a href="{{ $subLink['url'] }}"
+                                            class="block px-4 py-2.5 text-[13px] font-medium transition-colors {{ $subLink['active'] ? 'bg-slate-50 text-[#0A4C95] font-semibold' : 'text-slate-700 hover:bg-slate-50 hover:text-[#0A4C95]' }}">
+                                            {{ $subLink['label'] }}
+                                        </a>
+                                    @endforeach
+                                </div>
                             </div>
                         </div>
                     </div>
-
-                    {{-- Travel Services Dropdown --}}
-                    <div class="relative group">
-                        <button class="flex items-center gap-1 text-[13px] font-medium text-slate-700 group-hover:text-[#0A4C95] transition-colors py-2 cursor-pointer">
-                            <span>Travel Services</span>
-                            <i class="fa-solid fa-chevron-down text-[9px] text-slate-400 group-hover:text-[#0A4C95] transition-transform duration-200 group-hover:rotate-180"></i>
-                        </button>
-                        <div class="invisible absolute top-full left-0 w-56 opacity-0 translate-y-2 group-hover:visible group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200 z-50 pt-2">
-                            <div class="bg-white shadow-xl rounded-2xl border border-slate-100 overflow-hidden py-1.5">
-                                <a href="{{ url('/flights') }}" class="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-[#0A4C95]">
-                                    <i class="fa-solid fa-plane-departure text-slate-400 w-4"></i> Flights
-                                </a>
-                                <a href="{{ url('/hotel-search-layout') }}" class="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-[#0A4C95]">
-                                    <i class="fa-solid fa-hotel text-slate-400 w-4"></i> Hotels
-                                </a>
-                                <a href="{{ url('/train') }}" class="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-[#0A4C95]">
-                                    <i class="fa-solid fa-train text-slate-400 w-4"></i> Trains
-                                </a>
-                                <a href="{{ url('/tour') }}" class="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-[#0A4C95]">
-                                    <i class="fa-solid fa-map-location-dot text-slate-400 w-4"></i> Tours & Packages
-                                </a>
-                                <a href="{{ url('/activities') }}" class="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-[#0A4C95]">
-                                    <i class="fa-solid fa-person-hiking text-slate-400 w-4"></i> Activities
-                                </a>
-                                <a href="{{ url('/cars') }}" class="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-[#0A4C95]">
-                                    <i class="fa-solid fa-car text-slate-400 w-4"></i> Transfers & Rental
-                                </a>
-                                <a href="{{ url('/insurance') }}" class="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-[#0A4C95]">
-                                    <i class="fa-solid fa-shield-heart text-slate-400 w-4"></i> Travel Insurance
-                                </a>
-                                <a href="{{ url('/visa') }}" class="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-[#0A4C95]">
-                                    <i class="fa-solid fa-passport text-slate-400 w-4"></i> Visa Assistance
-                                </a>
-                                <a href="{{ url('/cruise') }}" class="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-[#0A4C95]">
-                                    <i class="fa-solid fa-ship text-slate-400 w-4"></i> Cruise Booking
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-
-                    {{-- B2B Dropdown --}}
-                    <div class="relative group">
-                        <button class="flex items-center gap-1 text-[13px] font-medium text-slate-700 group-hover:text-[#0A4C95] transition-colors py-2 cursor-pointer">
-                            <span>B2B</span>
-                            <i class="fa-solid fa-chevron-down text-[9px] text-slate-400 group-hover:text-[#0A4C95] transition-transform duration-200 group-hover:rotate-180"></i>
-                        </button>
-                        <div class="invisible absolute top-full left-0 w-52 opacity-0 translate-y-2 group-hover:visible group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200 z-50 pt-2">
-                            <div class="bg-white shadow-xl rounded-2xl border border-slate-100 overflow-hidden py-1.5">
-                                <a href="{{ Request::is('/') ? '#b2b-section' : url('/#b2b-section') }}" class="block px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-[#0A4C95]">B2B Travel Partner</a>
-                                <a href="{{ url('/contact') }}?type=b2b" class="block px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-[#0A4C95]">Partner With Us</a>
-                                <a href="{{ url('/tours') }}" class="block px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-[#0A4C95]">J&K Ground Services</a>
-                            </div>
-                        </div>
-                    </div>
-
-                    {{-- About Us Dropdown --}}
-                    <div class="relative group">
-                        <button class="flex items-center gap-1 text-[13px] font-medium text-slate-700 group-hover:text-[#0A4C95] transition-colors py-2 cursor-pointer">
-                            <span>About Us</span>
-                            <i class="fa-solid fa-chevron-down text-[9px] text-slate-400 group-hover:text-[#0A4C95] transition-transform duration-200 group-hover:rotate-180"></i>
-                        </button>
-                        <div class="invisible absolute top-full left-0 w-48 opacity-0 translate-y-2 group-hover:visible group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200 z-50 pt-2">
-                            <div class="bg-white shadow-xl rounded-2xl border border-slate-100 overflow-hidden py-1.5">
-                                <a href="{{ url('/about-us') }}" class="block px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-[#0A4C95]">Our Story</a>
-                                <a href="{{ url('/reviews') }}" class="block px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-[#0A4C95]">Testimonials</a>
-                                <a href="{{ url('/faqs') }}" class="block px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-[#0A4C95]">FAQs</a>
-                            </div>
-                        </div>
-                    </div>
-
-                    <a href="{{ url('/about-us') }}"
-                        class="text-[13px] font-medium text-slate-700 hover:text-[#0A4C95] transition-colors">
-                        Travel Blog
-                    </a>
-
-                    <a href="{{ url('/contact') }}"
-                        class="text-[13px] font-medium text-slate-700 hover:text-[#0A4C95] transition-colors">
-                        Contact
-                    </a>
                 </div>
 
                 {{-- Right Side Actions --}}
                 <div class="flex items-center gap-3">
-                    {{-- Search Icon Button --}}
-                    <a href="{{ url('/tours') }}" title="Search" class="w-9 h-9 rounded-full hover:bg-slate-100 text-slate-600 hover:text-[#0A4C95] flex items-center justify-center transition">
-                        <i class="fa-solid fa-magnifying-glass text-sm"></i>
-                    </a>
-
                     {{-- Auth Dropdown / Login --}}
                     @auth
                         <div class="relative">
-                            <button id="profile-dropdown-btn" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition cursor-pointer">
-                                <i class="fa-solid fa-circle-user text-sm text-[#0A4C95]"></i>
+                            <button id="profile-dropdown-btn" class="flex items-center gap-2 px-3.5 py-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-800 text-[13px] font-semibold transition cursor-pointer">
+                                <i class="fa-solid fa-circle-user text-base text-[#0A4C95]"></i>
                                 <span>{{ explode(' ', trim(Auth::user()->name))[0] }}</span>
-                                <i id="profile-dropdown-arrow" class="fa-solid fa-chevron-down text-[9px] transition-transform duration-200"></i>
+                                <i id="profile-dropdown-arrow" class="fa-solid fa-chevron-down text-[10px] transition-transform duration-200"></i>
                             </button>
                             <div id="profile-dropdown-menu" class="invisible absolute top-full right-0 mt-2 w-44 opacity-0 translate-y-2 transition-all duration-200 z-50">
                                 <div class="bg-white shadow-xl rounded-2xl border border-slate-100 overflow-hidden py-1">
-                                    <a href="{{ route('profile') }}" class="block px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 hover:text-[#0A4C95] border-b border-slate-50">
+                                    <a href="{{ route('profile') }}" class="block px-4 py-2.5 text-[13px] font-semibold text-slate-700 hover:bg-slate-50 hover:text-[#0A4C95] border-b border-slate-50">
                                         <i class="fa-regular fa-user mr-2 text-slate-400"></i> My Profile
                                     </a>
                                     <form method="POST" action="{{ route('logout') }}" class="block">
                                         @csrf
-                                        <button type="submit" class="w-full text-left px-4 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 transition cursor-pointer">
+                                        <button type="submit" class="w-full text-left px-4 py-2.5 text-[13px] font-semibold text-rose-600 hover:bg-rose-50 transition cursor-pointer">
                                              <i class="fa-solid fa-arrow-right-from-bracket mr-2"></i> Logout
                                         </button>
                                     </form>
@@ -187,17 +171,12 @@
                             </div>
                         </div>
                     @else
-                        <a href="{{ url('/login') }}" class="hidden sm:inline-block text-xs font-semibold text-slate-600 hover:text-[#0A4C95] px-2 py-1 transition">
-                            Login
+                        <a href="{{ url('/login') }}"
+                           class="hidden sm:inline-flex items-center gap-2 bg-[#0A4C95] hover:bg-[#083B77] active:scale-95 text-white text-[13px] font-semibold px-5 py-2 rounded-full shadow-sm shadow-[#0A4C95]/20 transition duration-150">
+                            <i class="fa-regular fa-user text-xs"></i>
+                            <span>Login</span>
                         </a>
                     @endauth
-
-                    {{-- Plan a Trip Button (Matching Reference) --}}
-                    <a href="{{ Request::is('/') ? '#main-search-bar' : url('/#main-search-bar') }}" 
-                       class="hidden sm:inline-flex items-center gap-1.5 bg-[#0A4C95] hover:bg-[#083B77] active:scale-95 text-white text-xs font-semibold px-5 py-2.5 rounded-full shadow-sm shadow-[#0A4C95]/20 transition duration-150">
-                        <span>Plan a Trip</span>
-                        <i class="fa-solid fa-arrow-right text-[10px]"></i>
-                    </a>
 
                     {{-- Mobile Hamburger --}}
                     <button type="button" id="mobile-menu-toggle-btn"
@@ -227,18 +206,12 @@
             </div>
 
             <div class="flex-1 overflow-y-auto py-4 px-4 space-y-1">
-                <a href="{{ url('/') }}" class="flex items-center px-4 py-2.5 rounded-xl text-xs font-bold {{ url('/') == Request::url() ? 'bg-blue-50 text-[#0A4C95]' : 'text-slate-700 hover:bg-slate-50' }}">Home</a>
-                <a href="{{ url('/tours') }}" class="flex items-center px-4 py-2.5 rounded-xl text-xs font-medium text-slate-700 hover:bg-slate-50">Tours & Destinations</a>
-                <a href="{{ url('/hotels') }}" class="flex items-center px-4 py-2.5 rounded-xl text-xs font-medium text-slate-700 hover:bg-slate-50">Hotels</a>
-                <a href="{{ url('/flights') }}" class="flex items-center px-4 py-2.5 rounded-xl text-xs font-medium text-slate-700 hover:bg-slate-50">Flights</a>
-                <a href="{{ url('/cars') }}" class="flex items-center px-4 py-2.5 rounded-xl text-xs font-medium text-slate-700 hover:bg-slate-50">Car Transfers</a>
-                <a href="{{ url('/train') }}" class="flex items-center px-4 py-2.5 rounded-xl text-xs font-medium text-slate-700 hover:bg-slate-50">Trains</a>
-                <a href="{{ url('/activities') }}" class="flex items-center px-4 py-2.5 rounded-xl text-xs font-medium text-slate-700 hover:bg-slate-50">Activities</a>
-                <a href="{{ url('/insurance') }}" class="flex items-center px-4 py-2.5 rounded-xl text-xs font-medium text-slate-700 hover:bg-slate-50">Insurance</a>
-                <a href="{{ url('/visa') }}" class="flex items-center px-4 py-2.5 rounded-xl text-xs font-medium text-slate-700 hover:bg-slate-50">Visa Assistance</a>
-                <a href="{{ url('/cruise') }}" class="flex items-center px-4 py-2.5 rounded-xl text-xs font-medium text-slate-700 hover:bg-slate-50">Cruise</a>
-                <a href="{{ url('/about-us') }}" class="flex items-center px-4 py-2.5 rounded-xl text-xs font-medium text-slate-700 hover:bg-slate-50">About Us</a>
-                <a href="{{ url('/contact') }}" class="flex items-center px-4 py-2.5 rounded-xl text-xs font-medium text-slate-700 hover:bg-slate-50">Contact Us</a>
+                @foreach (array_merge($navLinks, array_map(fn($item) => ['label' => strtoupper($item['label']), 'url' => $item['url'], 'active' => $item['active']], $moreLinks)) as $mobileLink)
+                    <a href="{{ $mobileLink['url'] }}"
+                        class="flex items-center px-4 py-2.5 rounded-xl text-xs tracking-wider {{ $mobileLink['active'] ? 'bg-blue-50 text-[#0A4C95] font-bold' : 'font-semibold text-slate-700 hover:bg-slate-50' }}">
+                        {{ $mobileLink['label'] }}
+                    </a>
+                @endforeach
             </div>
 
             <div class="p-4 border-t border-slate-100 bg-slate-50 shrink-0">
@@ -260,8 +233,6 @@
             </div>
         </div>
     </div>
-        </nav>
-    </header>
 
     {{-- Main content --}}
     <main class="flex-1 w-full">

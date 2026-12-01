@@ -23,6 +23,6 @@ class CruiseInquiryController extends Controller
 
         CruiseInquiry::create($validated);
 
-        return redirect()->back()->with('success', 'Your cruise inquiry has been submitted successfully! We will contact you soon.');
+        return redirect()->back()->with('success', 'Your details have been submitted. One of our executive will call you shortly.');
     }
 }

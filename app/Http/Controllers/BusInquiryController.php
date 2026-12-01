@@ -22,6 +22,6 @@ class BusInquiryController extends Controller
 
         BusInquiry::create($validated);
 
-        return redirect()->back()->with('success', 'Your bus inquiry has been submitted successfully! We will contact you soon.');
+        return redirect()->back()->with('success', 'Your details have been submitted. One of our executive will call you shortly.');
     }
 }

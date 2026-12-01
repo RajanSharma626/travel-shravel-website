@@ -176,11 +176,7 @@
             </div>
 
             {{-- Inquiry Form --}}
-            @if(session('success'))
-                <div class="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded relative m-6" role="alert">
-                    <span class="block sm:inline">{{ session('success') }}</span>
-                </div>
-            @endif
+            <x-inquiry-success-modal />
 
             <form action="{{ route('bus.inquiry.store') }}" method="POST" class="p-6 md:p-8 space-y-6">
                 @csrf
@@ -316,7 +312,7 @@
                     </p>
                     <button type="submit"
                         class="w-full sm:w-auto px-10 py-4 bg-[#0A4C95] hover:bg-[#083B77] text-white rounded-xl font-bold text-sm tracking-wide shadow-lg shadow-[#0A4C95]/20 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-300 flex items-center justify-center gap-2 cursor-pointer">
-                        <i class="fa-regular fa-paper-plane text-xs"></i> Send Bus Inquiry
+                        <i class="fa-regular fa-paper-plane text-xs"></i> Submit
                     </button>
                 </div>
             </form>

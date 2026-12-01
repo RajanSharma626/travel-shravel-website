@@ -24,6 +24,6 @@ class TrainInquiryController extends Controller
 
         TrainInquiry::create($validated);
 
-        return redirect()->back()->with('success', 'Your train tickets inquiry has been submitted successfully! Our team will get back to you soon.');
+        return redirect()->back()->with('success', 'Your details have been submitted. One of our executive will call you shortly.');
     }
 }

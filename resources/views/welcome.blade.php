@@ -73,7 +73,7 @@
 
                     {{-- Subheading --}}
                     <p class="text-sm sm:text-base md:text-lg text-white/90 max-w-xl leading-relaxed drop-shadow-md mb-8 font-normal">
-                        Complete Travel Solutions for Jammu & Kashmir, India and International Destinations.
+                        Complete Travel Solutions for Jammu, Kashmir, Rest of India and International Destinations.
                     </p>
 
                     {{-- Action Buttons --}}
@@ -179,6 +179,264 @@
     </section>
 
     {{-- 3. SEARCH CARD ("Where do you want to go?") --}}
+    @php
+        $searchTabs = [
+            'hotel' => [
+                'label' => 'Hotel',
+                'action' => url('/hotels'),
+                'cta' => 'Search Hotels',
+                'fields' => [
+                    [
+                        'type' => 'select',
+                        'name' => 'search',
+                        'label' => 'Location',
+                        'icon' => 'fa-solid fa-hotel',
+                        'placeholder' => 'Select City / Area',
+                        'options' => [
+                            'Srinagar' => 'Srinagar, Kashmir',
+                            'Gulmarg' => 'Gulmarg, Kashmir',
+                            'Pahalgam' => 'Pahalgam, Kashmir',
+                            'Jammu' => 'Jammu',
+                            'Leh' => 'Leh, Ladakh',
+                            'Manali' => 'Manali, Himachal',
+                            'Goa' => 'Goa',
+                            'Dubai' => 'Dubai, UAE',
+                        ],
+                    ],
+                    [
+                        'type' => 'date',
+                        'mode' => 'range',
+                        'name' => 'dates',
+                        'label' => 'Check-in / Out',
+                        'icon' => 'fa-regular fa-calendar-days',
+                        'placeholder' => 'Select Dates',
+                    ],
+                    [
+                        'type' => 'select',
+                        'name' => 'guests',
+                        'label' => 'Guests & Rooms',
+                        'icon' => 'fa-solid fa-bed',
+                        'options' => [
+                            '2 Guests, 1 Room' => '2 Guests, 1 Room',
+                            '1 Guest, 1 Room' => '1 Guest, 1 Room',
+                            '3 Guests, 1 Room' => '3 Guests, 1 Room',
+                            '4 Guests, 2 Rooms' => '4 Guests, 2 Rooms',
+                            'Family / Group' => 'Family / Group',
+                        ],
+                    ],
+                    [
+                        'type' => 'select',
+                        'name' => 'stars',
+                        'label' => 'Star Rating',
+                        'icon' => 'fa-solid fa-star',
+                        'placeholder' => 'Any Rating',
+                        'options' => [
+                            '5' => '5 Star Luxury',
+                            '4' => '4 Star Premium',
+                            '3' => '3 Star Comfort',
+                        ],
+                    ],
+                ],
+            ],
+            'flights' => [
+                'label' => 'Flights',
+                'action' => url('/flights'),
+                'cta' => 'Search Flights',
+                'fields' => [
+                    [
+                        'type' => 'text',
+                        'name' => 'from',
+                        'label' => 'From',
+                        'icon' => 'fa-solid fa-plane-departure',
+                        'placeholder' => 'Origin City (e.g. Delhi)',
+                    ],
+                    [
+                        'type' => 'text',
+                        'name' => 'to',
+                        'label' => 'To',
+                        'icon' => 'fa-solid fa-plane-arrival',
+                        'placeholder' => 'Destination (e.g. Srinagar)',
+                    ],
+                    [
+                        'type' => 'date',
+                        'mode' => 'single',
+                        'name' => 'departure_date',
+                        'label' => 'Departure',
+                        'icon' => 'fa-regular fa-calendar-days',
+                        'placeholder' => 'Select Date',
+                    ],
+                    [
+                        'type' => 'select',
+                        'name' => 'cabin_class',
+                        'label' => 'Travellers & Class',
+                        'icon' => 'fa-solid fa-user-group',
+                        'options' => [
+                            '1 Adult, Economy' => '1 Adult, Economy',
+                            '2 Adults, Economy' => '2 Adults, Economy',
+                            '1 Adult, Business' => '1 Adult, Business',
+                            'Family / Group' => 'Family / Group',
+                        ],
+                    ],
+                ],
+            ],
+            'tour' => [
+                'label' => 'Tour',
+                'action' => url('/tours'),
+                'cta' => 'Search Tours',
+                'fields' => [
+                    [
+                        'type' => 'select',
+                        'name' => 'search',
+                        'label' => 'Destination',
+                        'icon' => 'fa-solid fa-location-dot',
+                        'placeholder' => 'Select Destination',
+                        'options' => [
+                            'Kashmir' => 'Kashmir, J&K',
+                            'Jammu' => 'Jammu, J&K',
+                            'Ladakh' => 'Ladakh',
+                            'Himachal' => 'Himachal Pradesh',
+                            'Goa' => 'Goa',
+                            'Dubai' => 'Dubai, UAE',
+                            'Bali' => 'Bali, Indonesia',
+                            'Thailand' => 'Thailand',
+                        ],
+                    ],
+                    [
+                        'type' => 'date',
+                        'mode' => 'range',
+                        'name' => 'dates',
+                        'label' => 'Travel Date',
+                        'icon' => 'fa-regular fa-calendar-days',
+                        'placeholder' => 'Select Dates',
+                    ],
+                    [
+                        'type' => 'select',
+                        'name' => 'travellers',
+                        'label' => 'Travellers',
+                        'icon' => 'fa-solid fa-user-group',
+                        'options' => [
+                            '2 Adults, 0 Child' => '2 Adults, 0 Child',
+                            '1 Adult, 0 Child' => '1 Adult (Solo)',
+                            '2 Adults, 1 Child' => '2 Adults, 1 Child',
+                            '2 Adults, 2 Children' => '2 Adults, 2 Children',
+                            'Family / Group' => 'Family / Group (4+)',
+                        ],
+                    ],
+                    [
+                        'type' => 'select',
+                        'name' => 'category',
+                        'label' => 'Trip Type',
+                        'icon' => 'fa-solid fa-compass',
+                        'placeholder' => 'Choose Type',
+                        'options' => [
+                            'Family Holidays' => 'Family Holidays',
+                            'Honeymoon Special' => 'Honeymoon Special',
+                            'Adventure & Trekking' => 'Adventure & Trekking',
+                            'Luxury' => 'Luxury',
+                            'Group Tour' => 'Group Tour',
+                        ],
+                    ],
+                ],
+            ],
+            'activities' => [
+                'label' => 'Activities',
+                'action' => url('/activities'),
+                'cta' => 'Find Activities',
+                'fields' => [
+                    [
+                        'type' => 'select',
+                        'name' => 'search',
+                        'label' => 'Location',
+                        'icon' => 'fa-solid fa-person-hiking',
+                        'placeholder' => 'Select Destination',
+                        'options' => [
+                            'Gulmarg' => 'Gulmarg',
+                            'Pahalgam' => 'Pahalgam',
+                            'Srinagar' => 'Srinagar',
+                            'Sonamarg' => 'Sonamarg',
+                            'Ladakh' => 'Ladakh',
+                            'Goa' => 'Goa',
+                        ],
+                    ],
+                    [
+                        'type' => 'date',
+                        'mode' => 'single',
+                        'name' => 'activity_date',
+                        'label' => 'Activity Date',
+                        'icon' => 'fa-regular fa-calendar-days',
+                        'placeholder' => 'Select Date',
+                    ],
+                    [
+                        'type' => 'select',
+                        'name' => 'participants',
+                        'label' => 'Participants',
+                        'icon' => 'fa-solid fa-user-group',
+                        'options' => [
+                            '1 Person' => '1 Person',
+                            '2 Persons' => '2 Persons',
+                            '3 - 5 Persons' => '3 - 5 Persons',
+                            '6+ Group' => '6+ Group',
+                        ],
+                    ],
+                    [
+                        'type' => 'select',
+                        'name' => 'category',
+                        'label' => 'Experience',
+                        'icon' => 'fa-solid fa-mountain-sun',
+                        'placeholder' => 'All Activities',
+                        'options' => [
+                            'Adventure' => 'Adventure & Trekking',
+                            'Sightseeing' => 'Sightseeing',
+                            'Water Sports' => 'Water Sports / Shikara',
+                            'Snow Activities' => 'Skiing & Gondola',
+                        ],
+                    ],
+                ],
+            ],
+            'bus' => [
+                'label' => 'Bus',
+                'action' => url('/bus'),
+                'cta' => 'Search Bus',
+                'fields' => [
+                    [
+                        'type' => 'text',
+                        'name' => 'from',
+                        'label' => 'From',
+                        'icon' => 'fa-solid fa-bus',
+                        'placeholder' => 'Departure City (e.g. Jammu)',
+                    ],
+                    [
+                        'type' => 'text',
+                        'name' => 'to',
+                        'label' => 'To',
+                        'icon' => 'fa-solid fa-location-dot',
+                        'placeholder' => 'Destination (e.g. Delhi)',
+                    ],
+                    [
+                        'type' => 'date',
+                        'mode' => 'single',
+                        'name' => 'travel_date',
+                        'label' => 'Journey Date',
+                        'icon' => 'fa-regular fa-calendar-days',
+                        'placeholder' => 'Select Date',
+                    ],
+                    [
+                        'type' => 'select',
+                        'name' => 'bus_type',
+                        'label' => 'Bus Type',
+                        'icon' => 'fa-solid fa-couch',
+                        'placeholder' => 'Any Bus Type',
+                        'options' => [
+                            'AC Sleeper' => 'AC Sleeper',
+                            'Volvo AC' => 'Volvo AC',
+                            'AC Seater' => 'AC Seater',
+                            'Deluxe' => 'Deluxe',
+                        ],
+                    ],
+                ],
+            ],
+        ];
+    @endphp
     <section class="pt-10 pb-16 max-w-6xl mx-auto px-4 sm:px-6" id="main-search-bar">
         <div class="bg-white rounded-3xl shadow-lg border border-slate-100 p-6 sm:p-8">
             {{-- Search Header & Tabs --}}
@@ -188,94 +446,77 @@
                     <p class="text-xs text-slate-500 mt-0.5">Your next adventure is just a few clicks away.</p>
                 </div>
                 {{-- Category Tabs --}}
-                <div class="flex items-center gap-1.5 bg-slate-100/80 p-1 rounded-full self-start lg:self-auto overflow-x-auto max-w-full">
-                    <button type="button" class="search-category-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-[#0A4C95] text-white shadow-sm transition">Holidays</button>
-                    <a href="{{ url('/hotels') }}" class="search-category-btn px-4 py-1.5 rounded-full text-xs font-semibold text-slate-600 hover:text-slate-900 transition">Hotels</a>
-                    <a href="{{ url('/flights') }}" class="search-category-btn px-4 py-1.5 rounded-full text-xs font-semibold text-slate-600 hover:text-slate-900 transition">Flights</a>
-                    <a href="{{ url('/cars') }}" class="search-category-btn px-4 py-1.5 rounded-full text-xs font-semibold text-slate-600 hover:text-slate-900 transition">Transfers</a>
-                    <a href="{{ url('/contact') }}?type=b2b" class="search-category-btn px-4 py-1.5 rounded-full text-xs font-semibold text-slate-600 hover:text-slate-900 transition">B2B Enquiry</a>
+                <div class="flex items-center gap-1.5 bg-slate-100/80 p-1 rounded-full self-start lg:self-auto overflow-x-auto max-w-full" role="tablist" aria-label="Search categories">
+                    @foreach ($searchTabs as $tabKey => $tab)
+                        <button type="button"
+                            role="tab"
+                            data-tab-target="{{ $tabKey }}"
+                            aria-selected="{{ $loop->first ? 'true' : 'false' }}"
+                            class="search-category-btn px-4 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer {{ $loop->first ? 'bg-[#0A4C95] text-white shadow-sm' : 'text-slate-600 hover:text-slate-900' }}">
+                            {{ $tab['label'] }}
+                        </button>
+                    @endforeach
                 </div>
             </div>
 
-            {{-- Search Form Row --}}
-            <form action="{{ url('/tours') }}" method="GET" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4 items-center">
-                {{-- Field 1: Destination --}}
-                <div class="p-3 bg-slate-50 border border-slate-200/80 rounded-2xl flex items-center gap-3">
-                    <div class="w-8 h-8 rounded-xl bg-blue-100/60 text-[#0A4C95] flex items-center justify-center shrink-0">
-                        <i class="fa-solid fa-location-dot text-sm"></i>
-                    </div>
-                    <div class="flex-1 min-w-0">
-                        <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Destination</label>
-                        <select name="destination" class="w-full bg-transparent border-none p-0 text-xs font-semibold text-slate-800 focus:ring-0 cursor-pointer">
-                            <option value="">Select Destination</option>
-                            <option value="Kashmir">Kashmir, J&K</option>
-                            <option value="Jammu">Jammu, J&K</option>
-                            <option value="Ladakh">Ladakh</option>
-                            <option value="Himachal">Himachal Pradesh</option>
-                            <option value="Goa">Goa</option>
-                            <option value="Dubai">Dubai, UAE</option>
-                            <option value="Bali">Bali, Indonesia</option>
-                            <option value="Thailand">Thailand</option>
-                        </select>
-                    </div>
-                </div>
+            {{-- Tab Panels --}}
+            @foreach ($searchTabs as $tabKey => $tab)
+                <form action="{{ $tab['action'] }}" method="GET"
+                    data-tab-panel="{{ $tabKey }}"
+                    class="search-tab-panel {{ $loop->first ? '' : 'hidden ' }}grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4 items-center">
+                    @foreach ($tab['fields'] as $field)
+                        @if ($field['type'] === 'date')
+                            <div class="js-date-picker p-3 bg-slate-50 border border-slate-200/80 rounded-2xl flex items-center gap-3 cursor-pointer" data-mode="{{ $field['mode'] }}">
+                                <div class="w-8 h-8 rounded-xl bg-blue-100/60 text-[#0A4C95] flex items-center justify-center shrink-0">
+                                    <i class="{{ $field['icon'] }} text-sm"></i>
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">{{ $field['label'] }}</label>
+                                    <input type="text" name="{{ $field['name'] }}" placeholder="{{ $field['placeholder'] }}" readonly
+                                        class="js-date-input w-full bg-transparent border-none p-0 text-xs font-semibold text-slate-800 placeholder:text-slate-600 focus:ring-0 cursor-pointer pointer-events-none truncate">
+                                </div>
+                            </div>
+                        @elseif ($field['type'] === 'text')
+                            <div class="p-3 bg-slate-50 border border-slate-200/80 rounded-2xl flex items-center gap-3">
+                                <div class="w-8 h-8 rounded-xl bg-blue-100/60 text-[#0A4C95] flex items-center justify-center shrink-0">
+                                    <i class="{{ $field['icon'] }} text-sm"></i>
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">{{ $field['label'] }}</label>
+                                    <input type="text" name="{{ $field['name'] }}" placeholder="{{ $field['placeholder'] }}"
+                                        class="w-full bg-transparent border-none p-0 text-xs font-semibold text-slate-800 placeholder:text-slate-500 focus:ring-0 truncate">
+                                </div>
+                            </div>
+                        @else
+                            <div class="p-3 bg-slate-50 border border-slate-200/80 rounded-2xl flex items-center gap-3">
+                                <div class="w-8 h-8 rounded-xl bg-blue-100/60 text-[#0A4C95] flex items-center justify-center shrink-0">
+                                    <i class="{{ $field['icon'] }} text-sm"></i>
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">{{ $field['label'] }}</label>
+                                    <select name="{{ $field['name'] }}" class="w-full bg-transparent border-none p-0 text-xs font-semibold text-slate-800 focus:ring-0 cursor-pointer">
+                                        @if (!empty($field['placeholder']))
+                                            <option value="">{{ $field['placeholder'] }}</option>
+                                        @endif
+                                        @foreach ($field['options'] as $optValue => $optLabel)
+                                            <option value="{{ $optValue }}">{{ $optLabel }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                            </div>
+                        @endif
+                    @endforeach
 
-                {{-- Field 2: Travel Date --}}
-                <div class="p-3 bg-slate-50 border border-slate-200/80 rounded-2xl flex items-center gap-3 cursor-pointer" id="date-range-picker">
-                    <div class="w-8 h-8 rounded-xl bg-blue-100/60 text-[#0A4C95] flex items-center justify-center shrink-0">
-                        <i class="fa-regular fa-calendar-days text-sm"></i>
+                    {{-- Submit Action Button --}}
+                    <div>
+                        <button type="submit"
+                            class="w-full bg-[#0A4C95] hover:bg-[#083B77] active:scale-95 text-white py-4 px-6 rounded-2xl font-bold text-xs sm:text-sm shadow-md shadow-[#0A4C95]/20 transition flex items-center justify-center gap-2 cursor-pointer">
+                            <span>{{ $tab['cta'] }}</span>
+                            <i class="fa-solid fa-arrow-right text-xs"></i>
+                        </button>
                     </div>
-                    <div class="flex-1 min-w-0">
-                        <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Travel Date</label>
-                        <input type="text" id="travel-dates-input" placeholder="Select Dates" readonly 
-                               class="w-full bg-transparent border-none p-0 text-xs font-semibold text-slate-800 focus:ring-0 cursor-pointer pointer-events-none truncate">
-                    </div>
-                </div>
-
-                {{-- Field 3: Travellers --}}
-                <div class="p-3 bg-slate-50 border border-slate-200/80 rounded-2xl flex items-center gap-3">
-                    <div class="w-8 h-8 rounded-xl bg-blue-100/60 text-[#0A4C95] flex items-center justify-center shrink-0">
-                        <i class="fa-solid fa-user-group text-sm"></i>
-                    </div>
-                    <div class="flex-1 min-w-0">
-                        <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Travellers</label>
-                        <select name="travellers" class="w-full bg-transparent border-none p-0 text-xs font-semibold text-slate-800 focus:ring-0 cursor-pointer">
-                            <option value="2 Adults, 0 Child">2 Adults, 0 Child</option>
-                            <option value="1 Adult, 0 Child">1 Adult (Solo)</option>
-                            <option value="2 Adults, 1 Child">2 Adults, 1 Child</option>
-                            <option value="2 Adults, 2 Children">2 Adults, 2 Children</option>
-                            <option value="Family / Group">Family / Group (4+)</option>
-                        </select>
-                    </div>
-                </div>
-
-                {{-- Field 4: Trip Type --}}
-                <div class="p-3 bg-slate-50 border border-slate-200/80 rounded-2xl flex items-center gap-3">
-                    <div class="w-8 h-8 rounded-xl bg-blue-100/60 text-[#0A4C95] flex items-center justify-center shrink-0">
-                        <i class="fa-solid fa-compass text-sm"></i>
-                    </div>
-                    <div class="flex-1 min-w-0">
-                        <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Trip Type</label>
-                        <select name="trip_type" class="w-full bg-transparent border-none p-0 text-xs font-semibold text-slate-800 focus:ring-0 cursor-pointer">
-                            <option value="">Choose Type</option>
-                            <option value="Family Holidays">Family Holidays</option>
-                            <option value="Honeymoon Special">Honeymoon Special</option>
-                            <option value="Adventure & Trekking">Adventure & Trekking</option>
-                            <option value="Luxury & B2B">Luxury & B2B</option>
-                            <option value="Group Tour">Group Tour</option>
-                        </select>
-                    </div>
-                </div>
-
-                {{-- Field 5: Submit Action Button --}}
-                <div>
-                    <button type="submit" 
-                            class="w-full bg-[#0A4C95] hover:bg-[#083B77] active:scale-95 text-white py-4 px-6 rounded-2xl font-bold text-xs sm:text-sm shadow-md shadow-[#0A4C95]/20 transition flex items-center justify-center gap-2">
-                        <span>Plan My Journey</span>
-                        <i class="fa-solid fa-arrow-right text-xs"></i>
-                    </button>
-                </div>
-            </form>
+                </form>
+            @endforeach
         </div>
     </section>
 
@@ -312,12 +553,12 @@
                         <p class="text-[11px] text-slate-500 leading-relaxed">Dedicated support for travel agents and industry partners.</p>
                     </div>
 
-                    {{-- Card 2: J&K Destination Experts --}}
+                    {{-- Card 2: Destination Experts --}}
                     <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm hover:shadow-md transition">
                         <div class="w-10 h-10 rounded-xl bg-blue-50 text-[#0A4C95] flex items-center justify-center mb-3">
                             <i class="fa-solid fa-mountain text-sm"></i>
                         </div>
-                        <h3 class="text-xs font-bold text-slate-900 mb-1.5">J&K Destination Experts</h3>
+                        <h3 class="text-xs font-bold text-slate-900 mb-1.5">Destination Experts</h3>
                         <p class="text-[11px] text-slate-500 leading-relaxed">Deep destination knowledge across Jammu, Kashmir and emerging J&K destinations.</p>
                     </div>
 
@@ -362,110 +603,135 @@
         </div>
     </section>
 
-    {{-- 5. DISCOVER WHERE YOUR JOURNEY TAKES YOU (Destinations Grid) --}}
+    {{-- 5. DISCOVER WHERE YOUR JOURNEY TAKES YOU (Expanding Accordion Showcase) --}}
+    @php
+        $showcaseDestinations = [
+            [
+                'name' => 'Kashmir',
+                'description' => 'Kashmir unveils a captivating blend of serene Dal Lake waters, snow-dusted Himalayan peaks, and timeless Mughal gardens.',
+                'image' => 'https://images.unsplash.com/photo-1595815771614-ade9d652a65d?auto=format&fit=crop&q=85&w=1400',
+                'url' => url('/tours') . '?destination=Kashmir',
+            ],
+            [
+                'name' => 'Jammu',
+                'description' => 'The sacred gateway to the Himalayas, rich with revered shrines, heritage forts, and scenic mountain valleys.',
+                'image' => 'https://images.unsplash.com/photo-1562016600-ece13e8ba570?auto=format&fit=crop&q=85&w=1400',
+                'url' => url('/tours') . '?destination=Jammu',
+            ],
+            [
+                'name' => 'Ladakh',
+                'description' => 'Experience high-altitude adventure across dramatic mountain passes, ancient monasteries, and crystal-clear Pangong waters.',
+                'image' => 'https://images.unsplash.com/photo-1581793745862-99fde7fa73d2?auto=format&fit=crop&q=85&w=1400',
+                'url' => url('/tours') . '?destination=Ladakh',
+            ],
+            [
+                'name' => 'Himachal',
+                'description' => 'Pine-scented hill stations, winding mountain trails, and unforgettable alpine retreats crafted for every traveller.',
+                'image' => 'https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?auto=format&fit=crop&q=85&w=1400',
+                'url' => url('/tours') . '?destination=Himachal',
+            ],
+            [
+                'name' => 'Goa',
+                'description' => 'Sun-kissed beaches, vibrant coastal culture, heritage architecture, and laid-back tropical celebrations.',
+                'image' => 'https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?auto=format&fit=crop&q=85&w=1400',
+                'url' => url('/tours') . '?destination=Goa',
+            ],
+            [
+                'name' => 'Dubai',
+                'description' => 'Where futuristic skylines and world-class luxury meet golden desert safaris and unforgettable entertainment.',
+                'image' => 'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?auto=format&fit=crop&q=85&w=1400',
+                'url' => url('/tours') . '?destination=Dubai',
+            ],
+            [
+                'name' => 'Bali',
+                'description' => 'Lush emerald rice terraces, sacred cliffside temples, and tranquil island resorts designed for pure relaxation.',
+                'image' => 'https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&q=85&w=1400',
+                'url' => url('/tours') . '?destination=Bali',
+            ],
+            [
+                'name' => 'Thailand',
+                'description' => 'Turquoise island bays, bustling night markets, ornate temples, and warm hospitality across Southeast Asia.',
+                'image' => 'https://images.unsplash.com/photo-1506665531195-3566af2b4dfa?auto=format&fit=crop&q=85&w=1400',
+                'url' => url('/tours') . '?destination=Thailand',
+            ],
+        ];
+    @endphp
     <section class="py-14 sm:py-20 bg-white" id="destinations-section">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             {{-- Header --}}
-            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 sm:mb-10">
+            <div class="flex items-end justify-between gap-4 mb-8 sm:mb-10">
                 <div>
-                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Discover Where Your Journey Takes You</h2>
-                    <p class="text-xs sm:text-sm text-slate-500 mt-1">From snow-capped mountains to tropical beaches — explore the world with Travel Shravel.</p>
+                    <span class="text-[11px] font-bold text-[#0A4C95] uppercase tracking-[0.2em] block mb-2">
+                        Where Are We Going?
+                    </span>
+                    <h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 tracking-tight uppercase">
+                        Discover Where Your Journey Takes You
+                    </h2>
                 </div>
-                <a href="{{ url('/tours') }}" class="text-[#0A4C95] hover:text-[#083B77] font-semibold text-xs sm:text-sm flex items-center gap-1.5 transition">
-                    <span>Explore All Destinations</span>
-                    <i class="fa-solid fa-arrow-right text-[10px]"></i>
-                </a>
+
+                {{-- Prev / Next Controls --}}
+                <div class="flex items-center gap-2.5 shrink-0">
+                    <button type="button" id="dest-prev-btn" aria-label="Previous destination" disabled
+                        class="w-10 h-10 rounded-full bg-slate-100 hover:bg-[#0A4C95] text-slate-700 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-slate-100 disabled:hover:text-slate-700 flex items-center justify-center transition cursor-pointer shadow-sm">
+                        <i class="fa-solid fa-chevron-left text-xs"></i>
+                    </button>
+                    <button type="button" id="dest-next-btn" aria-label="Next destination"
+                        class="w-10 h-10 rounded-full bg-slate-100 hover:bg-[#0A4C95] text-slate-700 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-slate-100 disabled:hover:text-slate-700 flex items-center justify-center transition cursor-pointer shadow-sm">
+                        <i class="fa-solid fa-chevron-right text-xs"></i>
+                    </button>
+                </div>
             </div>
 
-            {{-- 8 Portrait Cards Grid --}}
-            <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3 sm:gap-4">
-                {{-- Dest 1: Kashmir --}}
-                <a href="{{ url('/tours') }}?destination=Kashmir" class="group relative rounded-2xl overflow-hidden h-60 sm:h-72 shadow-sm hover:shadow-lg transition">
-                    <img src="https://images.unsplash.com/photo-1595815771614-ade9d652a65d?auto=format&fit=crop&q=80&w=600" 
-                         alt="Kashmir" class="w-full h-full object-cover group-hover:scale-110 transition duration-500">
-                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-900/30 to-transparent"></div>
-                    <div class="absolute bottom-3 left-3 right-3 text-white">
-                        <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wide leading-tight">Kashmir</h3>
-                        <p class="text-[9px] text-slate-300 mt-0.5 line-clamp-1">Paradise beyond expectations</p>
-                    </div>
-                </a>
+            {{-- Expanding Destination Cards --}}
+            <div class="flex flex-col lg:flex-row gap-3.5 lg:h-[460px]" id="destinations-accordion">
+                @foreach ($showcaseDestinations as $index => $dest)
+                    @php $isFirst = $index === 0; @endphp
+                    <div
+                        data-dest-index="{{ $index }}"
+                        class="dest-accordion-card group relative overflow-hidden cursor-pointer transition-[flex-grow] duration-500 ease-out h-[340px] sm:h-[400px] lg:h-[460px] rounded-[28px] lg:shrink-0 lg:basis-14 xl:basis-16 {{ $isFirst ? 'is-active lg:grow shadow-xl' : 'hidden lg:block lg:grow-0 shadow-md hover:opacity-95' }}">
+                        <img src="{{ $dest['image'] }}"
+                             alt="{{ $dest['name'] }}"
+                             class="w-full h-full object-cover transition-transform duration-700 {{ $isFirst ? '' : 'group-hover:scale-105' }}">
 
-                {{-- Dest 2: Jammu --}}
-                <a href="{{ url('/tours') }}?destination=Jammu" class="group relative rounded-2xl overflow-hidden h-60 sm:h-72 shadow-sm hover:shadow-lg transition">
-                    <img src="https://images.unsplash.com/photo-1562016600-ece13e8ba570?auto=format&fit=crop&q=80&w=600" 
-                         alt="Jammu" class="w-full h-full object-cover group-hover:scale-110 transition duration-500">
-                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-900/30 to-transparent"></div>
-                    <div class="absolute bottom-3 left-3 right-3 text-white">
-                        <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wide leading-tight">Jammu</h3>
-                        <p class="text-[9px] text-slate-300 mt-0.5 line-clamp-1">The gateway to the Himalayas</p>
-                    </div>
-                </a>
+                        {{-- Gradient Overlay --}}
+                        <div class="dest-overlay absolute inset-0 transition-opacity duration-500 {{ $isFirst ? 'bg-gradient-to-t from-slate-950/90 via-slate-900/35 to-transparent' : 'bg-gradient-to-t from-slate-950/90 via-slate-900/40 to-black/20' }}"></div>
 
-                {{-- Dest 3: Ladakh --}}
-                <a href="{{ url('/tours') }}?destination=Ladakh" class="group relative rounded-2xl overflow-hidden h-60 sm:h-72 shadow-sm hover:shadow-lg transition">
-                    <img src="https://images.unsplash.com/photo-1581793745862-99fde7fa73d2?auto=format&fit=crop&q=80&w=600" 
-                         alt="Ladakh" class="w-full h-full object-cover group-hover:scale-110 transition duration-500">
-                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-900/30 to-transparent"></div>
-                    <div class="absolute bottom-3 left-3 right-3 text-white">
-                        <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wide leading-tight">Ladakh</h3>
-                        <p class="text-[9px] text-slate-300 mt-0.5 line-clamp-1">Adventure at altitude</p>
-                    </div>
-                </a>
+                        {{-- Expanded Content (Bottom Row) --}}
+                        <div class="dest-expanded-content absolute inset-x-0 bottom-0 p-6 sm:p-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4 transition-opacity duration-300 {{ $isFirst ? 'opacity-100' : 'opacity-0 pointer-events-none' }}">
+                            <div class="max-w-lg text-white">
+                                <h3 class="text-2xl sm:text-3xl font-bold tracking-tight mb-2">
+                                    {{ $dest['name'] }}
+                                </h3>
+                                <p class="text-xs sm:text-sm text-white/85 leading-relaxed">
+                                    {{ $dest['description'] }}
+                                </p>
+                            </div>
+                            <a href="{{ $dest['url'] }}"
+                               class="inline-flex items-center justify-center gap-2 bg-[#0A4C95] hover:bg-[#083B77] active:scale-95 text-white text-xs font-semibold px-6 py-3 rounded-full shadow-lg transition shrink-0 whitespace-nowrap">
+                                <span>Visit Destination</span>
+                                <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                            </a>
+                        </div>
 
-                {{-- Dest 4: Himachal --}}
-                <a href="{{ url('/tours') }}?destination=Himachal" class="group relative rounded-2xl overflow-hidden h-60 sm:h-72 shadow-sm hover:shadow-lg transition">
-                    <img src="https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?auto=format&fit=crop&q=80&w=600" 
-                         alt="Himachal" class="w-full h-full object-cover group-hover:scale-110 transition duration-500">
-                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-900/30 to-transparent"></div>
-                    <div class="absolute bottom-3 left-3 right-3 text-white">
-                        <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wide leading-tight">Himachal</h3>
-                        <p class="text-[9px] text-slate-300 mt-0.5 line-clamp-1">Mountains, Moments, Memories</p>
+                        {{-- Collapsed Vertical Label (Bottom-Up Pill Text) --}}
+                        <div class="dest-collapsed-label absolute inset-0 flex items-end justify-center pb-6 transition-opacity duration-300 {{ $isFirst ? 'opacity-0 pointer-events-none' : 'opacity-100' }}">
+                            <span class="[writing-mode:vertical-rl] rotate-180 text-white text-sm font-semibold tracking-wide whitespace-nowrap drop-shadow">
+                                {{ $dest['name'] }}
+                            </span>
+                        </div>
                     </div>
-                </a>
+                @endforeach
+            </div>
 
-                {{-- Dest 5: Goa --}}
-                <a href="{{ url('/tours') }}?destination=Goa" class="group relative rounded-2xl overflow-hidden h-60 sm:h-72 shadow-sm hover:shadow-lg transition">
-                    <img src="https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?auto=format&fit=crop&q=80&w=600" 
-                         alt="Goa" class="w-full h-full object-cover group-hover:scale-110 transition duration-500">
-                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-900/30 to-transparent"></div>
-                    <div class="absolute bottom-3 left-3 right-3 text-white">
-                        <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wide leading-tight">Goa</h3>
-                        <p class="text-[9px] text-slate-300 mt-0.5 line-clamp-1">Sun, Sand, Celebration</p>
-                    </div>
-                </a>
-
-                {{-- Dest 6: Dubai --}}
-                <a href="{{ url('/tours') }}?destination=Dubai" class="group relative rounded-2xl overflow-hidden h-60 sm:h-72 shadow-sm hover:shadow-lg transition">
-                    <img src="https://images.unsplash.com/photo-1512453979798-5ea266f8880c?auto=format&fit=crop&q=80&w=600" 
-                         alt="Dubai" class="w-full h-full object-cover group-hover:scale-110 transition duration-500">
-                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-900/30 to-transparent"></div>
-                    <div class="absolute bottom-3 left-3 right-3 text-white">
-                        <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wide leading-tight">Dubai</h3>
-                        <p class="text-[9px] text-slate-300 mt-0.5 line-clamp-1">Luxury meets adventure</p>
-                    </div>
-                </a>
-
-                {{-- Dest 7: Bali --}}
-                <a href="{{ url('/tours') }}?destination=Bali" class="group relative rounded-2xl overflow-hidden h-60 sm:h-72 shadow-sm hover:shadow-lg transition">
-                    <img src="https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&q=80&w=600" 
-                         alt="Bali" class="w-full h-full object-cover group-hover:scale-110 transition duration-500">
-                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-900/30 to-transparent"></div>
-                    <div class="absolute bottom-3 left-3 right-3 text-white">
-                        <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wide leading-tight">Bali</h3>
-                        <p class="text-[9px] text-slate-300 mt-0.5 line-clamp-1">Tropical escapes reimagined</p>
-                    </div>
-                </a>
-
-                {{-- Dest 8: Thailand --}}
-                <a href="{{ url('/tours') }}?destination=Thailand" class="group relative rounded-2xl overflow-hidden h-60 sm:h-72 shadow-sm hover:shadow-lg transition">
-                    <img src="https://images.unsplash.com/photo-1506665531195-3566af2b4dfa?auto=format&fit=crop&q=80&w=600" 
-                         alt="Thailand" class="w-full h-full object-cover group-hover:scale-110 transition duration-500">
-                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-900/30 to-transparent"></div>
-                    <div class="absolute bottom-3 left-3 right-3 text-white">
-                        <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wide leading-tight">Thailand</h3>
-                        <p class="text-[9px] text-slate-300 mt-0.5 line-clamp-1">Your perfect Asian gateway</p>
-                    </div>
-                </a>
+            {{-- Mobile Destination Quick Pills --}}
+            <div class="flex lg:hidden items-center gap-2 overflow-x-auto no-scrollbar mt-4 pb-1">
+                @foreach ($showcaseDestinations as $index => $dest)
+                    <button type="button"
+                        data-dest-mobile-index="{{ $index }}"
+                        class="dest-mobile-pill px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition shrink-0 cursor-pointer {{ $index === 0 ? 'bg-[#0A4C95] text-white shadow-sm' : 'bg-slate-100 text-slate-700 hover:bg-slate-200' }}">
+                        {{ $dest['name'] }}
+                    </button>
+                @endforeach
             </div>
         </div>
     </section>
@@ -481,10 +747,10 @@
         </div>
 
         <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 z-10">
-            <div class="flex flex-col lg:flex-row items-center gap-8 lg:gap-12">
+            <div class="flex flex-col lg:flex-row items-center gap-8 lg:gap-10">
                 
                 {{-- Handshake Image Card --}}
-                <div class="w-full sm:w-80 lg:w-96 shrink-0">
+                <div class="w-full sm:w-80 lg:w-80 xl:w-96 shrink-0">
                     <div class="relative rounded-3xl overflow-hidden shadow-2xl border-2 border-white/20 aspect-[4/3]">
                         <img src="https://images.unsplash.com/photo-1521791136064-7986c2920216?auto=format&fit=crop&q=80&w=800" 
                              alt="Travel Partner Handshake" 
@@ -493,7 +759,7 @@
                     </div>
                 </div>
 
-                {{-- Center Content & Checklists --}}
+                {{-- Center Content --}}
                 <div class="flex-1 text-white">
                     <span class="inline-block px-3 py-1 bg-blue-500/20 border border-blue-400/30 rounded-full text-[10px] font-bold uppercase tracking-wider text-blue-200 mb-2">
                         B2B Travel Partner
@@ -504,37 +770,9 @@
                     <p class="text-xs sm:text-sm text-blue-100 font-medium mb-4">
                         Your Clients. Our Destination Expertise.
                     </p>
-                    <p class="text-xs text-slate-200/90 leading-relaxed mb-6 max-w-2xl">
+                    <p class="text-xs sm:text-sm text-slate-200/90 leading-relaxed mb-6 max-w-2xl">
                         Looking for a dependable B2B travel partner in Jammu & Kashmir? Travel Shravel supports travel agents with customised tour packages, hotels, transportation, activities and destination coordination across J&K.
                     </p>
-
-                    {{-- Checklist Grid --}}
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-6 text-xs text-slate-100">
-                        <div class="flex items-center gap-2">
-                            <i class="fa-solid fa-circle-check text-blue-400 text-sm"></i>
-                            <span>B2B Tour Packages</span>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <i class="fa-solid fa-circle-check text-blue-400 text-sm"></i>
-                            <span>Hotel Contracts & Bookings</span>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <i class="fa-solid fa-circle-check text-blue-400 text-sm"></i>
-                            <span>Transportation & Transfers</span>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <i class="fa-solid fa-circle-check text-blue-400 text-sm"></i>
-                            <span>Customised Itineraries</span>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <i class="fa-solid fa-circle-check text-blue-400 text-sm"></i>
-                            <span>Destination Support</span>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <i class="fa-solid fa-circle-check text-blue-400 text-sm"></i>
-                            <span>Fast Coordination</span>
-                        </div>
-                    </div>
 
                     <a href="{{ url('/contact') }}?type=b2b" 
                        class="inline-flex items-center gap-2 bg-[#0A4C95] hover:bg-[#083B77] active:scale-95 text-white px-7 py-3 rounded-full text-xs font-semibold shadow-lg shadow-black/20 border border-white/20 transition">
@@ -543,11 +781,29 @@
                     </a>
                 </div>
 
-                {{-- Far Right Script Calligraphy --}}
-                <div class="hidden xl:block text-right self-center">
-                    <span class="font-script text-white/40 text-6xl block -rotate-6 select-none whitespace-nowrap">
+                {{-- Right Side Bullet Points --}}
+                @php
+                    $b2bHighlights = [
+                        'B2B Tour Packages',
+                        'Hotel Contracts & Bookings',
+                        'Transportation & Transfers',
+                        'Customised Itineraries',
+                        'Destination Support',
+                        'Fast Coordination',
+                    ];
+                @endphp
+                <div class="w-full lg:w-72 xl:w-80 shrink-0">
+                    <span class="hidden xl:block font-script text-white/40 text-5xl -rotate-3 select-none whitespace-nowrap mb-3">
                         Stronger Together
                     </span>
+                    <ul class="space-y-3 bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-5 sm:p-6 text-xs sm:text-sm text-slate-100">
+                        @foreach ($b2bHighlights as $item)
+                            <li class="flex items-center gap-2.5">
+                                <i class="fa-solid fa-circle-check text-blue-400 text-sm shrink-0"></i>
+                                <span class="font-medium">{{ $item }}</span>
+                            </li>
+                        @endforeach
+                    </ul>
                 </div>
 
             </div>
@@ -889,21 +1145,131 @@
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function() {
-            // Flatpickr range picker for travel dates
-            flatpickr("#date-range-picker", {
-                mode: "range",
-                minDate: "today",
-                dateFormat: "d M Y",
-                onChange: function(selectedDates, dateStr, instance) {
-                    if (selectedDates.length === 1) {
-                        document.getElementById('travel-dates-input').value = instance.formatDate(selectedDates[0], "d M Y") + " - ...";
-                    } else if (selectedDates.length > 1) {
-                        document.getElementById('travel-dates-input').value = instance.formatDate(selectedDates[0], "d M") + " - " + instance.formatDate(selectedDates[1], "d M Y");
-                    } else {
-                        document.getElementById('travel-dates-input').value = "";
-                    }
-                }
+            // Search category tab switching
+            const tabButtons = document.querySelectorAll('.search-category-btn[data-tab-target]');
+            const tabPanels = document.querySelectorAll('.search-tab-panel[data-tab-panel]');
+            const activeClasses = ['bg-[#0A4C95]', 'text-white', 'shadow-sm'];
+            const inactiveClasses = ['text-slate-600', 'hover:text-slate-900'];
+
+            tabButtons.forEach(function(btn) {
+                btn.addEventListener('click', function() {
+                    const target = btn.getAttribute('data-tab-target');
+
+                    tabButtons.forEach(function(b) {
+                        const isActive = b === btn;
+                        b.setAttribute('aria-selected', isActive ? 'true' : 'false');
+                        activeClasses.forEach(function(c) { b.classList.toggle(c, isActive); });
+                        inactiveClasses.forEach(function(c) { b.classList.toggle(c, !isActive); });
+                    });
+
+                    tabPanels.forEach(function(panel) {
+                        panel.classList.toggle('hidden', panel.getAttribute('data-tab-panel') !== target);
+                    });
+                });
             });
+
+            // Flatpickr date pickers across search tabs
+            document.querySelectorAll('.js-date-picker').forEach(function(pickerEl) {
+                const mode = pickerEl.getAttribute('data-mode') || 'range';
+                const inputEl = pickerEl.querySelector('.js-date-input');
+                if (!inputEl) return;
+
+                flatpickr(pickerEl, {
+                    mode: mode,
+                    minDate: "today",
+                    dateFormat: "d M Y",
+                    onChange: function(selectedDates, dateStr, instance) {
+                        if (mode === 'range') {
+                            if (selectedDates.length === 1) {
+                                inputEl.value = instance.formatDate(selectedDates[0], "d M Y") + " - ...";
+                            } else if (selectedDates.length > 1) {
+                                inputEl.value = instance.formatDate(selectedDates[0], "d M") + " - " + instance.formatDate(selectedDates[1], "d M Y");
+                            } else {
+                                inputEl.value = "";
+                            }
+                        } else {
+                            inputEl.value = selectedDates.length ? instance.formatDate(selectedDates[0], "d M Y") : "";
+                        }
+                    }
+                });
+            });
+
+            // Destinations expanding accordion showcase
+            (function() {
+                const cards = Array.from(document.querySelectorAll('.dest-accordion-card'));
+                const mobilePills = Array.from(document.querySelectorAll('.dest-mobile-pill'));
+                const prevBtn = document.getElementById('dest-prev-btn');
+                const nextBtn = document.getElementById('dest-next-btn');
+                if (!cards.length) return;
+
+                const activeCardClasses = ['is-active', 'lg:grow', 'shadow-xl'];
+                const inactiveCardClasses = ['hidden', 'lg:block', 'lg:grow-0', 'shadow-md', 'hover:opacity-95'];
+                const activePillClasses = ['bg-[#0A4C95]', 'text-white', 'shadow-sm'];
+                const inactivePillClasses = ['bg-slate-100', 'text-slate-700', 'hover:bg-slate-200'];
+                let currentIndex = 0;
+
+                function updateArrowStates() {
+                    if (prevBtn) prevBtn.disabled = currentIndex === 0;
+                    if (nextBtn) nextBtn.disabled = currentIndex === cards.length - 1;
+                }
+
+                function setActiveDestination(index) {
+                    currentIndex = Math.max(0, Math.min(index, cards.length - 1));
+
+                    cards.forEach(function(card, idx) {
+                        const isActive = idx === currentIndex;
+                        activeCardClasses.forEach(function(c) { card.classList.toggle(c, isActive); });
+                        inactiveCardClasses.forEach(function(c) { card.classList.toggle(c, !isActive); });
+
+                        const expanded = card.querySelector('.dest-expanded-content');
+                        const collapsed = card.querySelector('.dest-collapsed-label');
+                        if (expanded) {
+                            expanded.classList.toggle('opacity-100', isActive);
+                            expanded.classList.toggle('opacity-0', !isActive);
+                            expanded.classList.toggle('pointer-events-none', !isActive);
+                        }
+                        if (collapsed) {
+                            collapsed.classList.toggle('opacity-100', !isActive);
+                            collapsed.classList.toggle('opacity-0', isActive);
+                            collapsed.classList.toggle('pointer-events-none', isActive);
+                        }
+                    });
+
+                    mobilePills.forEach(function(pill, idx) {
+                        const isActive = idx === currentIndex;
+                        activePillClasses.forEach(function(c) { pill.classList.toggle(c, isActive); });
+                        inactivePillClasses.forEach(function(c) { pill.classList.toggle(c, !isActive); });
+                    });
+
+                    updateArrowStates();
+                }
+
+                updateArrowStates();
+
+                cards.forEach(function(card, idx) {
+                    card.addEventListener('click', function(e) {
+                        if (e.target.closest('a')) return;
+                        setActiveDestination(idx);
+                    });
+                });
+
+                mobilePills.forEach(function(pill, idx) {
+                    pill.addEventListener('click', function() {
+                        setActiveDestination(idx);
+                    });
+                });
+
+                if (prevBtn) {
+                    prevBtn.addEventListener('click', function() {
+                        if (currentIndex > 0) setActiveDestination(currentIndex - 1);
+                    });
+                }
+                if (nextBtn) {
+                    nextBtn.addEventListener('click', function() {
+                        if (currentIndex < cards.length - 1) setActiveDestination(currentIndex + 1);
+                    });
+                }
+            })();
         });
     </script>
 @endpush

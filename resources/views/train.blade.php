@@ -140,12 +140,7 @@
             </div>
 
             {{-- Inquiry Form --}}
-            @if(session('success'))
-                <div class="m-6 p-4 bg-green-100 border-l-4 border-green-500 text-green-700 rounded-lg">
-                    <p class="font-bold">Success!</p>
-                    <p>{{ session('success') }}</p>
-                </div>
-            @endif
+            <x-inquiry-success-modal />
             @if ($errors->any())
                 <div class="m-6 p-4 bg-red-100 border-l-4 border-red-500 text-red-700 rounded-lg">
                     <ul class="list-disc pl-5">
@@ -314,7 +309,7 @@
                     </p>
                     <button type="submit"
                         class="w-full sm:w-auto px-10 py-4 bg-[#0A4C95] hover:bg-[#083B77] text-white rounded-xl font-bold text-sm tracking-wide shadow-lg shadow-[#0A4C95]/20 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-300 flex items-center justify-center gap-2 cursor-pointer">
-                        <i class="fa-regular fa-paper-plane text-xs"></i> Send Ticket Inquiry
+                        <i class="fa-regular fa-paper-plane text-xs"></i> Submit
                     </button>
                 </div>
             </form>

@@ -6,25 +6,9 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Admin Portal') - Travel Shravel</title>
 
-    <!-- Tailwind CDN for immediate render & custom configuration -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        primary: '#2563EB',
-                        secondary: '#10B981',
-                        darkNavy: '#1E3A8A',
-                        slateDark: '#0F172A',
-                    },
-                    fontFamily: {
-                        sans: ['Poppins', 'sans-serif'],
-                    }
-                }
-            }
-        }
-    </script>
+    @if (file_exists(public_path('build/manifest.json')) || file_exists(public_path('hot')))
+        @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @endif
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -80,72 +64,72 @@
                     $route = Request::route()->getName();
                 @endphp
                 <a href="{{ route('admin.dashboard') }}" 
-                   class="flex items-center gap-2.5 px-3 py-2 rounded-lg transition duration-205 group {{ $route === 'admin.dashboard' ? 'bg-primary text-white shadow-md shadow-primary/20' : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
+                   class="flex items-center gap-2.5 px-3 py-2 rounded-lg transition duration-200 group {{ $route === 'admin.dashboard' ? 'bg-primary text-white shadow-md shadow-primary/20' : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
                     <i class="fa-solid fa-chart-line text-base {{ $route === 'admin.dashboard' ? '' : 'group-hover:scale-105 transition' }}"></i>
                     <span class="font-medium text-xs">Dashboard</span>
                 </a>
                 <a href="{{ route('admin.hotels.index') }}" 
-                   class="flex items-center gap-2.5 px-3 py-2 rounded-lg transition duration-205 group {{ str_starts_with($route, 'admin.hotels') ? 'bg-primary text-white shadow-md shadow-primary/20' : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
+                   class="flex items-center gap-2.5 px-3 py-2 rounded-lg transition duration-200 group {{ str_starts_with($route, 'admin.hotels') ? 'bg-primary text-white shadow-md shadow-primary/20' : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
                     <i class="fa-solid fa-hotel text-base {{ str_starts_with($route, 'admin.hotels') ? '' : 'group-hover:scale-105 transition' }}"></i>
                     <span class="font-medium text-xs">Hotels</span>
                 </a>
                 <a href="{{ route('admin.tours.index') }}" 
-                   class="flex items-center gap-2.5 px-3 py-2 rounded-lg transition duration-205 group {{ str_starts_with($route, 'admin.tours') ? 'bg-primary text-white shadow-md shadow-primary/20' : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
+                   class="flex items-center gap-2.5 px-3 py-2 rounded-lg transition duration-200 group {{ str_starts_with($route, 'admin.tours') ? 'bg-primary text-white shadow-md shadow-primary/20' : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
                     <i class="fa-solid fa-map-location-dot text-base {{ str_starts_with($route, 'admin.tours') ? '' : 'group-hover:scale-105 transition' }}"></i>
                     <span class="font-medium text-xs">Tours</span>
                 </a>
                 <a href="{{ route('admin.activities.index') }}" 
-                   class="flex items-center gap-2.5 px-3 py-2 rounded-lg transition duration-205 group {{ str_starts_with($route, 'admin.activities') ? 'bg-primary text-white shadow-md shadow-primary/20' : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
+                   class="flex items-center gap-2.5 px-3 py-2 rounded-lg transition duration-200 group {{ str_starts_with($route, 'admin.activities') ? 'bg-primary text-white shadow-md shadow-primary/20' : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
                     <i class="fa-solid fa-person-hiking text-base {{ str_starts_with($route, 'admin.activities') ? '' : 'group-hover:scale-105 transition' }}"></i>
                     <span class="font-medium text-xs">Activities</span>
                 </a>
                 <a href="{{ route('admin.cars.index') }}" 
-                   class="flex items-center gap-2.5 px-3 py-2 rounded-lg transition duration-205 group {{ str_starts_with($route, 'admin.cars') ? 'bg-primary text-white shadow-md shadow-primary/20' : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
+                   class="flex items-center gap-2.5 px-3 py-2 rounded-lg transition duration-200 group {{ str_starts_with($route, 'admin.cars') ? 'bg-primary text-white shadow-md shadow-primary/20' : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
                     <i class="fa-solid fa-car text-base {{ str_starts_with($route, 'admin.cars') ? '' : 'group-hover:scale-105 transition' }}"></i>
                     <span class="font-medium text-xs">Cars</span>
                 </a>
                 <a href="{{ route('admin.faqs.index') }}" 
-                   class="flex items-center gap-2.5 px-3 py-2 rounded-lg transition duration-205 group {{ str_starts_with($route, 'admin.faqs') ? 'bg-primary text-white shadow-md shadow-primary/20' : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
+                   class="flex items-center gap-2.5 px-3 py-2 rounded-lg transition duration-200 group {{ str_starts_with($route, 'admin.faqs') ? 'bg-primary text-white shadow-md shadow-primary/20' : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
                     <i class="fa-solid fa-circle-question text-base {{ str_starts_with($route, 'admin.faqs') ? '' : 'group-hover:scale-105 transition' }}"></i>
                     <span class="font-medium text-xs">FAQs</span>
                 </a>
                 <a href="{{ route('admin.partners.index') }}" 
-                   class="flex items-center gap-2.5 px-3 py-2 rounded-lg transition duration-205 group {{ str_starts_with($route, 'admin.partners') ? 'bg-primary text-white shadow-md shadow-primary/20' : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
+                   class="flex items-center gap-2.5 px-3 py-2 rounded-lg transition duration-200 group {{ str_starts_with($route, 'admin.partners') ? 'bg-primary text-white shadow-md shadow-primary/20' : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
                     <i class="fa-solid fa-handshake text-base {{ str_starts_with($route, 'admin.partners') ? '' : 'group-hover:scale-105 transition' }}"></i>
                     <span class="font-medium text-xs">Partners</span>
                 </a>
                 <a href="{{ route('admin.train-inquiries.index') }}" 
-                   class="flex items-center gap-2.5 px-3 py-2 rounded-lg transition duration-205 group {{ str_starts_with($route, 'admin.train-inquiries') ? 'bg-primary text-white shadow-md shadow-primary/20' : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
+                   class="flex items-center gap-2.5 px-3 py-2 rounded-lg transition duration-200 group {{ str_starts_with($route, 'admin.train-inquiries') ? 'bg-primary text-white shadow-md shadow-primary/20' : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
                     <i class="fa-solid fa-train text-base {{ str_starts_with($route, 'admin.train-inquiries') ? '' : 'group-hover:scale-105 transition' }}"></i>
                     <span class="font-medium text-xs">Train Inquiries</span>
                 </a>
                 <a href="{{ route('admin.bus-inquiries.index') }}" 
-                   class="flex items-center gap-2.5 px-3 py-2 rounded-lg transition duration-205 group {{ str_starts_with($route, 'admin.bus-inquiries') ? 'bg-primary text-white shadow-md shadow-primary/20' : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
+                   class="flex items-center gap-2.5 px-3 py-2 rounded-lg transition duration-200 group {{ str_starts_with($route, 'admin.bus-inquiries') ? 'bg-primary text-white shadow-md shadow-primary/20' : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
                     <i class="fa-solid fa-bus text-base {{ str_starts_with($route, 'admin.bus-inquiries') ? '' : 'group-hover:scale-105 transition' }}"></i>
                     <span class="font-medium text-xs">Bus Inquiries</span>
                 </a>
                 <a href="{{ route('admin.cruise-inquiries.index') }}" 
-                   class="flex items-center gap-2.5 px-3 py-2 rounded-lg transition duration-205 group {{ str_starts_with($route, 'admin.cruise-inquiries') ? 'bg-primary text-white shadow-md shadow-primary/20' : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
+                   class="flex items-center gap-2.5 px-3 py-2 rounded-lg transition duration-200 group {{ str_starts_with($route, 'admin.cruise-inquiries') ? 'bg-primary text-white shadow-md shadow-primary/20' : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
                     <i class="fa-solid fa-ship text-base {{ str_starts_with($route, 'admin.cruise-inquiries') ? '' : 'group-hover:scale-105 transition' }}"></i>
                     <span class="font-medium text-xs">Cruise Inquiries</span>
                 </a>
                 <a href="{{ route('admin.insurance-inquiries.index') }}" 
-                   class="flex items-center gap-2.5 px-3 py-2 rounded-lg transition duration-205 group {{ str_starts_with($route, 'admin.insurance-inquiries') ? 'bg-primary text-white shadow-md shadow-primary/20' : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
+                   class="flex items-center gap-2.5 px-3 py-2 rounded-lg transition duration-200 group {{ str_starts_with($route, 'admin.insurance-inquiries') ? 'bg-primary text-white shadow-md shadow-primary/20' : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
                     <i class="fa-solid fa-shield-heart text-base {{ str_starts_with($route, 'admin.insurance-inquiries') ? '' : 'group-hover:scale-105 transition' }}"></i>
                     <span class="font-medium text-xs">Insurance Inquiries</span>
                 </a>
                 <a href="{{ route('admin.settings') }}" 
-                   class="flex items-center gap-2.5 px-3 py-2 rounded-lg transition duration-205 group {{ str_starts_with($route, 'admin.settings') ? 'bg-primary text-white shadow-md shadow-primary/20' : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
+                   class="flex items-center gap-2.5 px-3 py-2 rounded-lg transition duration-200 group {{ str_starts_with($route, 'admin.settings') ? 'bg-primary text-white shadow-md shadow-primary/20' : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
                     <i class="fa-solid fa-gear text-base {{ str_starts_with($route, 'admin.settings') ? '' : 'group-hover:scale-105 transition' }}"></i>
                     <span class="font-medium text-xs">Settings</span>
                 </a>
                 <a href="{{ route('admin.users') }}" 
-                   class="flex items-center gap-2.5 px-3 py-2 rounded-lg transition duration-205 group {{ $route === 'admin.users' ? 'bg-primary text-white shadow-md shadow-primary/20' : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
+                   class="flex items-center gap-2.5 px-3 py-2 rounded-lg transition duration-200 group {{ $route === 'admin.users' ? 'bg-primary text-white shadow-md shadow-primary/20' : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
                     <i class="fa-solid fa-users text-base {{ $route === 'admin.users' ? '' : 'group-hover:scale-105 transition' }}"></i>
                     <span class="font-medium text-xs">Users</span>
                 </a>
                 <a href="/" target="_blank"
-                   class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-400 hover:bg-slate-800 hover:text-white transition duration-205">
+                   class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-400 hover:bg-slate-800 hover:text-white transition duration-200">
                     <i class="fa-solid fa-globe text-base"></i>
                     <span class="font-medium text-xs">Go to Site</span>
                 </a>
@@ -169,7 +153,7 @@
                       data-confirm-type="warning"
                       data-confirm-warning="Your active session will be ended.">
                     @csrf
-                    <button type="submit" class="w-full flex items-center justify-center gap-1.5 py-1.5 px-3 bg-slate-800 hover:bg-rose-900/40 hover:text-rose-400 text-slate-300 rounded-lg transition duration-205 font-medium text-[10px]">
+                    <button type="submit" class="w-full flex items-center justify-center gap-1.5 py-1.5 px-3 bg-slate-800 hover:bg-rose-900/40 hover:text-rose-400 text-slate-300 rounded-lg transition duration-200 font-medium text-[10px]">
                         <i class="fa-solid fa-right-from-bracket"></i> Logout
                     </button>
                 </form>

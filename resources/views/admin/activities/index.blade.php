@@ -98,7 +98,7 @@
                 @if(!empty($activity->highlights) && is_array($activity->highlights) && count($activity->highlights) > 0)
                 <div class="flex flex-wrap gap-1 pt-1">
                     @foreach(array_slice($activity->highlights, 0, 2) as $highlight)
-                    <span class="text-[8px] font-bold text-slate-600 bg-slate-100 px-1.5 py-0.5 rounded truncate max-w-[120px]">{{ $highlight }}</span>
+                    <span class="text-[8px] font-bold text-slate-600 bg-slate-100 px-1.5 py-0.5 rounded truncate max-w-[120px]">{{ strip_tags((string) $highlight) }}</span>
                     @endforeach
                     @if(count($activity->highlights) > 2)
                     <span class="text-[8px] font-bold text-primary bg-blue-50 px-1.5 py-0.5 rounded">+{{ count($activity->highlights) - 2 }} more</span>
@@ -122,7 +122,6 @@
                         <form action="{{ route('admin.activities.destroy', $activity->id) }}" method="POST" 
                               data-confirm="Are you sure you want to delete this activity?"
                               data-confirm-title="Delete Activity"
-                              data-confirm-item="{{ $activity->title }}"
                               data-confirm-btn="Yes, Delete Activity"
                               data-confirm-type="danger"
                               class="inline">

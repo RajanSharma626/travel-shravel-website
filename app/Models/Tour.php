@@ -19,6 +19,7 @@ class Tour extends Model
         'state',
         'country',
         'price',
+        'pricing_settings',
         'duration_days',
         'duration_nights',
         'tour_type',
@@ -28,11 +29,13 @@ class Tour extends Model
         'images',
         'highlights',
         'itinerary',
+        'important_note',
         'inclusions',
         'exclusions',
         'is_active',
         'is_featured',
         'map_url',
+        'seo',
     ];
 
     /**
@@ -85,7 +88,9 @@ class Tour extends Model
             'exclusions' => 'array',
             'is_active' => 'boolean',
             'is_featured' => 'boolean',
+            'seo' => 'array',
             'price' => 'decimal:2',
+            'pricing_settings' => 'array',
             'duration_days' => 'integer',
             'duration_nights' => 'integer',
             'group_size' => 'integer',

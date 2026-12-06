@@ -92,7 +92,7 @@
                 @if(!empty($car->features) && is_array($car->features) && count($car->features) > 0)
                 <div class="flex flex-wrap gap-1 pt-1">
                     @foreach(array_slice($car->features, 0, 2) as $feature)
-                    <span class="text-[8px] font-bold text-slate-600 bg-slate-100 px-1.5 py-0.5 rounded truncate max-w-[120px]">{{ $feature }}</span>
+                    <span class="text-[8px] font-bold text-slate-600 bg-slate-100 px-1.5 py-0.5 rounded truncate max-w-[120px]">{{ strip_tags((string) $feature) }}</span>
                     @endforeach
                     @if(count($car->features) > 2)
                     <span class="text-[8px] font-bold text-primary bg-blue-50 px-1.5 py-0.5 rounded">+{{ count($car->features) - 2 }} more</span>
@@ -116,7 +116,6 @@
                         <form action="{{ route('admin.cars.destroy', $car->id) }}" method="POST" 
                               data-confirm="Are you sure you want to delete this car?"
                               data-confirm-title="Delete Car"
-                              data-confirm-item="{{ $car->name }}"
                               data-confirm-btn="Yes, Delete Car"
                               data-confirm-type="danger"
                               class="inline">

@@ -33,6 +33,7 @@ class Hotel extends Model
         'is_active',
         'is_featured',
         'map_url',
+        'seo',
     ];
 
     /**
@@ -221,6 +222,7 @@ class Hotel extends Model
             'hotel_rules' => 'array',
             'is_active' => 'boolean',
             'is_featured' => 'boolean',
+            'seo' => 'array',
             'price' => 'decimal:2',
         ];
     }

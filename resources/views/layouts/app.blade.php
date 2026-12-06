@@ -93,8 +93,8 @@
                     {{-- Logo Section --}}
                     <div class="flex flex-shrink-0 items-center">
                         <a href="{{ url('/') }}" class="flex items-center gap-2 group">
-                            <img src="{{ asset('assets/img/logo-travel-shravel.png') }}" alt="Travel Shravel"
-                                class="h-9 sm:h-10 w-auto object-contain transition-transform duration-300 group-hover:scale-105">
+                            <img src="{{ asset('assets/img/logo.png') }}" alt="Travel Shravel"
+                                class="h-9 sm:h-12 w-auto object-contain transition-transform duration-300 group-hover:scale-105">
                         </a>
                     </div>
 

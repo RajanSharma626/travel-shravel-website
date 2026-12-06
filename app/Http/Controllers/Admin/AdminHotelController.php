@@ -2,13 +2,17 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Concerns\NormalizesSeoData;
+use App\Http\Controllers\Concerns\ResolvesGoogleMaps;
 use App\Http\Controllers\Controller;
 use App\Models\Hotel;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 
 class AdminHotelController extends Controller
 {
+    use NormalizesSeoData;
+    use ResolvesGoogleMaps;
+
     /**
      * Display a listing of hotels.
      */
@@ -33,9 +37,10 @@ class AdminHotelController extends Controller
     /**
      * Show the form for creating a new hotel.
      */
-    public function create()
+    public function create(Request $request)
     {
-        return view('admin.hotels.create');
+        $initialTab = $request->query('tab', 'general');
+        return view('admin.hotels.create', compact('initialTab'));
     }
 
     /**
@@ -43,129 +48,30 @@ class AdminHotelController extends Controller
      */
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'stars' => 'required|integer|min:1|max:5',
-            'price' => 'required|numeric|min:0',
-            'location' => 'required|string|max:255',
-            'address' => 'required|string|max:255',
-            'city' => 'required|string|max:255',
-            'state' => 'required|string|max:255',
-            'country' => 'required|string|max:255',
-            'description' => 'nullable|string',
-            'check_in_time' => 'required|string|max:255',
-            'check_out_time' => 'required|string|max:255',
-            'internet' => 'nullable|string|max:255',
-            'dining' => 'nullable|string|max:255',
-            'is_active' => 'nullable|boolean',
-            'is_featured' => 'nullable|boolean',
-            'amenities' => 'nullable|array',
-            'room_types' => 'nullable|array',
-            'hotel_rules' => 'nullable|array',
-            'hotel_rules.*.title' => 'nullable|string|max:255',
-            'hotel_rules.*.description' => 'nullable|string',
-            'existing_images' => 'nullable|array',
-            'primary_image' => 'nullable|string',
-            'map_url' => 'nullable|string',
-        ]);
+        $validated = $this->prepareHotelData($request);
+        $hotel = Hotel::create($validated);
 
-        // Default properties
-        $validated['is_active'] = $request->has('is_active') ? true : false;
-        $validated['is_featured'] = $request->has('is_featured') ? true : false;
-        
-        // Clean amenities
-        $validated['amenities'] = array_values(array_filter($request->input('amenities', [])));
+        if ($request->expectsJson()) {
+            $activeTab = $request->input('active_tab', 'general');
+            $isFinal = $activeTab === 'preview';
 
-        // Process structured hotel rules
-        $rawRules = $request->input('hotel_rules', []);
-        $processedRules = [];
-        if (is_array($rawRules)) {
-            foreach ($rawRules as $rule) {
-                if (is_array($rule)) {
-                    $rTitle = trim($rule['title'] ?? '');
-                    $rDesc = trim($rule['description'] ?? '');
-                    if ($rTitle !== '' || $rDesc !== '') {
-                        $processedRules[] = [
-                            'title' => $rTitle,
-                            'description' => $rDesc,
-                        ];
-                    }
-                }
-            }
+            return response()->json([
+                'success' => true,
+                'message' => $isFinal
+                    ? 'Hotel created successfully!'
+                    : $this->stepSavedMessage($activeTab),
+                'hotel' => [
+                    'id' => $hotel->id,
+                    'edit_url' => route('admin.hotels.edit', $hotel->id),
+                    'update_url' => route('admin.hotels.update', $hotel->id),
+                    'images' => $hotel->images ?? [],
+                    'primary_image' => $hotel->primary_image,
+                    'room_types' => $hotel->room_types ?? [],
+                    'seo' => $hotel->seo ?? [],
+                ],
+                'redirect_url' => $isFinal ? route('admin.hotels.index') : null,
+            ]);
         }
-        $validated['hotel_rules'] = !empty($processedRules) ? $processedRules : null;
-
-        // Process structured room types with images and pricing
-        $rawRoomTypes = $request->input('room_types', []);
-        $processedRooms = [];
-        $roomFiles = $request->file('room_type_images', []);
-
-        foreach ($rawRoomTypes as $idx => $roomData) {
-            if (is_string($roomData)) {
-                if (trim($roomData) !== '') {
-                    $processedRooms[] = [
-                        'name' => trim($roomData),
-                        'price' => (float)($validated['price'] ?? 0),
-                        'capacity' => '2 Adults',
-                        'description' => 'Comfortable and spacious room with modern amenities.',
-                        'image' => null,
-                    ];
-                }
-                continue;
-            }
-
-            if (empty($roomData['name']) && empty($roomData['price'])) {
-                continue;
-            }
-
-            $room = [
-                'name' => $roomData['name'] ?? 'Deluxe Room',
-                'price' => !empty($roomData['price']) ? (float)$roomData['price'] : (float)($validated['price'] ?? 0),
-                'capacity' => !empty($roomData['capacity']) ? $roomData['capacity'] : '2 Adults',
-                'description' => $roomData['description'] ?? 'Comfortable and spacious room with modern amenities.',
-                'image' => $roomData['existing_image'] ?? null,
-            ];
-
-            if (isset($roomFiles[$idx]) && $roomFiles[$idx]->isValid()) {
-                $path = $roomFiles[$idx]->store('hotels/rooms', 'public');
-                $room['image'] = asset('storage/' . $path);
-            }
-
-            $processedRooms[] = $room;
-        }
-        $validated['room_types'] = $processedRooms;
-
-        // Process gallery images (direct upload & existing)
-        $existingImages = $request->input('existing_images', []);
-        $galleryImages = is_array($existingImages) ? array_values(array_filter($existingImages)) : [];
-
-        $primaryInputValue = $request->input('primary_image');
-
-        if ($request->hasFile('image_files')) {
-            foreach ($request->file('image_files') as $file) {
-                if ($file->isValid()) {
-                    $path = $file->store('hotels', 'public');
-                    $fullUrl = asset('storage/' . $path);
-                    $galleryImages[] = $fullUrl;
-
-                    if ($primaryInputValue === $file->getClientOriginalName()) {
-                        $validated['primary_image'] = $fullUrl;
-                    }
-                }
-            }
-        }
-        $validated['images'] = $galleryImages;
-
-        // Resolve primary image
-        if (!empty($primaryInputValue) && in_array($primaryInputValue, $galleryImages)) {
-            $validated['primary_image'] = $primaryInputValue;
-        } elseif (empty($validated['primary_image']) && !empty($galleryImages)) {
-            $validated['primary_image'] = $galleryImages[0];
-        } else {
-            $validated['primary_image'] = null;
-        }
-
-        Hotel::create($validated);
 
         return redirect()->route('admin.hotels.index')->with('success', 'Hotel created successfully!');
     }
@@ -173,10 +79,11 @@ class AdminHotelController extends Controller
     /**
      * Show the form for editing the specified hotel.
      */
-    public function edit($id)
+    public function edit(Request $request, $id)
     {
         $hotel = Hotel::findOrFail($id);
-        return view('admin.hotels.edit', compact('hotel'));
+        $initialTab = $request->query('tab', 'general');
+        return view('admin.hotels.edit', compact('hotel', 'initialTab'));
     }
 
     /**
@@ -185,19 +92,58 @@ class AdminHotelController extends Controller
     public function update(Request $request, $id)
     {
         $hotel = Hotel::findOrFail($id);
+        $validated = $this->prepareHotelData($request, $hotel);
+        $hotel->update($validated);
 
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'stars' => 'required|integer|min:1|max:5',
-            'price' => 'required|numeric|min:0',
-            'location' => 'required|string|max:255',
-            'address' => 'required|string|max:255',
-            'city' => 'required|string|max:255',
-            'state' => 'required|string|max:255',
-            'country' => 'required|string|max:255',
+        if ($request->expectsJson()) {
+            $activeTab = $request->input('active_tab', 'general');
+            $isFinal = $activeTab === 'preview';
+
+            return response()->json([
+                'success' => true,
+                'message' => $isFinal
+                    ? 'Hotel updated successfully!'
+                    : $this->stepSavedMessage($activeTab),
+                'hotel' => [
+                    'id' => $hotel->id,
+                    'edit_url' => route('admin.hotels.edit', $hotel->id),
+                    'update_url' => route('admin.hotels.update', $hotel->id),
+                    'images' => $hotel->images ?? [],
+                    'primary_image' => $hotel->primary_image,
+                    'room_types' => $hotel->room_types ?? [],
+                    'seo' => $hotel->seo ?? [],
+                ],
+                'redirect_url' => $isFinal ? route('admin.hotels.index') : null,
+            ]);
+        }
+
+        return redirect()->route('admin.hotels.index')->with('success', 'Hotel updated successfully!');
+    }
+
+    /**
+     * Validate and normalize hotel data for both full and step-wise saves.
+     */
+    private function prepareHotelData(Request $request, ?Hotel $existingHotel = null): array
+    {
+        $isStepSave = $request->boolean('step_save');
+        $activeTab = $request->input('active_tab', 'preview');
+        $isPartialStep = $isStepSave && $activeTab !== 'preview';
+
+        $requireGeneral = !$isPartialStep || $activeTab === 'general';
+        $requireLocation = !$isPartialStep || $activeTab === 'location';
+
+        $validated = $request->validate(array_merge([
+            'name' => ($requireGeneral ? 'required' : 'nullable') . '|string|max:255',
+            'stars' => ($requireGeneral ? 'required' : 'nullable') . '|integer|min:1|max:5',
+            'price' => ($requireGeneral ? 'required' : 'nullable') . '|numeric|min:0',
+            'location' => ($requireLocation ? 'required' : 'nullable') . '|string|max:255',
+            'address' => ($requireLocation ? 'required' : 'nullable') . '|string|max:255',
+            'city' => ($requireLocation ? 'required' : 'nullable') . '|string|max:255',
+            'state' => ($requireLocation ? 'required' : 'nullable') . '|string|max:255',
+            'country' => ($requireLocation ? 'required' : 'nullable') . '|string|max:255',
             'description' => 'nullable|string',
-            'check_in_time' => 'required|string|max:255',
-            'check_out_time' => 'required|string|max:255',
+            'check_in_time' => ($requireGeneral ? 'required' : 'nullable') . '|string|max:255',
+            'check_out_time' => ($requireGeneral ? 'required' : 'nullable') . '|string|max:255',
             'internet' => 'nullable|string|max:255',
             'dining' => 'nullable|string|max:255',
             'is_active' => 'nullable|boolean',
@@ -208,13 +154,34 @@ class AdminHotelController extends Controller
             'hotel_rules.*.title' => 'nullable|string|max:255',
             'hotel_rules.*.description' => 'nullable|string',
             'existing_images' => 'nullable|array',
+            'existing_images.*' => 'nullable|string',
             'primary_image' => 'nullable|string',
             'map_url' => 'nullable|string',
-        ]);
+        ], $this->seoValidationRules()));
 
-        $validated['is_active'] = $request->has('is_active') ? true : false;
-        $validated['is_featured'] = $request->has('is_featured') ? true : false;
-        
+        // Ensure non-null column defaults during partial step saves
+        $validated['name'] = $validated['name'] ?? $existingHotel?->name ?? 'Untitled Hotel';
+        $validated['stars'] = $validated['stars'] ?? $existingHotel?->stars ?? 3;
+        $validated['price'] = $validated['price'] ?? $existingHotel?->price ?? 0;
+        $validated['check_in_time'] = $validated['check_in_time'] ?? $existingHotel?->check_in_time ?? '12:00 PM';
+        $validated['check_out_time'] = $validated['check_out_time'] ?? $existingHotel?->check_out_time ?? '11:00 AM';
+        $validated['location'] = $validated['location'] ?? $existingHotel?->location ?? '';
+        $validated['address'] = $validated['address'] ?? $existingHotel?->address ?? '';
+        $validated['city'] = $validated['city'] ?? $existingHotel?->city ?? '';
+        $validated['state'] = $validated['state'] ?? $existingHotel?->state ?? '';
+        $validated['country'] = $validated['country'] ?? $existingHotel?->country ?? 'India';
+
+        if (!empty($validated['map_url'])) {
+            $resolved = $this->convertGoogleMapsToEmbed($validated['map_url']);
+            if (!empty($resolved['embed_url'])) {
+                $validated['map_url'] = $resolved['embed_url'];
+            }
+        }
+
+        $validated['is_active'] = $request->has('is_active');
+        $validated['is_featured'] = $request->has('is_featured');
+        $validated['seo'] = $this->extractNormalizedSeo($request, 'hotels/seo');
+
         // Clean amenities
         $validated['amenities'] = array_values(array_filter($request->input('amenities', [])));
 
@@ -224,8 +191,8 @@ class AdminHotelController extends Controller
         if (is_array($rawRules)) {
             foreach ($rawRules as $rule) {
                 if (is_array($rule)) {
-                    $rTitle = trim($rule['title'] ?? '');
-                    $rDesc = trim($rule['description'] ?? '');
+                    $rTitle = trim((string) ($rule['title'] ?? ''));
+                    $rDesc = trim((string) ($rule['description'] ?? ''));
                     if ($rTitle !== '' || $rDesc !== '') {
                         $processedRules[] = [
                             'title' => $rTitle,
@@ -242,46 +209,53 @@ class AdminHotelController extends Controller
         $processedRooms = [];
         $roomFiles = $request->file('room_type_images', []);
 
-        foreach ($rawRoomTypes as $idx => $roomData) {
-            if (is_string($roomData)) {
-                if (trim($roomData) !== '') {
-                    $processedRooms[] = [
-                        'name' => trim($roomData),
-                        'price' => (float)($validated['price'] ?? 0),
-                        'capacity' => '2 Adults',
-                        'description' => 'Comfortable and spacious room with modern amenities.',
-                        'image' => null,
-                    ];
+        if (is_array($rawRoomTypes)) {
+            foreach ($rawRoomTypes as $idx => $roomData) {
+                if (is_string($roomData)) {
+                    if (trim($roomData) !== '') {
+                        $processedRooms[] = [
+                            'name' => trim($roomData),
+                            'price' => (float) ($validated['price'] ?? 0),
+                            'capacity' => '2 Adults',
+                            'description' => 'Comfortable and spacious room with modern amenities.',
+                            'image' => null,
+                        ];
+                    }
+                    continue;
                 }
-                continue;
+
+                if (empty($roomData['name']) && empty($roomData['price'])) {
+                    continue;
+                }
+
+                $room = [
+                    'name' => $roomData['name'] ?? 'Deluxe Room',
+                    'price' => !empty($roomData['price']) ? (float) $roomData['price'] : (float) ($validated['price'] ?? 0),
+                    'capacity' => !empty($roomData['capacity']) ? $roomData['capacity'] : '2 Adults',
+                    'description' => $roomData['description'] ?? 'Comfortable and spacious room with modern amenities.',
+                    'image' => $roomData['existing_image'] ?? null,
+                ];
+
+                if (isset($roomFiles[$idx]) && $roomFiles[$idx]->isValid()) {
+                    $path = $roomFiles[$idx]->store('hotels/rooms', 'public');
+                    $room['image'] = asset('storage/' . $path);
+                }
+
+                $processedRooms[] = $room;
             }
-
-            if (empty($roomData['name']) && empty($roomData['price'])) {
-                continue;
-            }
-
-            $room = [
-                'name' => $roomData['name'] ?? 'Deluxe Room',
-                'price' => !empty($roomData['price']) ? (float)$roomData['price'] : (float)($validated['price'] ?? 0),
-                'capacity' => !empty($roomData['capacity']) ? $roomData['capacity'] : '2 Adults',
-                'description' => $roomData['description'] ?? 'Comfortable and spacious room with modern amenities.',
-                'image' => $roomData['existing_image'] ?? null,
-            ];
-
-            if (isset($roomFiles[$idx]) && $roomFiles[$idx]->isValid()) {
-                $path = $roomFiles[$idx]->store('hotels/rooms', 'public');
-                $room['image'] = asset('storage/' . $path);
-            }
-
-            $processedRooms[] = $room;
         }
         $validated['room_types'] = $processedRooms;
 
-        // Process gallery images (direct upload & existing)
+        // Process gallery images (direct upload & existing / server-picked)
         $existingImages = $request->input('existing_images', []);
         $galleryImages = is_array($existingImages) ? array_values(array_filter($existingImages)) : [];
-
         $primaryInputValue = $request->input('primary_image');
+
+        if (!empty($primaryInputValue) && in_array($primaryInputValue, $galleryImages, true)) {
+            $validated['primary_image'] = $primaryInputValue;
+        } else {
+            $validated['primary_image'] = null;
+        }
 
         if ($request->hasFile('image_files')) {
             foreach ($request->file('image_files') as $file) {
@@ -298,18 +272,24 @@ class AdminHotelController extends Controller
         }
         $validated['images'] = $galleryImages;
 
-        // Resolve primary image
-        if (!empty($primaryInputValue) && in_array($primaryInputValue, $galleryImages)) {
-            $validated['primary_image'] = $primaryInputValue;
-        } elseif (empty($validated['primary_image']) && !empty($galleryImages)) {
+        if (empty($validated['primary_image']) && !empty($galleryImages)) {
             $validated['primary_image'] = $galleryImages[0];
-        } else {
-            $validated['primary_image'] = null;
         }
 
-        $hotel->update($validated);
+        return $validated;
+    }
 
-        return redirect()->route('admin.hotels.index')->with('success', 'Hotel updated successfully!');
+    private function stepSavedMessage(string $tabKey): string
+    {
+        return match ($tabKey) {
+            'general' => 'General information saved successfully.',
+            'location' => 'Location details saved successfully.',
+            'amenities' => 'Amenities & policies saved successfully.',
+            'rooms' => 'Room categories saved successfully.',
+            'gallery' => 'Photo gallery saved successfully.',
+            'seo' => 'SEO meta tags saved successfully.',
+            default => 'Hotel saved successfully.',
+        };
     }
 
     /**

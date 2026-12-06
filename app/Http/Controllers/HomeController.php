@@ -13,6 +13,12 @@ class HomeController extends Controller
 {
     public function index()
     {
+        $showcaseTours = Tour::where('is_active', true)
+            ->orderByDesc('is_featured')
+            ->latest()
+            ->take(8)
+            ->get();
+
         $featuredTours = Tour::where('is_featured', true)->paginate(6, ['*'], 'tour_page');
         $featuredHotels = Hotel::where('is_featured', true)->paginate(6, ['*'], 'hotel_page');
         $featuredActivities = Activity::where('is_featured', true)->paginate(6, ['*'], 'activity_page');
@@ -20,6 +26,7 @@ class HomeController extends Controller
         $testimonials = Testimonial::where('is_active', true)->orderBy('order', 'asc')->get();
 
         return view('welcome', compact(
+            'showcaseTours',
             'featuredTours',
             'featuredHotels',
             'featuredActivities',

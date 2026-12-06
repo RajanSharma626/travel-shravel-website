@@ -603,58 +603,100 @@
         </div>
     </section>
 
-    {{-- 5. DISCOVER WHERE YOUR JOURNEY TAKES YOU (Expanding Accordion Showcase) --}}
+    {{-- 5. DISCOVER WHERE YOUR JOURNEY TAKES YOU (Dynamic Tour Packages Showcase) --}}
     @php
-        $showcaseDestinations = [
-            [
-                'name' => 'Kashmir',
-                'description' => 'Kashmir unveils a captivating blend of serene Dal Lake waters, snow-dusted Himalayan peaks, and timeless Mughal gardens.',
-                'image' => 'https://images.unsplash.com/photo-1595815771614-ade9d652a65d?auto=format&fit=crop&q=85&w=1400',
-                'url' => url('/tours') . '?destination=Kashmir',
-            ],
-            [
-                'name' => 'Jammu',
-                'description' => 'The sacred gateway to the Himalayas, rich with revered shrines, heritage forts, and scenic mountain valleys.',
-                'image' => 'https://images.unsplash.com/photo-1562016600-ece13e8ba570?auto=format&fit=crop&q=85&w=1400',
-                'url' => url('/tours') . '?destination=Jammu',
-            ],
-            [
-                'name' => 'Ladakh',
-                'description' => 'Experience high-altitude adventure across dramatic mountain passes, ancient monasteries, and crystal-clear Pangong waters.',
-                'image' => 'https://images.unsplash.com/photo-1581793745862-99fde7fa73d2?auto=format&fit=crop&q=85&w=1400',
-                'url' => url('/tours') . '?destination=Ladakh',
-            ],
-            [
-                'name' => 'Himachal',
-                'description' => 'Pine-scented hill stations, winding mountain trails, and unforgettable alpine retreats crafted for every traveller.',
-                'image' => 'https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?auto=format&fit=crop&q=85&w=1400',
-                'url' => url('/tours') . '?destination=Himachal',
-            ],
-            [
-                'name' => 'Goa',
-                'description' => 'Sun-kissed beaches, vibrant coastal culture, heritage architecture, and laid-back tropical celebrations.',
-                'image' => 'https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?auto=format&fit=crop&q=85&w=1400',
-                'url' => url('/tours') . '?destination=Goa',
-            ],
-            [
-                'name' => 'Dubai',
-                'description' => 'Where futuristic skylines and world-class luxury meet golden desert safaris and unforgettable entertainment.',
-                'image' => 'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?auto=format&fit=crop&q=85&w=1400',
-                'url' => url('/tours') . '?destination=Dubai',
-            ],
-            [
-                'name' => 'Bali',
-                'description' => 'Lush emerald rice terraces, sacred cliffside temples, and tranquil island resorts designed for pure relaxation.',
-                'image' => 'https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&q=85&w=1400',
-                'url' => url('/tours') . '?destination=Bali',
-            ],
-            [
-                'name' => 'Thailand',
-                'description' => 'Turquoise island bays, bustling night markets, ornate temples, and warm hospitality across Southeast Asia.',
-                'image' => 'https://images.unsplash.com/photo-1506665531195-3566af2b4dfa?auto=format&fit=crop&q=85&w=1400',
-                'url' => url('/tours') . '?destination=Thailand',
-            ],
-        ];
+        $resolveTourImage = function ($tour) {
+            $raw = $tour->primary_image ?: (!empty($tour->images) && is_array($tour->images) ? ($tour->images[0] ?? null) : null);
+            if (empty($raw)) {
+                return 'https://images.unsplash.com/photo-1595815771614-ade9d652a65d?auto=format&fit=crop&q=85&w=1400';
+            }
+            return (str_starts_with($raw, 'http') || str_starts_with($raw, '/')) ? $raw : asset($raw);
+        };
+
+        $dynamicTours = isset($showcaseTours) ? $showcaseTours : collect();
+        $showcaseDestinations = $dynamicTours->isNotEmpty()
+            ? $dynamicTours->map(function ($tour) use ($resolveTourImage) {
+                $place = $tour->city ?: $tour->location;
+                $meta = collect([$place, $tour->duration !== 'Custom' ? $tour->duration : null])->filter()->implode(' • ');
+                $cleanDesc = trim(preg_replace('/\s+/', ' ', strip_tags($tour->description ?? '')));
+
+                return [
+                    'name' => $tour->title,
+                    'meta' => $meta,
+                    'description' => $cleanDesc !== ''
+                        ? \Illuminate\Support\Str::limit($cleanDesc, 150)
+                        : ('Explore ' . ($place ?: $tour->title) . ' with Travel Shravel curated tour packages.'),
+                    'image' => $resolveTourImage($tour),
+                    'url' => route('tour.detail', $tour->slug),
+                    'cta' => 'View Package',
+                ];
+            })->values()->all()
+            : [
+                [
+                    'name' => 'Kashmir',
+                    'meta' => 'Jammu & Kashmir',
+                    'description' => 'Kashmir unveils a captivating blend of serene Dal Lake waters, snow-dusted Himalayan peaks, and timeless Mughal gardens.',
+                    'image' => 'https://images.unsplash.com/photo-1595815771614-ade9d652a65d?auto=format&fit=crop&q=85&w=1400',
+                    'url' => url('/tours') . '?destination=Kashmir',
+                    'cta' => 'Visit Destination',
+                ],
+                [
+                    'name' => 'Jammu',
+                    'meta' => 'Jammu & Kashmir',
+                    'description' => 'The sacred gateway to the Himalayas, rich with revered shrines, heritage forts, and scenic mountain valleys.',
+                    'image' => 'https://images.unsplash.com/photo-1562016600-ece13e8ba570?auto=format&fit=crop&q=85&w=1400',
+                    'url' => url('/tours') . '?destination=Jammu',
+                    'cta' => 'Visit Destination',
+                ],
+                [
+                    'name' => 'Ladakh',
+                    'meta' => 'Leh & Pangong',
+                    'description' => 'Experience high-altitude adventure across dramatic mountain passes, ancient monasteries, and crystal-clear Pangong waters.',
+                    'image' => 'https://images.unsplash.com/photo-1581793745862-99fde7fa73d2?auto=format&fit=crop&q=85&w=1400',
+                    'url' => url('/tours') . '?destination=Ladakh',
+                    'cta' => 'Visit Destination',
+                ],
+                [
+                    'name' => 'Himachal',
+                    'meta' => 'Shimla & Manali',
+                    'description' => 'Pine-scented hill stations, winding mountain trails, and unforgettable alpine retreats crafted for every traveller.',
+                    'image' => 'https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?auto=format&fit=crop&q=85&w=1400',
+                    'url' => url('/tours') . '?destination=Himachal',
+                    'cta' => 'Visit Destination',
+                ],
+                [
+                    'name' => 'Goa',
+                    'meta' => 'Coastal India',
+                    'description' => 'Sun-kissed beaches, vibrant coastal culture, heritage architecture, and laid-back tropical celebrations.',
+                    'image' => 'https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?auto=format&fit=crop&q=85&w=1400',
+                    'url' => url('/tours') . '?destination=Goa',
+                    'cta' => 'Visit Destination',
+                ],
+                [
+                    'name' => 'Dubai',
+                    'meta' => 'UAE',
+                    'description' => 'Where futuristic skylines and world-class luxury meet golden desert safaris and unforgettable entertainment.',
+                    'image' => 'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?auto=format&fit=crop&q=85&w=1400',
+                    'url' => url('/tours') . '?destination=Dubai',
+                    'cta' => 'Visit Destination',
+                ],
+                [
+                    'name' => 'Bali',
+                    'meta' => 'Indonesia',
+                    'description' => 'Lush emerald rice terraces, sacred cliffside temples, and tranquil island resorts designed for pure relaxation.',
+                    'image' => 'https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&q=85&w=1400',
+                    'url' => url('/tours') . '?destination=Bali',
+                    'cta' => 'Visit Destination',
+                ],
+                [
+                    'name' => 'Thailand',
+                    'meta' => 'Southeast Asia',
+                    'description' => 'Turquoise island bays, bustling night markets, ornate temples, and warm hospitality across Southeast Asia.',
+                    'image' => 'https://images.unsplash.com/photo-1506665531195-3566af2b4dfa?auto=format&fit=crop&q=85&w=1400',
+                    'url' => url('/tours') . '?destination=Thailand',
+                    'cta' => 'Visit Destination',
+                ],
+            ];
     @endphp
     <section class="py-14 sm:py-20 bg-white" id="destinations-section">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -671,18 +713,18 @@
 
                 {{-- Prev / Next Controls --}}
                 <div class="flex items-center gap-2.5 shrink-0">
-                    <button type="button" id="dest-prev-btn" aria-label="Previous destination" disabled
+                    <button type="button" id="dest-prev-btn" aria-label="Previous tour package" disabled
                         class="w-10 h-10 rounded-full bg-slate-100 hover:bg-[#0A4C95] text-slate-700 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-slate-100 disabled:hover:text-slate-700 flex items-center justify-center transition cursor-pointer shadow-sm">
                         <i class="fa-solid fa-chevron-left text-xs"></i>
                     </button>
-                    <button type="button" id="dest-next-btn" aria-label="Next destination"
+                    <button type="button" id="dest-next-btn" aria-label="Next tour package" @if(count($showcaseDestinations) <= 1) disabled @endif
                         class="w-10 h-10 rounded-full bg-slate-100 hover:bg-[#0A4C95] text-slate-700 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-slate-100 disabled:hover:text-slate-700 flex items-center justify-center transition cursor-pointer shadow-sm">
                         <i class="fa-solid fa-chevron-right text-xs"></i>
                     </button>
                 </div>
             </div>
 
-            {{-- Expanding Destination Cards --}}
+            {{-- Expanding Tour Package Cards --}}
             <div class="flex flex-col lg:flex-row gap-3.5 lg:h-[460px]" id="destinations-accordion">
                 @foreach ($showcaseDestinations as $index => $dest)
                     @php $isFirst = $index === 0; @endphp
@@ -699,23 +741,29 @@
                         {{-- Expanded Content (Bottom Row) --}}
                         <div class="dest-expanded-content absolute inset-x-0 bottom-0 p-6 sm:p-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4 transition-opacity duration-300 {{ $isFirst ? 'opacity-100' : 'opacity-0 pointer-events-none' }}">
                             <div class="max-w-lg text-white">
-                                <h3 class="text-2xl sm:text-3xl font-bold tracking-tight mb-2">
+                                @if (!empty($dest['meta']))
+                                    <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-sky-300 mb-1.5">
+                                        <i class="fa-solid fa-location-dot text-[10px]"></i>
+                                        {{ $dest['meta'] }}
+                                    </span>
+                                @endif
+                                <h3 class="text-2xl sm:text-3xl font-bold tracking-tight mb-2 line-clamp-2">
                                     {{ $dest['name'] }}
                                 </h3>
-                                <p class="text-xs sm:text-sm text-white/85 leading-relaxed">
+                                <p class="text-xs sm:text-sm text-white/85 leading-relaxed line-clamp-3">
                                     {{ $dest['description'] }}
                                 </p>
                             </div>
                             <a href="{{ $dest['url'] }}"
                                class="inline-flex items-center justify-center gap-2 bg-[#0A4C95] hover:bg-[#083B77] active:scale-95 text-white text-xs font-semibold px-6 py-3 rounded-full shadow-lg transition shrink-0 whitespace-nowrap">
-                                <span>Visit Destination</span>
+                                <span>{{ $dest['cta'] }}</span>
                                 <i class="fa-solid fa-arrow-right text-[10px]"></i>
                             </a>
                         </div>
 
                         {{-- Collapsed Vertical Label (Bottom-Up Pill Text) --}}
                         <div class="dest-collapsed-label absolute inset-0 flex items-end justify-center pb-6 transition-opacity duration-300 {{ $isFirst ? 'opacity-0 pointer-events-none' : 'opacity-100' }}">
-                            <span class="[writing-mode:vertical-rl] rotate-180 text-white text-sm font-semibold tracking-wide whitespace-nowrap drop-shadow">
+                            <span class="[writing-mode:vertical-rl] rotate-180 text-white text-sm font-semibold tracking-wide whitespace-nowrap drop-shadow max-h-[380px] overflow-hidden text-ellipsis">
                                 {{ $dest['name'] }}
                             </span>
                         </div>
@@ -723,7 +771,7 @@
                 @endforeach
             </div>
 
-            {{-- Mobile Destination Quick Pills --}}
+            {{-- Mobile Tour Package Quick Pills --}}
             <div class="flex lg:hidden items-center gap-2 overflow-x-auto no-scrollbar mt-4 pb-1">
                 @foreach ($showcaseDestinations as $index => $dest)
                     <button type="button"

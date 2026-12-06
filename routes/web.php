@@ -123,11 +123,20 @@ Route::prefix($adminPath)->middleware([AdminMiddleware::class])->name('admin.')-
     // Hotel Management Routes
     Route::resource('/hotels', AdminHotelController::class);
 
+    // Master Data Management Routes
+    Route::get('/master-data', [\App\Http\Controllers\Admin\AdminMasterDataController::class, 'index'])->name('master-data.index');
+    Route::get('/master-data/cities', [\App\Http\Controllers\Admin\AdminMasterDataController::class, 'cities'])->name('master-data.cities');
+    Route::post('/master-data', [\App\Http\Controllers\Admin\AdminMasterDataController::class, 'store'])->name('master-data.store');
+    Route::put('/master-data/{id}', [\App\Http\Controllers\Admin\AdminMasterDataController::class, 'update'])->name('master-data.update');
+    Route::delete('/master-data/{id}', [\App\Http\Controllers\Admin\AdminMasterDataController::class, 'destroy'])->name('master-data.destroy');
+
     Route::get('/settings', [\App\Http\Controllers\Admin\AdminSettingController::class, 'index'])->name('settings');
     Route::post('/settings/profile', [\App\Http\Controllers\Admin\AdminSettingController::class, 'updateProfile'])->name('settings.profile');
     Route::post('/settings/site', [\App\Http\Controllers\Admin\AdminSettingController::class, 'updateSiteSettings'])->name('settings.site');
 
     // Tour Management Routes
+    Route::get('/tours/server-images', [AdminTourController::class, 'serverImages'])->name('tours.server-images');
+    Route::post('/tours/resolve-map', [AdminTourController::class, 'resolveMapUrl'])->name('tours.resolve-map');
     Route::resource('/tours', AdminTourController::class);
 
     // Activity Management Routes

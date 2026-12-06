@@ -1,6 +1,23 @@
 @extends('layouts.app')
 
-@section('title', $car->name . ' - Travel Shravel')
+@php
+    $seoTitle = !empty($car->seo['meta_title'] ?? null)
+        ? $car->seo['meta_title']
+        : ($car->name . ' - Travel Shravel');
+@endphp
+
+@section('title', $seoTitle)
+
+@push('meta')
+    @include('partials.seo-meta', [
+        'seo' => $car->seo ?? [],
+        'defaultTitle' => $car->name . ' - Travel Shravel',
+        'defaultDescription' => \Illuminate\Support\Str::limit(strip_tags((string) ($car->description ?? '')), 160),
+        'defaultImage' => $car->primary_image ?: ($car->images[0] ?? null),
+        'defaultType' => 'product',
+        'defaultUrl' => url()->current(),
+    ])
+@endpush
 
 @section('content')
     {{-- Top Header Section --}}
@@ -39,7 +56,7 @@
                 @foreach($car->features as $feature)
                 <div class="flex items-center gap-2 text-sm text-gray-600">
                     <i class="fa-solid fa-check text-[#0A4C95]"></i>
-                    <span>{{ $feature }}</span>
+                    <span>{!! strip_tags((string) $feature, '<b><strong><i><em><u>') !!}</span>
                 </div>
                 @endforeach
             </div>
@@ -72,8 +89,16 @@
                             Description
                             <i class="fa-solid fa-chevron-up text-xs text-gray-400 ml-auto"></i>
                         </h2>
-                        <div class="text-gray-600 leading-relaxed text-[15px] space-y-4">
-                            <p>{!! nl2br(e($car->description)) !!}</p>
+                        @php
+                            $carDesc = (string) ($car->description ?? '');
+                            $isRichDesc = preg_match('/<\s*(p|div|br|ul|ol|li|h[1-6]|strong|b|em|i|u|a)\b/i', $carDesc);
+                            $safeCarDesc = $isRichDesc
+                                ? preg_replace('/\son\w+\s*=\s*(?:"[^"]*"|\'[^\']*\'|[^\s>]+)/i', '', strip_tags($carDesc, '<p><br><b><strong><i><em><u><ul><ol><li><h1><h2><h3><h4><a>'))
+                                : nl2br(e($carDesc));
+                            $safeCarDesc = preg_replace('/href\s*=\s*(["\'])\s*javascript:[^"\']*\1/i', 'href="#"', $safeCarDesc);
+                        @endphp
+                        <div class="text-gray-600 leading-relaxed text-[15px] space-y-4 prose prose-sm max-w-none">
+                            {!! $safeCarDesc !!}
                         </div>
                     </div>
 

@@ -26,6 +26,7 @@ class Car extends Model
         'is_active',
         'is_featured',
         'map_url',
+        'seo',
     ];
 
     /**
@@ -75,6 +76,7 @@ class Car extends Model
             'features' => 'array',
             'is_active' => 'boolean',
             'is_featured' => 'boolean',
+            'seo' => 'array',
             'price' => 'decimal:2',
             'passengers' => 'integer',
             'bags' => 'integer',

@@ -31,6 +31,7 @@ class Activity extends Model
         'is_active',
         'is_featured',
         'map_url',
+        'seo',
     ];
 
     /**
@@ -82,6 +83,7 @@ class Activity extends Model
             'exclusions' => 'array',
             'is_active' => 'boolean',
             'is_featured' => 'boolean',
+            'seo' => 'array',
             'price' => 'decimal:2',
             'group_size' => 'integer',
         ];

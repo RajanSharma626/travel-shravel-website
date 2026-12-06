@@ -1,6 +1,21 @@
 @extends('layouts.app')
 
-@section('title', $hotel->name . ' - Travel Shravel')
+@php
+    $hotelDefaultTitle = $hotel->name . ' - Travel Shravel';
+    $hotelSeoTitle = trim((string) ($hotel->seo['meta_title'] ?? '')) ?: $hotelDefaultTitle;
+    $hotelDefaultImage = $hotel->primary_image ?: ($hotel->images[0] ?? '');
+@endphp
+
+@section('title', $hotelSeoTitle)
+
+@push('meta')
+    @include('partials.seo-meta', [
+        'seoData' => $hotel->seo ?? [],
+        'defaultTitle' => $hotelDefaultTitle,
+        'defaultDescription' => $hotel->description ?? '',
+        'defaultImage' => $hotelDefaultImage,
+    ])
+@endpush
 
 @section('content')
     {{-- Top Header Section --}}
@@ -133,18 +148,30 @@
                             <span class="w-2 h-8 bg-[#0A4C95] rounded-full"></span>
                             Description
                         </h2>
-                        <div class="text-gray-600 leading-relaxed text-[15px] space-y-6">
-                            <p>{!! nl2br(e($hotel->description)) !!}</p>
+                        <div class="text-gray-600 leading-relaxed text-[15px] space-y-6 [&_h2]:text-xl [&_h2]:font-bold [&_h2]:text-navy [&_h2]:mb-3 [&_h3]:text-lg [&_h3]:font-bold [&_h3]:text-navy [&_h3]:mb-2 [&_p]:mb-3 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:mb-4 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:mb-4 [&_a]:text-[#0A4C95] [&_a]:underline [&_blockquote]:border-l-4 [&_blockquote]:border-[#0A4C95] [&_blockquote]:pl-4 [&_blockquote]:italic">
+                            @php
+                                $rawDesc = $hotel->description ?? '';
+                                $hasHtmlTags = $rawDesc !== strip_tags($rawDesc);
+                                $safeDesc = strip_tags($rawDesc, '<p><br><b><strong><i><em><u><ul><ol><li><h2><h3><h4><a><blockquote>');
+                                $safeDesc = preg_replace('/\son[a-z]+\s*=\s*(["\']).*?\1/i', '', $safeDesc);
+                                $safeDesc = preg_replace('/href\s*=\s*(["\'])\s*javascript:.*?\1/i', 'href="#"', $safeDesc);
+                            @endphp
+                            @if ($hasHtmlTags)
+                                <div>{!! $safeDesc !!}</div>
+                            @else
+                                <p>{!! nl2br(e($rawDesc)) !!}</p>
+                            @endif
                             @if(!empty($hotel->amenities) && is_array($hotel->amenities) && count($hotel->amenities) > 0)
                             <ul class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
                                 @foreach(array_slice($hotel->amenities, 0, 4) as $topAmenity)
                                 @php
                                     $topAmenityName = is_array($topAmenity) ? ($topAmenity['name'] ?? '') : (string)$topAmenity;
+                                    $safeTopAmenity = preg_replace('/<(b|strong|i|em|u)\b[^>]*>/i', '<$1>', strip_tags($topAmenityName, '<b><strong><i><em><u>'));
                                 @endphp
-                                @if(!empty($topAmenityName))
+                                @if(!empty(trim(strip_tags($topAmenityName))))
                                 <li class="flex items-start gap-2">
                                     <i class="fa-solid fa-circle-check text-[#0A4C95] mt-1 text-xs"></i>
-                                    <span>{{ $topAmenityName }}</span>
+                                    <span>{!! $safeTopAmenity !!}</span>
                                 </li>
                                 @endif
                                 @endforeach
@@ -216,13 +243,14 @@
                             @foreach($amenityList as $amenityItem)
                                 @php
                                     $name = is_array($amenityItem) ? ($amenityItem['name'] ?? '') : (string)$amenityItem;
-                                    $icon = getHotelAmenityIcon($name);
+                                    $safeAmenity = preg_replace('/<(b|strong|i|em|u)\b[^>]*>/i', '<$1>', strip_tags($name, '<b><strong><i><em><u>'));
+                                    $icon = getHotelAmenityIcon(strip_tags($name));
                                 @endphp
                                 <div class="flex items-center gap-3 text-gray-600">
                                     <div class="w-10 h-10 rounded-full bg-gray-50 flex items-center justify-center text-navy shadow-sm">
                                         <i class="fa-solid {{ $icon }}"></i>
                                     </div>
-                                    <span class="text-[15px] font-medium">{{ $name }}</span>
+                                    <span class="text-[15px] font-medium">{!! $safeAmenity !!}</span>
                                 </div>
                             @endforeach
                         </div>

@@ -1,6 +1,21 @@
 @extends('layouts.app')
 
-@section('title', $tour->title . ' - Travel Shravel')
+@php
+    $tourDefaultTitle = $tour->title . ' - Travel Shravel';
+    $tourSeoTitle = trim((string) ($tour->seo['meta_title'] ?? '')) ?: $tourDefaultTitle;
+    $tourDefaultImage = $tour->primary_image ?: ($tour->images[0] ?? '');
+@endphp
+
+@section('title', $tourSeoTitle)
+
+@push('meta')
+    @include('partials.seo-meta', [
+        'seoData' => $tour->seo ?? [],
+        'defaultTitle' => $tourDefaultTitle,
+        'defaultDescription' => $tour->description ?? '',
+        'defaultImage' => $tourDefaultImage,
+    ])
+@endpush
 
 @section('content')
     {{-- Top Header Section --}}
@@ -137,8 +152,19 @@
                             <span class="w-2 h-8 bg-[#0A4C95] rounded-full"></span>
                             Description
                         </h2>
-                        <div class="text-gray-600 leading-relaxed text-[15px] space-y-6">
-                            <p>{!! nl2br(e($tour->description)) !!}</p>
+                        <div class="text-gray-600 leading-relaxed text-[15px] [&_h2]:text-xl [&_h2]:font-bold [&_h2]:text-navy [&_h2]:mb-3 [&_h3]:text-lg [&_h3]:font-bold [&_h3]:text-navy [&_h3]:mb-2 [&_p]:mb-3 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:mb-4 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:mb-4 [&_a]:text-[#0A4C95] [&_a]:underline [&_blockquote]:border-l-4 [&_blockquote]:border-[#0A4C95] [&_blockquote]:pl-4 [&_blockquote]:italic">
+                            @php
+                                $rawDesc = $tour->description ?? '';
+                                $hasHtmlTags = $rawDesc !== strip_tags($rawDesc);
+                                $safeDesc = strip_tags($rawDesc, '<p><br><b><strong><i><em><u><ul><ol><li><h2><h3><h4><a><blockquote>');
+                                $safeDesc = preg_replace('/\son[a-z]+\s*=\s*(["\']).*?\1/i', '', $safeDesc);
+                                $safeDesc = preg_replace('/href\s*=\s*(["\'])\s*javascript:.*?\1/i', 'href="#"', $safeDesc);
+                            @endphp
+                            @if ($hasHtmlTags)
+                                {!! $safeDesc !!}
+                            @else
+                                <p>{!! nl2br(e($rawDesc)) !!}</p>
+                            @endif
                         </div>
                     </div>
 
@@ -151,9 +177,12 @@
                         </h2>
                         <ul class="space-y-4">
                             @foreach($tour->highlights as $index => $highlight)
+                            @php
+                                $safeHighlight = preg_replace('/<(b|strong|i|em|u)\b[^>]*>/i', '<$1>', strip_tags((string) $highlight, '<b><strong><i><em><u>'));
+                            @endphp
                             <li class="bg-gray-50 p-5 rounded-2xl border border-gray-100 flex gap-4">
                                 <div class="w-8 h-8 rounded-full bg-navy text-white flex-none flex items-center justify-center text-xs font-bold">{{ sprintf('%02d', $index + 1) }}</div>
-                                <p class="text-gray-600 font-medium">{{ $highlight }}</p>
+                                <p class="text-gray-600 font-medium">{!! $safeHighlight !!}</p>
                             </li>
                             @endforeach
                         </ul>
@@ -193,6 +222,17 @@
                     </div>
                     @endif
 
+                    {{-- Important Note --}}
+                    @if(!empty($tour->important_note))
+                    <div class="bg-amber-50 border border-amber-200 rounded-3xl p-6 sm:p-8 shadow-sm">
+                        <h3 class="text-lg font-semibold text-amber-950 flex items-center gap-2.5 mb-3">
+                            <i class="fa-solid fa-circle-exclamation text-amber-600"></i>
+                            Important Note
+                        </h3>
+                        <p class="text-amber-900/90 leading-relaxed text-sm sm:text-base">{!! nl2br(e($tour->important_note)) !!}</p>
+                    </div>
+                    @endif
+
                     {{-- Included & Excluded --}}
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
                         @if(!empty($tour->inclusions) && is_array($tour->inclusions))
@@ -203,9 +243,12 @@
                             </h2>
                             <ul class="space-y-4">
                                 @foreach($tour->inclusions as $item)
+                                    @php
+                                        $safeItem = preg_replace('/<(b|strong|i|em|u)\b[^>]*>/i', '<$1>', strip_tags((string) $item, '<b><strong><i><em><u>'));
+                                    @endphp
                                     <li class="flex items-start gap-3">
                                         <i class="fa-solid fa-circle-check text-green-500 mt-1"></i>
-                                        <span class="text-gray-600 font-medium">{{ $item }}</span>
+                                        <span class="text-gray-600 font-medium">{!! $safeItem !!}</span>
                                     </li>
                                 @endforeach
                             </ul>
@@ -219,9 +262,12 @@
                             </h2>
                             <ul class="space-y-4">
                                 @foreach($tour->exclusions as $item)
+                                    @php
+                                        $safeItem = preg_replace('/<(b|strong|i|em|u)\b[^>]*>/i', '<$1>', strip_tags((string) $item, '<b><strong><i><em><u>'));
+                                    @endphp
                                     <li class="flex items-start gap-3">
                                         <i class="fa-solid fa-circle-xmark text-red-300 mt-1"></i>
-                                        <span class="text-gray-400 font-medium">{{ $item }}</span>
+                                        <span class="text-gray-400 font-medium">{!! $safeItem !!}</span>
                                     </li>
                                 @endforeach
                             </ul>
@@ -236,10 +282,34 @@
                     <div class="sticky top-28 space-y-8">
                         
                         {{-- Premium Booking/Inquiry Widget --}}
+                        @php
+                            $tourFallbackPrice = (float) ($tour->price ?? 0);
+                            $pricing = is_array($tour->pricing_settings ?? null) ? $tour->pricing_settings : [];
+                            $priceType = ($pricing['price_type'] ?? 'by_person') === 'fixed' ? 'fixed' : 'by_person';
+                            $adultPrice = isset($pricing['adult_price']) && $pricing['adult_price'] !== '' ? (float) $pricing['adult_price'] : $tourFallbackPrice;
+                            $legacyChildPrice = isset($pricing['child_price']) && $pricing['child_price'] !== '' ? (float) $pricing['child_price'] : 0.0;
+                            $child2to5Price = isset($pricing['child_2_5_price']) && $pricing['child_2_5_price'] !== '' ? (float) $pricing['child_2_5_price'] : $legacyChildPrice;
+                            $child6to11Price = isset($pricing['child_6_11_price']) && $pricing['child_6_11_price'] !== '' ? (float) $pricing['child_6_11_price'] : $legacyChildPrice;
+                            $infantPrice = isset($pricing['infant_price']) && $pricing['infant_price'] !== '' ? (float) $pricing['infant_price'] : 0.0;
+                            $fixedPrice = isset($pricing['fixed_price']) && $pricing['fixed_price'] !== '' ? (float) $pricing['fixed_price'] : $tourFallbackPrice;
+                            $displayBasePrice = $priceType === 'fixed' ? $fixedPrice : $adultPrice;
+
+                            $disableAdult = !empty($pricing['disable_adult_booking']);
+                            $disableChild = !empty($pricing['disable_child_booking']);
+                            $disableInfant = !empty($pricing['disable_infant_booking']);
+                            $clientPricingConfig = [
+                                'price_type' => $priceType,
+                                'fixed_price' => $fixedPrice,
+                                'adult_price' => $adultPrice,
+                                'child_2_5_price' => $child2to5Price,
+                                'child_6_11_price' => $child6to11Price,
+                                'infant_price' => $infantPrice,
+                            ];
+                        @endphp
                         <div class="bg-white rounded-xl border border-gray-100 overflow-hidden" id="booking-widget">
                             {{-- Price Header --}}
                             <div class="bg-navy p-6 text-white">
-                                <p class="text-[13px] opacity-80 mb-1">from <span class="text-2xl font-semibold ml-1">₹{{ number_format($tour->price, 2) }}</span></p>
+                                <p class="text-[13px] opacity-80">{{ $priceType === 'fixed' ? 'fixed' : 'from' }} <span class="text-2xl font-semibold ml-1">₹{{ number_format($displayBasePrice, 2) }}</span></p>
                             </div>
 
                             {{-- Tab Switcher --}}
@@ -263,48 +333,68 @@
                                 </div>
 
                                 {{-- Counters --}}
+                                @if (!$disableAdult || !$disableChild || !$disableInfant)
                                 <div class="p-6 space-y-6 border-b border-gray-100">
+                                    @if (!$disableAdult)
                                     {{-- Adults --}}
                                     <div class="flex justify-between items-center">
                                         <div>
                                             <p class="text-sm font-semibold text-gray-900">Adults</p>
-                                            <p class="text-[11px] text-gray-400">12 years and above</p>
+                                            <p class="text-[11px] text-gray-400">12 years and above @if($priceType === 'by_person' && $adultPrice > 0) · ₹{{ number_format($adultPrice, 0) }} @endif</p>
                                         </div>
                                         <div class="flex items-center gap-6">
-                                            <button onclick="changeCount('adult', -1)" class="text-gray-400 hover:text-navy"><i class="fa-solid fa-minus text-xs"></i></button>
+                                            <button type="button" onclick="changeCount('adult', -1)" class="text-gray-400 hover:text-navy"><i class="fa-solid fa-minus text-xs"></i></button>
                                             <span id="count-adult" class="text-[15px] text-navy font-semibold min-w-[12px] text-center">2</span>
-                                            <button onclick="changeCount('adult', 1)" class="text-gray-400 hover:text-navy"><i class="fa-solid fa-plus text-xs"></i></button>
+                                            <button type="button" onclick="changeCount('adult', 1)" class="text-gray-400 hover:text-navy"><i class="fa-solid fa-plus text-xs"></i></button>
                                         </div>
                                     </div>
-                                    {{-- Children --}}
+                                    @endif
+                                    @if (!$disableChild)
+                                    {{-- Children (2-5 yrs) --}}
                                     <div class="flex justify-between items-center">
                                         <div>
-                                            <p class="text-sm font-semibold text-gray-900">Children</p>
-                                            <p class="text-[11px] text-gray-400">3 - 11 years</p>
+                                            <p class="text-sm font-semibold text-gray-900">Children (2-5y)</p>
+                                            <p class="text-[11px] text-gray-400">2 - 5 years @if($priceType === 'by_person' && $child2to5Price > 0) · ₹{{ number_format($child2to5Price, 0) }} @endif</p>
                                         </div>
                                         <div class="flex items-center gap-6">
-                                            <button onclick="changeCount('child', -1)" class="text-gray-400 hover:text-navy"><i class="fa-solid fa-minus text-xs"></i></button>
-                                            <span id="count-child" class="text-[15px] text-navy font-semibold min-w-[12px] text-center">0</span>
-                                            <button onclick="changeCount('child', 1)" class="text-gray-400 hover:text-navy"><i class="fa-solid fa-plus text-xs"></i></button>
+                                            <button type="button" onclick="changeCount('child-2-5', -1)" class="text-gray-400 hover:text-navy"><i class="fa-solid fa-minus text-xs"></i></button>
+                                            <span id="count-child-2-5" class="text-[15px] text-navy font-semibold min-w-[12px] text-center">0</span>
+                                            <button type="button" onclick="changeCount('child-2-5', 1)" class="text-gray-400 hover:text-navy"><i class="fa-solid fa-plus text-xs"></i></button>
                                         </div>
                                     </div>
+                                    {{-- Children (6-11 yrs) --}}
+                                    <div class="flex justify-between items-center">
+                                        <div>
+                                            <p class="text-sm font-semibold text-gray-900">Children (6-11y)</p>
+                                            <p class="text-[11px] text-gray-400">6 - 11 years @if($priceType === 'by_person' && $child6to11Price > 0) · ₹{{ number_format($child6to11Price, 0) }} @endif</p>
+                                        </div>
+                                        <div class="flex items-center gap-6">
+                                            <button type="button" onclick="changeCount('child-6-11', -1)" class="text-gray-400 hover:text-navy"><i class="fa-solid fa-minus text-xs"></i></button>
+                                            <span id="count-child-6-11" class="text-[15px] text-navy font-semibold min-w-[12px] text-center">0</span>
+                                            <button type="button" onclick="changeCount('child-6-11', 1)" class="text-gray-400 hover:text-navy"><i class="fa-solid fa-plus text-xs"></i></button>
+                                        </div>
+                                    </div>
+                                    @endif
+                                    @if (!$disableInfant)
                                     {{-- Infant --}}
                                     <div class="flex justify-between items-center">
                                         <div>
                                             <p class="text-sm font-semibold text-gray-900">Infant</p>
-                                            <p class="text-[11px] text-gray-400">< 2 years</p>
+                                            <p class="text-[11px] text-gray-400">&lt; 2 years @if($priceType === 'by_person' && $infantPrice > 0) · ₹{{ number_format($infantPrice, 0) }} @endif</p>
                                         </div>
                                         <div class="flex items-center gap-6">
-                                            <button onclick="changeCount('infant', -1)" class="text-gray-400 hover:text-navy"><i class="fa-solid fa-minus text-xs"></i></button>
+                                            <button type="button" onclick="changeCount('infant', -1)" class="text-gray-400 hover:text-navy"><i class="fa-solid fa-minus text-xs"></i></button>
                                             <span id="count-infant" class="text-[15px] text-navy font-semibold min-w-[12px] text-center">0</span>
-                                            <button onclick="changeCount('infant', 1)" class="text-gray-400 hover:text-navy"><i class="fa-solid fa-plus text-xs"></i></button>
+                                            <button type="button" onclick="changeCount('infant', 1)" class="text-gray-400 hover:text-navy"><i class="fa-solid fa-plus text-xs"></i></button>
                                         </div>
                                     </div>
+                                    @endif
                                 </div>
+                                @endif
 
                                 {{-- Guest Names --}}
                                 <div class="p-6 bg-gray-50/50 space-y-4">
-                                    <p class="text-[13px] font-semibold text-gray-700">Guest Name *</p>
+                                    <p class="text-[13px] font-semibold text-gray-700">Guest Name {{ empty($pricing['disable_adult_name_required']) ? '*' : '(Optional)' }}</p>
                                     <div class="flex items-center gap-4">
                                         <span class="text-sm text-gray-700 border-b border-gray-200 pb-1 w-8">Mr</span>
                                         <input type="text" placeholder="Guest name" class="flex-1 bg-transparent border-b border-gray-200 focus:border-navy outline-none py-1 text-sm text-gray-600 placeholder:text-gray-300 transition-colors">
@@ -314,6 +404,13 @@
                                         <input type="text" placeholder="Guest name" class="flex-1 bg-transparent border-b border-gray-200 focus:border-navy outline-none py-1 text-sm text-gray-600 placeholder:text-gray-300 transition-colors">
                                     </div>
                                 </div>
+
+                                @if (!empty($pricing))
+                                <div class="px-6 py-4 border-t border-gray-100 flex items-center justify-between text-xs bg-white">
+                                    <span class="text-gray-500 font-semibold block">Estimated Total</span>
+                                    <span id="booking-estimated-total" class="text-base font-bold text-navy">₹{{ number_format($displayBasePrice, 2) }}</span>
+                                </div>
+                                @endif
 
                                 {{-- Book Submit --}}
                                 <div class="p-6 pb-2">
@@ -391,17 +488,34 @@
                 </div>
             </div>
             <div class="w-full rounded-2xl overflow-hidden shadow-sm border border-gray-100 h-[450px]">
-                @if($tour->map_url)
-                    <iframe 
-                        src="{{ $tour->map_url }}" 
-                        width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade">
-                    </iframe>
-                @else
-                    <iframe 
-                        src="https://maps.google.com/maps?q={{ urlencode($tour->title . ' ' . $tour->location) }}&t=m&z=12&output=embed&iwloc=near" 
-                        width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade">
-                    </iframe>
-                @endif
+                @php
+                    $rawMapUrl = trim((string) ($tour->map_url ?? ''));
+                    if (preg_match('/<iframe[^>]+src=["\']([^"\']+)["\']/i', $rawMapUrl, $iframeMatch)) {
+                        $rawMapUrl = trim($iframeMatch[1]);
+                    }
+                    $isEmbedMap = (bool) preg_match('#^https?://(www\.)?(google\.[a-z.]+|maps\.google\.[a-z.]+)/maps/embed#i', $rawMapUrl)
+                        || (bool) preg_match('#^https?://(www\.)?(google\.[a-z.]+|maps\.google\.[a-z.]+)/maps\?.*output=embed#i', $rawMapUrl);
+
+                    $resolvedMapSrc = null;
+                    if ($isEmbedMap) {
+                        $resolvedMapSrc = $rawMapUrl;
+                    } elseif (preg_match('/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/', $rawMapUrl, $m)) {
+                        $resolvedMapSrc = 'https://maps.google.com/maps?q=' . $m[1] . ',' . $m[2] . '&z=14&output=embed';
+                    } elseif (preg_match('/@(-?\d+\.\d+),(-?\d+\.\d+)/', $rawMapUrl, $m)) {
+                        $resolvedMapSrc = 'https://maps.google.com/maps?q=' . $m[1] . ',' . $m[2] . '&z=13&output=embed';
+                    } elseif (preg_match('#/maps/place/([^/?]+)#i', $rawMapUrl, $m)) {
+                        $resolvedMapSrc = 'https://maps.google.com/maps?q=' . urlencode(urldecode(str_replace('+', ' ', $m[1]))) . '&z=13&output=embed';
+                    }
+
+                    if (!$resolvedMapSrc) {
+                        $fallbackQuery = trim(($tour->location ?: $tour->title) . ($tour->city ? ', ' . $tour->city : ''));
+                        $resolvedMapSrc = 'https://maps.google.com/maps?q=' . urlencode($fallbackQuery) . '&t=m&z=12&output=embed&iwloc=near';
+                    }
+                @endphp
+                <iframe
+                    src="{{ $resolvedMapSrc }}"
+                    width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade">
+                </iframe>
             </div>
         </div>
     </section>
@@ -657,12 +771,43 @@
             }
         }
 
+        const tourPricingConfig = @json($clientPricingConfig ?? []);
+        const tourFallbackPrice = {{ (float) $tourFallbackPrice }};
+
+        function recalculateTourEstimate() {
+            const totalEl = document.getElementById('booking-estimated-total');
+            if (!totalEl) return;
+
+            const priceType = tourPricingConfig.price_type === 'fixed' ? 'fixed' : 'by_person';
+            const adults = parseInt(document.getElementById('count-adult')?.innerText || '0', 10) || 0;
+            const child2to5 = parseInt(document.getElementById('count-child-2-5')?.innerText || '0', 10) || 0;
+            const child6to11 = parseInt(document.getElementById('count-child-6-11')?.innerText || '0', 10) || 0;
+            const infants = parseInt(document.getElementById('count-infant')?.innerText || '0', 10) || 0;
+
+            let subtotal = 0;
+            if (priceType === 'fixed') {
+                subtotal = parseFloat(tourPricingConfig.fixed_price ?? tourFallbackPrice) || tourFallbackPrice;
+            } else {
+                const aRate = parseFloat(tourPricingConfig.adult_price ?? tourFallbackPrice) || 0;
+                const c1Rate = parseFloat(tourPricingConfig.child_2_5_price ?? 0) || 0;
+                const c2Rate = parseFloat(tourPricingConfig.child_6_11_price ?? 0) || 0;
+                const iRate = parseFloat(tourPricingConfig.infant_price ?? 0) || 0;
+                subtotal = (adults * aRate) + (child2to5 * c1Rate) + (child6to11 * c2Rate) + (infants * iRate);
+            }
+
+            totalEl.innerText = '₹' + subtotal.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
         function changeCount(type, delta) {
             const el = document.getElementById(`count-${type}`);
+            if (!el) return;
             let val = parseInt(el.innerText);
             val = Math.max(0, val + delta);
             el.innerText = val;
+            recalculateTourEstimate();
         }
+
+        document.addEventListener('DOMContentLoaded', recalculateTourEstimate);
 
         function updateDate(dateStr) {
             if (!dateStr) return;

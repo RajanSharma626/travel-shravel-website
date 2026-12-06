@@ -122,7 +122,6 @@
                         <form action="{{ route('admin.tours.destroy', $tour->id) }}" method="POST" 
                               data-confirm="Are you sure you want to delete this tour package?"
                               data-confirm-title="Delete Tour Package"
-                              data-confirm-item="{{ $tour->title }}"
                               data-confirm-btn="Yes, Delete Tour"
                               data-confirm-type="danger"
                               class="inline">

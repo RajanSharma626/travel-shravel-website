@@ -1,6 +1,21 @@
 @extends('layouts.app')
 
-@section('title', $activity->title . ' - Travel Shravel')
+@php
+    $activityDefaultTitle = $activity->title . ' - Travel Shravel';
+    $activitySeoTitle = trim((string) ($activity->seo['meta_title'] ?? '')) ?: $activityDefaultTitle;
+    $activityDefaultImage = $activity->primary_image ?: ($activity->images[0] ?? '');
+@endphp
+
+@section('title', $activitySeoTitle)
+
+@push('meta')
+    @include('partials.seo-meta', [
+        'seoData' => $activity->seo ?? [],
+        'defaultTitle' => $activityDefaultTitle,
+        'defaultDescription' => $activity->description ?? '',
+        'defaultImage' => $activityDefaultImage,
+    ])
+@endpush
 
 @section('content')
     {{-- Top Header Section --}}
@@ -131,8 +146,19 @@
                             <span class="w-2 h-8 bg-[#0A4C95] rounded-full"></span>
                             Description
                         </h2>
-                        <div class="text-gray-600 leading-relaxed text-[15px] space-y-6">
-                            <p>{!! nl2br(e($activity->description)) !!}</p>
+                        <div class="text-gray-600 leading-relaxed text-[15px] [&_h2]:text-xl [&_h2]:font-bold [&_h2]:text-navy [&_h2]:mb-3 [&_h3]:text-lg [&_h3]:font-bold [&_h3]:text-navy [&_h3]:mb-2 [&_p]:mb-3 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:mb-4 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:mb-4 [&_a]:text-[#0A4C95] [&_a]:underline [&_blockquote]:border-l-4 [&_blockquote]:border-[#0A4C95] [&_blockquote]:pl-4 [&_blockquote]:italic">
+                            @php
+                                $rawDesc = $activity->description ?? '';
+                                $hasHtmlTags = $rawDesc !== strip_tags($rawDesc);
+                                $safeDesc = strip_tags($rawDesc, '<p><br><b><strong><i><em><u><ul><ol><li><h2><h3><h4><a><blockquote>');
+                                $safeDesc = preg_replace('/\son[a-z]+\s*=\s*(["\']).*?\1/i', '', $safeDesc);
+                                $safeDesc = preg_replace('/href\s*=\s*(["\'])\s*javascript:.*?\1/i', 'href="#"', $safeDesc);
+                            @endphp
+                            @if ($hasHtmlTags)
+                                {!! $safeDesc !!}
+                            @else
+                                <p>{!! nl2br(e($rawDesc)) !!}</p>
+                            @endif
                         </div>
                     </div>
 
@@ -145,9 +171,12 @@
                         </h2>
                         <ul class="space-y-4">
                             @foreach($activity->highlights as $index => $highlight)
+                            @php
+                                $safeHighlight = preg_replace('/<(b|strong|i|em|u)\b[^>]*>/i', '<$1>', strip_tags((string) $highlight, '<b><strong><i><em><u>'));
+                            @endphp
                             <li class="bg-gray-50 p-5 rounded-2xl border border-gray-100 flex gap-4">
                                 <div class="w-8 h-8 rounded-full bg-navy text-white flex-none flex items-center justify-center text-xs font-bold">{{ sprintf('%02d', $index + 1) }}</div>
-                                <p class="text-gray-600 font-medium">{{ $highlight }}</p>
+                                <p class="text-gray-600 font-medium">{!! $safeHighlight !!}</p>
                             </li>
                             @endforeach
                         </ul>
@@ -164,9 +193,12 @@
                             </h2>
                             <ul class="space-y-4">
                                 @foreach($activity->inclusions as $item)
+                                    @php
+                                        $safeItem = preg_replace('/<(b|strong|i|em|u)\b[^>]*>/i', '<$1>', strip_tags((string) $item, '<b><strong><i><em><u>'));
+                                    @endphp
                                     <li class="flex items-start gap-3">
                                         <i class="fa-solid fa-circle-check text-green-500 mt-1"></i>
-                                        <span class="text-gray-600 font-medium">{{ $item }}</span>
+                                        <span class="text-gray-600 font-medium">{!! $safeItem !!}</span>
                                     </li>
                                 @endforeach
                             </ul>
@@ -180,9 +212,12 @@
                             </h2>
                             <ul class="space-y-4">
                                 @foreach($activity->exclusions as $item)
+                                    @php
+                                        $safeItem = preg_replace('/<(b|strong|i|em|u)\b[^>]*>/i', '<$1>', strip_tags((string) $item, '<b><strong><i><em><u>'));
+                                    @endphp
                                     <li class="flex items-start gap-3">
                                         <i class="fa-solid fa-circle-xmark text-red-300 mt-1"></i>
-                                        <span class="text-gray-400 font-medium">{{ $item }}</span>
+                                        <span class="text-gray-400 font-medium">{!! $safeItem !!}</span>
                                     </li>
                                 @endforeach
                             </ul>

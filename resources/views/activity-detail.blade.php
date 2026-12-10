@@ -232,10 +232,35 @@
                     <div class="sticky top-28 space-y-8">
                         
                         {{-- Premium Booking/Inquiry Widget --}}
+                        @php
+                            $activityFallbackPrice = (float) ($activity->price ?? 0);
+                            $pricing = is_array($activity->pricing_settings ?? null) ? $activity->pricing_settings : [];
+                            $priceType = ($pricing['price_type'] ?? 'by_person') === 'fixed' ? 'fixed' : 'by_person';
+                            $adultPrice = isset($pricing['adult_price']) && $pricing['adult_price'] !== '' ? (float) $pricing['adult_price'] : $activityFallbackPrice;
+                            $legacyChildPrice = isset($pricing['child_price']) && $pricing['child_price'] !== '' ? (float) $pricing['child_price'] : 0.0;
+                            $child2to5Price = isset($pricing['child_2_5_price']) && $pricing['child_2_5_price'] !== '' ? (float) $pricing['child_2_5_price'] : $legacyChildPrice;
+                            $child6to11Price = isset($pricing['child_6_11_price']) && $pricing['child_6_11_price'] !== '' ? (float) $pricing['child_6_11_price'] : $legacyChildPrice;
+                            $infantPrice = isset($pricing['infant_price']) && $pricing['infant_price'] !== '' ? (float) $pricing['infant_price'] : 0.0;
+                            $fixedPrice = isset($pricing['fixed_price']) && $pricing['fixed_price'] !== '' ? (float) $pricing['fixed_price'] : $activityFallbackPrice;
+                            $displayBasePrice = $priceType === 'fixed' ? $fixedPrice : $adultPrice;
+
+                            $disableAdult = !empty($pricing['disable_adult_booking']);
+                            $disableChild = !empty($pricing['disable_child_booking']);
+                            $disableInfant = !empty($pricing['disable_infant_booking']);
+                            $activityAvailability = is_array($activity->availability ?? null) ? $activity->availability : [];
+                            $clientPricingConfig = [
+                                'price_type' => $priceType,
+                                'fixed_price' => $fixedPrice,
+                                'adult_price' => $adultPrice,
+                                'child_2_5_price' => $child2to5Price,
+                                'child_6_11_price' => $child6to11Price,
+                                'infant_price' => $infantPrice,
+                            ];
+                        @endphp
                         <div class="bg-white rounded-xl border border-gray-100 overflow-hidden" id="booking-widget">
                             {{-- Price Header --}}
                             <div class="bg-navy p-6 text-white">
-                                <p class="text-[13px] opacity-80 mb-1">from <span class="text-2xl font-semibold ml-1">₹{{ number_format($activity->price, 2) }}</span></p>
+                                <p class="text-[13px] opacity-80 mb-1">{{ $priceType === 'fixed' ? 'fixed' : 'from' }} <span class="text-2xl font-semibold ml-1">₹{{ number_format($displayBasePrice, 2) }}</span></p>
                             </div>
 
                             {{-- Tab Switcher --}}
@@ -251,65 +276,91 @@
                                     <div class="flex justify-between items-center">
                                         <div>
                                             <p class="text-sm font-semibold text-gray-900 mb-1">Date</p>
-                                            <p id="display-date" class="text-[15px] text-navy">15/05/2026</p>
+                                            <p id="display-date" class="text-[15px] text-navy">{{ date('d/m/Y') }}</p>
+                                            <span id="activity-date-availability-badge" class="hidden inline-block mt-1 px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold">Unavailable on selected date</span>
                                         </div>
                                         <i class="fa-solid fa-chevron-down text-xs text-gray-400"></i>
                                     </div>
-                                    <input type="date" id="travel-date-picker" class="absolute inset-0 opacity-0 cursor-pointer pointer-events-none" onchange="updateDate(this.value)">
+                                    <input type="date" id="travel-date-picker" min="{{ date('Y-m-d') }}" class="absolute inset-0 opacity-0 cursor-pointer pointer-events-none" onchange="updateDate(this.value)">
                                 </div>
 
                                 {{-- Counters --}}
+                                @if (!$disableAdult || !$disableChild || !$disableInfant)
                                 <div class="p-6 space-y-6 border-b border-gray-100">
+                                    @if (!$disableAdult)
                                     {{-- Adults --}}
                                     <div class="flex justify-between items-center">
                                         <div>
                                             <p class="text-sm font-semibold text-gray-900">Adults</p>
-                                            <p class="text-[11px] text-gray-400">Age 12+</p>
+                                            <p class="text-[11px] text-gray-400">Age 12+ @if($priceType === 'by_person' && $adultPrice > 0) · ₹{{ number_format($adultPrice, 0) }} @endif</p>
                                         </div>
                                         <div class="flex items-center gap-6">
-                                            <button onclick="changeCount('adult', -1)" class="text-gray-400 hover:text-navy"><i class="fa-solid fa-minus text-xs"></i></button>
+                                            <button type="button" onclick="changeCount('adult', -1)" class="text-gray-400 hover:text-navy"><i class="fa-solid fa-minus text-xs"></i></button>
                                             <span id="count-adult" class="text-[15px] text-navy font-semibold min-w-[12px] text-center">1</span>
-                                            <button onclick="changeCount('adult', 1)" class="text-gray-400 hover:text-navy"><i class="fa-solid fa-plus text-xs"></i></button>
+                                            <button type="button" onclick="changeCount('adult', 1)" class="text-gray-400 hover:text-navy"><i class="fa-solid fa-plus text-xs"></i></button>
                                         </div>
                                     </div>
-                                    {{-- Children --}}
+                                    @endif
+                                    @if (!$disableChild)
+                                    {{-- Children (2-5 yrs) --}}
                                     <div class="flex justify-between items-center">
                                         <div>
-                                            <p class="text-sm font-semibold text-gray-900">Children</p>
-                                            <p class="text-[11px] text-gray-400">Age 3 - 11</p>
+                                            <p class="text-sm font-semibold text-gray-900">Children (2-5y)</p>
+                                            <p class="text-[11px] text-gray-400">2 - 5 years @if($priceType === 'by_person' && $child2to5Price > 0) · ₹{{ number_format($child2to5Price, 0) }} @endif</p>
                                         </div>
                                         <div class="flex items-center gap-6">
-                                            <button onclick="changeCount('child', -1)" class="text-gray-400 hover:text-navy"><i class="fa-solid fa-minus text-xs"></i></button>
-                                            <span id="count-child" class="text-[15px] text-navy font-semibold min-w-[12px] text-center">0</span>
-                                            <button onclick="changeCount('child', 1)" class="text-gray-400 hover:text-navy"><i class="fa-solid fa-plus text-xs"></i></button>
+                                            <button type="button" onclick="changeCount('child-2-5', -1)" class="text-gray-400 hover:text-navy"><i class="fa-solid fa-minus text-xs"></i></button>
+                                            <span id="count-child-2-5" class="text-[15px] text-navy font-semibold min-w-[12px] text-center">0</span>
+                                            <button type="button" onclick="changeCount('child-2-5', 1)" class="text-gray-400 hover:text-navy"><i class="fa-solid fa-plus text-xs"></i></button>
                                         </div>
                                     </div>
+                                    {{-- Children (6-11 yrs) --}}
+                                    <div class="flex justify-between items-center">
+                                        <div>
+                                            <p class="text-sm font-semibold text-gray-900">Children (6-11y)</p>
+                                            <p class="text-[11px] text-gray-400">6 - 11 years @if($priceType === 'by_person' && $child6to11Price > 0) · ₹{{ number_format($child6to11Price, 0) }} @endif</p>
+                                        </div>
+                                        <div class="flex items-center gap-6">
+                                            <button type="button" onclick="changeCount('child-6-11', -1)" class="text-gray-400 hover:text-navy"><i class="fa-solid fa-minus text-xs"></i></button>
+                                            <span id="count-child-6-11" class="text-[15px] text-navy font-semibold min-w-[12px] text-center">0</span>
+                                            <button type="button" onclick="changeCount('child-6-11', 1)" class="text-gray-400 hover:text-navy"><i class="fa-solid fa-plus text-xs"></i></button>
+                                        </div>
+                                    </div>
+                                    @endif
+                                    @if (!$disableInfant)
                                     {{-- Infant --}}
                                     <div class="flex justify-between items-center">
                                         <div>
                                             <p class="text-sm font-semibold text-gray-900">Infant</p>
-                                            <p class="text-[11px] text-gray-400">< 2 years</p>
+                                            <p class="text-[11px] text-gray-400">&lt; 2 years @if($priceType === 'by_person' && $infantPrice > 0) · ₹{{ number_format($infantPrice, 0) }} @endif</p>
                                         </div>
                                         <div class="flex items-center gap-6">
-                                            <button onclick="changeCount('infant', -1)" class="text-gray-400 hover:text-navy"><i class="fa-solid fa-minus text-xs"></i></button>
+                                            <button type="button" onclick="changeCount('infant', -1)" class="text-gray-400 hover:text-navy"><i class="fa-solid fa-minus text-xs"></i></button>
                                             <span id="count-infant" class="text-[15px] text-navy font-semibold min-w-[12px] text-center">0</span>
-                                            <button onclick="changeCount('infant', 1)" class="text-gray-400 hover:text-navy"><i class="fa-solid fa-plus text-xs"></i></button>
+                                            <button type="button" onclick="changeCount('infant', 1)" class="text-gray-400 hover:text-navy"><i class="fa-solid fa-plus text-xs"></i></button>
                                         </div>
                                     </div>
+                                    @endif
                                 </div>
+                                @endif
 
                                 {{-- Guest Names --}}
                                 <div class="p-6 bg-gray-50/50 space-y-4">
-                                    <p class="text-[13px] font-semibold text-gray-700">Lead Traveler *</p>
+                                    <p class="text-[13px] font-semibold text-gray-700">Lead Traveler {{ empty($pricing['disable_adult_name_required']) ? '*' : '(Optional)' }}</p>
                                     <div class="flex items-center gap-4">
                                         <span class="text-sm text-gray-700 border-b border-gray-200 pb-1 w-8">Mr</span>
                                         <input type="text" placeholder="Full name" class="flex-1 bg-transparent border-b border-gray-200 focus:border-navy outline-none py-1 text-sm text-gray-600 placeholder:text-gray-300 transition-colors">
                                     </div>
                                 </div>
 
+                                <div class="px-6 py-4 border-t border-gray-100 flex items-center justify-between text-xs bg-white">
+                                    <span class="text-gray-500 font-semibold block">Estimated Total</span>
+                                    <span id="booking-estimated-total" class="text-base font-bold text-navy">₹{{ number_format($displayBasePrice, 2) }}</span>
+                                </div>
+
                                 {{-- Book Submit --}}
                                 <div class="p-6 pb-2">
-                                    <button class="w-full py-3 bg-navy text-white font-semibold rounded-lg shadow-lg hover:bg-navy/90 transition-all uppercase tracking-wider active:scale-95">
+                                    <button type="button" id="activity-book-submit-btn" class="w-full py-3 bg-navy text-white font-semibold rounded-lg shadow-lg hover:bg-navy/90 disabled:opacity-50 disabled:cursor-not-allowed transition-all uppercase tracking-wider active:scale-95">
                                         BOOK NOW
                                     </button>
                                 </div>
@@ -634,19 +685,69 @@
             }
         }
 
+        const activityPricingConfig = @json($clientPricingConfig ?? []);
+        const activityAvailabilityMap = @json($activityAvailability ?? []);
+        const activityFallbackPrice = {{ (float) $activityFallbackPrice }};
+        let selectedActivityYmd = '';
+
+        function recalculateActivityEstimate() {
+            const totalEl = document.getElementById('booking-estimated-total');
+            const dateBadge = document.getElementById('activity-date-availability-badge');
+            const bookBtn = document.getElementById('activity-book-submit-btn');
+
+            const dayOverride = selectedActivityYmd && activityAvailabilityMap && !Array.isArray(activityAvailabilityMap)
+                ? (activityAvailabilityMap[selectedActivityYmd] || null)
+                : null;
+            const isDateAvailable = !dayOverride || dayOverride.is_available !== false;
+
+            if (dateBadge) dateBadge.classList.toggle('hidden', isDateAvailable);
+            if (bookBtn) {
+                bookBtn.disabled = !isDateAvailable;
+                bookBtn.innerText = isDateAvailable ? 'BOOK NOW' : 'UNAVAILABLE ON SELECTED DATE';
+            }
+
+            if (!totalEl) return;
+
+            const priceType = activityPricingConfig.price_type === 'fixed' ? 'fixed' : 'by_person';
+            const adults = parseInt(document.getElementById('count-adult')?.innerText || '0', 10) || 0;
+            const child2to5 = parseInt(document.getElementById('count-child-2-5')?.innerText || '0', 10) || 0;
+            const child6to11 = parseInt(document.getElementById('count-child-6-11')?.innerText || '0', 10) || 0;
+            const infants = parseInt(document.getElementById('count-infant')?.innerText || '0', 10) || 0;
+
+            let subtotal = 0;
+            if (priceType === 'fixed') {
+                const overrideFixed = dayOverride && dayOverride.adult_price !== null && dayOverride.adult_price !== undefined ? parseFloat(dayOverride.adult_price) : null;
+                subtotal = overrideFixed !== null ? overrideFixed : (parseFloat(activityPricingConfig.fixed_price ?? activityFallbackPrice) || activityFallbackPrice);
+            } else {
+                const aRate = parseFloat((dayOverride?.adult_price ?? null) !== null ? dayOverride.adult_price : (activityPricingConfig.adult_price ?? activityFallbackPrice)) || 0;
+                const c1Rate = parseFloat((dayOverride?.child_2_5_price ?? null) !== null ? dayOverride.child_2_5_price : (activityPricingConfig.child_2_5_price ?? 0)) || 0;
+                const c2Rate = parseFloat((dayOverride?.child_6_11_price ?? null) !== null ? dayOverride.child_6_11_price : (activityPricingConfig.child_6_11_price ?? 0)) || 0;
+                const iRate = parseFloat((dayOverride?.infant_price ?? null) !== null ? dayOverride.infant_price : (activityPricingConfig.infant_price ?? 0)) || 0;
+                subtotal = (adults * aRate) + (child2to5 * c1Rate) + (child6to11 * c2Rate) + (infants * iRate);
+            }
+
+            totalEl.innerText = '₹' + subtotal.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
         function changeCount(type, delta) {
             const el = document.getElementById(`count-${type}`);
-            let val = parseInt(el.innerText);
+            if (!el) return;
+            let val = parseInt(el.innerText, 10) || 0;
             let min = (type === 'adult') ? 1 : 0;
             val = Math.max(min, val + delta);
             el.innerText = val;
+            recalculateActivityEstimate();
         }
+
+        document.addEventListener('DOMContentLoaded', recalculateActivityEstimate);
 
         function updateDate(dateStr) {
             if (!dateStr) return;
+            selectedActivityYmd = dateStr;
             const [year, month, day] = dateStr.split('-');
             const formattedDate = `${day}/${month}/${year}`;
             document.getElementById('display-date').innerText = formattedDate;
+            recalculateActivityEstimate();
         }
 
         function toggleFaq(index) {

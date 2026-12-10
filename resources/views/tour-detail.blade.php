@@ -297,6 +297,7 @@
                             $disableAdult = !empty($pricing['disable_adult_booking']);
                             $disableChild = !empty($pricing['disable_child_booking']);
                             $disableInfant = !empty($pricing['disable_infant_booking']);
+                            $tourAvailability = is_array($tour->availability ?? null) ? $tour->availability : [];
                             $clientPricingConfig = [
                                 'price_type' => $priceType,
                                 'fixed_price' => $fixedPrice,
@@ -326,6 +327,7 @@
                                         <div>
                                             <p class="text-sm font-semibold text-gray-900 mb-1">Date</p>
                                             <p id="display-date" class="text-[15px] text-navy">14/04/2026</p>
+                                            <span id="tour-date-availability-badge" class="hidden inline-block mt-1 px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold">Unavailable on selected date</span>
                                         </div>
                                         <i class="fa-solid fa-chevron-down text-xs text-gray-400"></i>
                                     </div>
@@ -414,7 +416,7 @@
 
                                 {{-- Book Submit --}}
                                 <div class="p-6 pb-2">
-                                    <button class="w-full py-3 bg-navy text-white font-semibold rounded-lg shadow-lg hover:bg-navy/90 transition-all uppercase tracking-wider active:scale-95">
+                                    <button type="button" id="tour-book-submit-btn" class="w-full py-3 bg-navy text-white font-semibold rounded-lg shadow-lg hover:bg-navy/90 disabled:opacity-50 disabled:cursor-not-allowed transition-all uppercase tracking-wider active:scale-95">
                                         BOOK NOW
                                     </button>
                                 </div>
@@ -772,10 +774,26 @@
         }
 
         const tourPricingConfig = @json($clientPricingConfig ?? []);
+        const tourAvailabilityMap = @json($tourAvailability ?? []);
         const tourFallbackPrice = {{ (float) $tourFallbackPrice }};
+        let selectedTourYmd = '';
 
         function recalculateTourEstimate() {
             const totalEl = document.getElementById('booking-estimated-total');
+            const dateBadge = document.getElementById('tour-date-availability-badge');
+            const bookBtn = document.getElementById('tour-book-submit-btn');
+
+            const dayOverride = selectedTourYmd && tourAvailabilityMap && !Array.isArray(tourAvailabilityMap)
+                ? (tourAvailabilityMap[selectedTourYmd] || null)
+                : null;
+            const isDateAvailable = !dayOverride || dayOverride.is_available !== false;
+
+            if (dateBadge) dateBadge.classList.toggle('hidden', isDateAvailable);
+            if (bookBtn) {
+                bookBtn.disabled = !isDateAvailable;
+                bookBtn.innerText = isDateAvailable ? 'BOOK NOW' : 'UNAVAILABLE ON SELECTED DATE';
+            }
+
             if (!totalEl) return;
 
             const priceType = tourPricingConfig.price_type === 'fixed' ? 'fixed' : 'by_person';
@@ -786,12 +804,13 @@
 
             let subtotal = 0;
             if (priceType === 'fixed') {
-                subtotal = parseFloat(tourPricingConfig.fixed_price ?? tourFallbackPrice) || tourFallbackPrice;
+                const overrideFixed = dayOverride && dayOverride.adult_price !== null && dayOverride.adult_price !== undefined ? parseFloat(dayOverride.adult_price) : null;
+                subtotal = overrideFixed !== null ? overrideFixed : (parseFloat(tourPricingConfig.fixed_price ?? tourFallbackPrice) || tourFallbackPrice);
             } else {
-                const aRate = parseFloat(tourPricingConfig.adult_price ?? tourFallbackPrice) || 0;
-                const c1Rate = parseFloat(tourPricingConfig.child_2_5_price ?? 0) || 0;
-                const c2Rate = parseFloat(tourPricingConfig.child_6_11_price ?? 0) || 0;
-                const iRate = parseFloat(tourPricingConfig.infant_price ?? 0) || 0;
+                const aRate = parseFloat((dayOverride?.adult_price ?? null) !== null ? dayOverride.adult_price : (tourPricingConfig.adult_price ?? tourFallbackPrice)) || 0;
+                const c1Rate = parseFloat((dayOverride?.child_2_5_price ?? null) !== null ? dayOverride.child_2_5_price : (tourPricingConfig.child_2_5_price ?? 0)) || 0;
+                const c2Rate = parseFloat((dayOverride?.child_6_11_price ?? null) !== null ? dayOverride.child_6_11_price : (tourPricingConfig.child_6_11_price ?? 0)) || 0;
+                const iRate = parseFloat((dayOverride?.infant_price ?? null) !== null ? dayOverride.infant_price : (tourPricingConfig.infant_price ?? 0)) || 0;
                 subtotal = (adults * aRate) + (child2to5 * c1Rate) + (child6to11 * c2Rate) + (infants * iRate);
             }
 
@@ -811,9 +830,11 @@
 
         function updateDate(dateStr) {
             if (!dateStr) return;
+            selectedTourYmd = dateStr;
             const [year, month, day] = dateStr.split('-');
             const formattedDate = `${day}/${month}/${year}`;
             document.getElementById('display-date').innerText = formattedDate;
+            recalculateTourEstimate();
         }
 
         function toggleFaq(index) {

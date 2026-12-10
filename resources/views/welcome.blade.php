@@ -1294,10 +1294,28 @@
 
                 updateArrowStates();
 
+                let hoverIntentTimer = null;
+
                 cards.forEach(function(card, idx) {
                     card.addEventListener('click', function(e) {
                         if (e.target.closest('a')) return;
+                        clearTimeout(hoverIntentTimer);
                         setActiveDestination(idx);
+                    });
+
+                    card.addEventListener('mouseenter', function() {
+                        if (window.matchMedia && !window.matchMedia('(hover: hover)').matches) return;
+                        if (idx === currentIndex) return;
+                        clearTimeout(hoverIntentTimer);
+                        hoverIntentTimer = setTimeout(function() {
+                            if (idx !== currentIndex) {
+                                setActiveDestination(idx);
+                            }
+                        }, 80);
+                    });
+
+                    card.addEventListener('mouseleave', function() {
+                        clearTimeout(hoverIntentTimer);
                     });
                 });
 

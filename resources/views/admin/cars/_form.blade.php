@@ -583,6 +583,7 @@
         if (tabKey === 'specs') updateMapPreviews();
         if (tabKey === 'seo' && typeof window.updateSeoLivePreview === 'function') window.updateSeoLivePreview();
         if (tabKey === 'preview') renderCarPreview();
+        window.syncAdminTabQueryParam?.(tabKey);
     }
 
     function showCarToast(title, message, isError = false) {

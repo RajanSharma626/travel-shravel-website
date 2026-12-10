@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Concerns\ManagesAvailability;
+use App\Http\Controllers\Concerns\ManagesPricingSettings;
 use App\Http\Controllers\Concerns\NormalizesSeoData;
 use App\Http\Controllers\Concerns\ResolvesGoogleMaps;
 use App\Http\Controllers\Controller;
@@ -10,6 +12,8 @@ use Illuminate\Http\Request;
 
 class AdminHotelController extends Controller
 {
+    use ManagesAvailability;
+    use ManagesPricingSettings;
     use NormalizesSeoData;
     use ResolvesGoogleMaps;
 
@@ -60,15 +64,7 @@ class AdminHotelController extends Controller
                 'message' => $isFinal
                     ? 'Hotel created successfully!'
                     : $this->stepSavedMessage($activeTab),
-                'hotel' => [
-                    'id' => $hotel->id,
-                    'edit_url' => route('admin.hotels.edit', $hotel->id),
-                    'update_url' => route('admin.hotels.update', $hotel->id),
-                    'images' => $hotel->images ?? [],
-                    'primary_image' => $hotel->primary_image,
-                    'room_types' => $hotel->room_types ?? [],
-                    'seo' => $hotel->seo ?? [],
-                ],
+                'hotel' => $this->hotelJsonPayload($hotel),
                 'redirect_url' => $isFinal ? route('admin.hotels.index') : null,
             ]);
         }
@@ -104,15 +100,7 @@ class AdminHotelController extends Controller
                 'message' => $isFinal
                     ? 'Hotel updated successfully!'
                     : $this->stepSavedMessage($activeTab),
-                'hotel' => [
-                    'id' => $hotel->id,
-                    'edit_url' => route('admin.hotels.edit', $hotel->id),
-                    'update_url' => route('admin.hotels.update', $hotel->id),
-                    'images' => $hotel->images ?? [],
-                    'primary_image' => $hotel->primary_image,
-                    'room_types' => $hotel->room_types ?? [],
-                    'seo' => $hotel->seo ?? [],
-                ],
+                'hotel' => $this->hotelJsonPayload($hotel),
                 'redirect_url' => $isFinal ? route('admin.hotels.index') : null,
             ]);
         }
@@ -135,7 +123,7 @@ class AdminHotelController extends Controller
         $validated = $request->validate(array_merge([
             'name' => ($requireGeneral ? 'required' : 'nullable') . '|string|max:255',
             'stars' => ($requireGeneral ? 'required' : 'nullable') . '|integer|min:1|max:5',
-            'price' => ($requireGeneral ? 'required' : 'nullable') . '|numeric|min:0',
+            'price' => 'nullable|numeric|min:0',
             'location' => ($requireLocation ? 'required' : 'nullable') . '|string|max:255',
             'address' => ($requireLocation ? 'required' : 'nullable') . '|string|max:255',
             'city' => ($requireLocation ? 'required' : 'nullable') . '|string|max:255',
@@ -157,12 +145,17 @@ class AdminHotelController extends Controller
             'existing_images.*' => 'nullable|string',
             'primary_image' => 'nullable|string',
             'map_url' => 'nullable|string',
-        ], $this->seoValidationRules()));
+        ], $this->pricingSettingsValidationRules(), $this->seoValidationRules(), $this->availabilityValidationRules()));
 
         // Ensure non-null column defaults during partial step saves
         $validated['name'] = $validated['name'] ?? $existingHotel?->name ?? 'Untitled Hotel';
         $validated['stars'] = $validated['stars'] ?? $existingHotel?->stars ?? 3;
-        $validated['price'] = $validated['price'] ?? $existingHotel?->price ?? 0;
+        $validated['pricing_settings'] = $this->extractNormalizedPricingSettings($request, $existingHotel?->pricing_settings);
+        $validated['price'] = $this->deriveBasePriceFromPricing(
+            $validated['pricing_settings'],
+            $validated['price'] ?? null,
+            $existingHotel?->price ?? 0
+        );
         $validated['check_in_time'] = $validated['check_in_time'] ?? $existingHotel?->check_in_time ?? '12:00 PM';
         $validated['check_out_time'] = $validated['check_out_time'] ?? $existingHotel?->check_out_time ?? '11:00 AM';
         $validated['location'] = $validated['location'] ?? $existingHotel?->location ?? '';
@@ -181,6 +174,7 @@ class AdminHotelController extends Controller
         $validated['is_active'] = $request->has('is_active');
         $validated['is_featured'] = $request->has('is_featured');
         $validated['seo'] = $this->extractNormalizedSeo($request, 'hotels/seo');
+        $validated['availability'] = $this->extractNormalizedAvailability($request, $existingHotel?->availability);
 
         // Clean amenities
         $validated['amenities'] = array_values(array_filter($request->input('amenities', [])));
@@ -279,13 +273,30 @@ class AdminHotelController extends Controller
         return $validated;
     }
 
+    private function hotelJsonPayload(Hotel $hotel): array
+    {
+        return [
+            'id' => $hotel->id,
+            'edit_url' => route('admin.hotels.edit', $hotel->id),
+            'update_url' => route('admin.hotels.update', $hotel->id),
+            'images' => $hotel->images ?? [],
+            'primary_image' => $hotel->primary_image,
+            'room_types' => $hotel->room_types ?? [],
+            'pricing_settings' => $hotel->pricing_settings ?? [],
+            'availability' => $hotel->availability ?? [],
+            'seo' => $hotel->seo ?? [],
+        ];
+    }
+
     private function stepSavedMessage(string $tabKey): string
     {
         return match ($tabKey) {
             'general' => 'General information saved successfully.',
             'location' => 'Location details saved successfully.',
+            'pricing' => 'Pricing settings saved successfully.',
             'amenities' => 'Amenities & policies saved successfully.',
             'rooms' => 'Room categories saved successfully.',
+            'availability' => 'Availability settings saved successfully.',
             'gallery' => 'Photo gallery saved successfully.',
             'seo' => 'SEO meta tags saved successfully.',
             default => 'Hotel saved successfully.',

@@ -21,6 +21,7 @@ class Hotel extends Model
         'state',
         'country',
         'price',
+        'pricing_settings',
         'primary_image',
         'images',
         'amenities',
@@ -34,6 +35,7 @@ class Hotel extends Model
         'is_featured',
         'map_url',
         'seo',
+        'availability',
     ];
 
     /**
@@ -223,7 +225,9 @@ class Hotel extends Model
             'is_active' => 'boolean',
             'is_featured' => 'boolean',
             'seo' => 'array',
+            'availability' => 'array',
             'price' => 'decimal:2',
+            'pricing_settings' => 'array',
         ];
     }
 }

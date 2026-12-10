@@ -36,32 +36,41 @@
     $isActiveChecked = old() ? old('is_active') : ($isEdit ? $hotel->is_active : true);
     $isFeaturedChecked = old() ? old('is_featured') : ($isEdit ? $hotel->is_featured : false);
 
+    $hotelPricing = is_array($isEdit ? ($hotel->pricing_settings ?? null) : null) ? $hotel->pricing_settings : [];
+
     $formTabs = [
         ['key' => 'general', 'label' => 'General Info'],
         ['key' => 'location', 'label' => 'Location'],
+        ['key' => 'pricing', 'label' => 'Pricing'],
         ['key' => 'amenities', 'label' => 'Amenities & Policies'],
         ['key' => 'rooms', 'label' => 'Rooms'],
+        ['key' => 'availability', 'label' => 'Availability'],
         ['key' => 'gallery', 'label' => 'Gallery'],
         ['key' => 'seo', 'label' => 'SEO'],
         ['key' => 'preview', 'label' => 'Preview & Publish'],
     ];
 
     $errorTab = null;
-    if ($errors->hasAny(['name', 'stars', 'price', 'check_in_time', 'check_out_time', 'internet', 'dining', 'description'])) {
+    if ($errors->hasAny(['name', 'stars', 'check_in_time', 'check_out_time', 'internet', 'dining', 'description'])) {
         $errorTab = 'general';
     } elseif ($errors->hasAny(['country', 'city', 'location', 'state', 'address', 'map_url'])) {
         $errorTab = 'location';
+    } elseif ($errors->hasAny(['price', 'pricing_settings', 'pricing_settings.*'])) {
+        $errorTab = 'pricing';
     } elseif ($errors->hasAny(['amenities', 'amenities.*', 'hotel_rules', 'hotel_rules.*.title', 'hotel_rules.*.description'])) {
         $errorTab = 'amenities';
     } elseif ($errors->hasAny(['room_types', 'room_types.*', 'room_type_images', 'room_type_images.*'])) {
         $errorTab = 'rooms';
+    } elseif ($errors->hasAny(['availability_json'])) {
+        $errorTab = 'availability';
     } elseif ($errors->hasAny(['existing_images', 'existing_images.*', 'image_files', 'image_files.*', 'primary_image'])) {
         $errorTab = 'gallery';
     } elseif ($errors->hasAny(['seo', 'seo.*'])) {
         $errorTab = 'seo';
     }
     $validTabKeys = array_column($formTabs, 'key');
-    $requestedTab = in_array(($initialTab ?? ''), $validTabKeys, true) ? $initialTab : 'general';
+    $requestedTab = $initialTab ?? request('tab', 'general');
+    $requestedTab = in_array($requestedTab, $validTabKeys, true) ? $requestedTab : 'general';
     $initialTab = $errorTab ?? $requestedTab;
 @endphp
 
@@ -130,7 +139,7 @@
             {{-- TAB 1: GENERAL INFORMATION --}}
             <div data-hotel-panel="general" class="hotel-tab-panel space-y-5 {{ $initialTab === 'general' ? '' : 'hidden' }}">
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div class="md:col-span-2">
+                    <div>
                         <label for="name" class="block text-xs font-semibold text-slate-600 mb-1">Hotel Name <span class="text-rose-500">*</span></label>
                         <input type="text" name="name" id="name" value="{{ old('name', $hotel->name ?? '') }}" required
                             class="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition"
@@ -150,16 +159,6 @@
                             <option value="5" {{ $currentStars === '5' ? 'selected' : '' }}>★★★★★ 5 Stars (Luxury)</option>
                         </select>
                         @error('stars') <p class="text-rose-500 text-[10px] mt-1">{{ $message }}</p> @enderror
-                    </div>
-
-                    <div>
-                        <label for="price" class="block text-xs font-semibold text-slate-600 mb-1">Base Price / Night (INR) <span class="text-rose-500">*</span></label>
-                        <div class="relative">
-                            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-slate-400 font-bold">₹</span>
-                            <input type="number" step="0.01" name="price" id="price" value="{{ old('price', $hotel->price ?? '0.00') }}" required min="0"
-                                class="w-full pl-7 pr-3 py-2 border border-slate-200 rounded-lg text-xs focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition">
-                        </div>
-                        @error('price') <p class="text-rose-500 text-[10px] mt-1">{{ $message }}</p> @enderror
                     </div>
 
                     <div>
@@ -433,7 +432,15 @@
                 </div>
             </div>
 
-            {{-- TAB 3: AMENITIES & POLICIES --}}
+            {{-- TAB 3: PRICING SETTINGS --}}
+            <div data-hotel-panel="pricing" class="hotel-tab-panel space-y-5 {{ $initialTab === 'pricing' ? '' : 'hidden' }}">
+                @include('admin.partials.pricing-tab', [
+                    'model' => $hotel ?? null,
+                    'pricing' => $hotelPricing,
+                ])
+            </div>
+
+            {{-- TAB 4: AMENITIES & POLICIES --}}
             <div data-hotel-panel="amenities" class="hotel-tab-panel space-y-6 {{ $initialTab === 'amenities' ? '' : 'hidden' }}">
                 {{-- Amenities Always-List Rich Editor --}}
                 <div>
@@ -642,7 +649,20 @@
                 </div>
             </div>
 
-            {{-- TAB 5: PHOTO GALLERY --}}
+            {{-- TAB 6: AVAILABILITY CALENDAR & DATE PRICING --}}
+            <div data-hotel-panel="availability" class="hotel-tab-panel space-y-5 {{ $initialTab === 'availability' ? '' : 'hidden' }}">
+                @include('admin.partials.availability-tab', [
+                    'model' => $hotel ?? null,
+                    'defaultAdultPrice' => ($hotelPricing['price_type'] ?? 'by_person') === 'fixed'
+                        ? ($hotelPricing['fixed_price'] ?? ($hotel->price ?? ''))
+                        : ($hotelPricing['adult_price'] ?? ($hotel->price ?? '')),
+                    'defaultChild2to5Price' => $hotelPricing['child_2_5_price'] ?? '',
+                    'defaultChild6to11Price' => $hotelPricing['child_6_11_price'] ?? '',
+                    'defaultInfantPrice' => $hotelPricing['infant_price'] ?? '',
+                ])
+            </div>
+
+            {{-- TAB 6: PHOTO GALLERY --}}
             <div data-hotel-panel="gallery" class="hotel-tab-panel space-y-5 {{ $initialTab === 'gallery' ? '' : 'hidden' }}">
                 <div class="space-y-4">
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -764,6 +784,24 @@
                     </div>
                 </div>
 
+                {{-- Pricing Summary (from Pricing Tab) --}}
+                <div class="pt-4 border-t border-slate-100">
+                    <div class="flex items-center justify-between mb-2">
+                        <h5 class="text-xs font-bold uppercase tracking-wider text-slate-800">Pricing Summary</h5>
+                        <button type="button" onclick="goToHotelTab('pricing')" class="text-[11px] font-semibold text-primary hover:underline cursor-pointer">Edit Pricing</button>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/70">
+                            <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Pricing Mode</span>
+                            <span id="preview-pricing-mode" class="text-xs font-bold text-slate-800 mt-0.5 block">Price by person</span>
+                        </div>
+                        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/70">
+                            <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Adult / Child (2-5y) / Child (6-11y) / Infant</span>
+                            <span id="preview-pricing-rates" class="text-xs font-bold text-slate-800 mt-0.5 block">-</span>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="pt-4 border-t border-slate-100">
                     <div class="flex items-center justify-between mb-2">
                         <h5 class="text-xs font-bold uppercase tracking-wider text-slate-800">Overview</h5>
@@ -790,6 +828,14 @@
                         <button type="button" onclick="goToHotelTab('rooms')" class="text-[11px] font-semibold text-primary hover:underline cursor-pointer">Edit Rooms</button>
                     </div>
                     <div id="preview-rooms" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+                </div>
+
+                <div class="pt-4 border-t border-slate-100">
+                    <div class="flex items-center justify-between mb-2">
+                        <h5 class="text-xs font-bold uppercase tracking-wider text-slate-800">Calendar Availability</h5>
+                        <button type="button" onclick="goToHotelTab('availability')" class="text-[11px] font-semibold text-primary hover:underline cursor-pointer">Edit Availability</button>
+                    </div>
+                    <div id="preview-availability-summary" class="text-xs text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-200/70">Default availability across all dates.</div>
                 </div>
 
                 <div class="pt-4 border-t border-slate-100">
@@ -895,8 +941,9 @@
 
 @push('scripts')
 <script>
-    const hotelTabsOrder = ['general', 'location', 'amenities', 'rooms', 'gallery', 'seo', 'preview'];
+    const hotelTabsOrder = ['general', 'location', 'pricing', 'amenities', 'rooms', 'availability', 'gallery', 'seo', 'preview'];
     let currentHotelTab = @json($initialTab);
+    const savedHotelPrice = {{ (float) ($hotel->price ?? 0) }};
 
     let customRuleCounter = {{ count($customRules) + 2 }};
     let roomCounter = {{ count($roomTypes) }};
@@ -939,6 +986,7 @@
         } else if (tabKey === 'preview') {
             renderHotelPreview();
         }
+        window.syncAdminTabQueryParam?.(tabKey);
     }
 
     // Toast notification helpers
@@ -1150,8 +1198,10 @@
 
     function resolveErrorTab(fieldName) {
         if (['country', 'city', 'location', 'state', 'address', 'map_url'].includes(fieldName)) return 'location';
+        if (fieldName === 'price' || fieldName.startsWith('pricing_settings')) return 'pricing';
         if (fieldName.startsWith('amenities') || fieldName.startsWith('hotel_rules')) return 'amenities';
         if (fieldName.startsWith('room_types') || fieldName.startsWith('room_type_images')) return 'rooms';
+        if (fieldName === 'availability_json' || fieldName.startsWith('availability')) return 'availability';
         if (fieldName.startsWith('existing_images') || fieldName.startsWith('image_files') || fieldName === 'primary_image') return 'gallery';
         if (fieldName.startsWith('seo')) return 'seo';
         return 'general';
@@ -1193,7 +1243,14 @@
     function renderHotelPreview() {
         const name = document.getElementById('name')?.value.trim() || '';
         const stars = parseInt(document.getElementById('stars')?.value || '3', 10) || 3;
-        const priceVal = parseFloat(document.getElementById('price')?.value || '0') || 0;
+        const pricingMode = document.getElementById('pricing_price_type')?.value || 'by_person';
+        const fixedPriceVal = document.getElementById('pricing_fixed_price')?.value || '';
+        const adultPriceVal = document.getElementById('pricing_adult_price')?.value || '';
+        const child2to5Val = document.getElementById('pricing_child_2_5_price')?.value || '';
+        const child6to11Val = document.getElementById('pricing_child_6_11_price')?.value || '';
+        const infantPriceVal = document.getElementById('pricing_infant_price')?.value || '';
+        const derivedRaw = pricingMode === 'fixed' ? fixedPriceVal : adultPriceVal;
+        const priceVal = derivedRaw !== '' ? (parseFloat(derivedRaw) || 0) : savedHotelPrice;
         const checkIn = document.getElementById('check_in_time')?.value.trim() || '12:00 PM';
         const checkOut = document.getElementById('check_out_time')?.value.trim() || '11:00 AM';
         const internet = document.getElementById('internet')?.value === '1' ? 'Free Wi-Fi' : 'No Wi-Fi';
@@ -1228,6 +1285,21 @@
         document.getElementById('preview-checkout').textContent = checkOut;
         document.getElementById('preview-internet').textContent = internet;
         document.getElementById('preview-dining').textContent = dining;
+
+        const modeEl = document.getElementById('preview-pricing-mode');
+        const ratesEl = document.getElementById('preview-pricing-rates');
+        if (modeEl) modeEl.textContent = pricingMode === 'fixed' ? 'Fixed' : 'Price by person';
+        if (ratesEl) {
+            if (pricingMode === 'fixed') {
+                ratesEl.textContent = fixedPriceVal ? `Fixed ₹${Number(fixedPriceVal).toLocaleString('en-IN')}` : `₹${priceVal.toLocaleString('en-IN')}`;
+            } else {
+                const a = adultPriceVal !== '' ? `A: ₹${Number(adultPriceVal).toLocaleString('en-IN')}` : null;
+                const c1 = child2to5Val !== '' ? `C(2-5y): ₹${Number(child2to5Val).toLocaleString('en-IN')}` : null;
+                const c2 = child6to11Val !== '' ? `C(6-11y): ₹${Number(child6to11Val).toLocaleString('en-IN')}` : null;
+                const i = infantPriceVal !== '' ? `I: ₹${Number(infantPriceVal).toLocaleString('en-IN')}` : null;
+                ratesEl.textContent = [a, c1, c2, i].filter(Boolean).join(' • ') || 'Not specified';
+            }
+        }
 
         const descEl = document.getElementById('preview-description');
         if (descEl) {
@@ -1283,6 +1355,15 @@
                     </div>
                 `;
             }).join('');
+        }
+
+        // Availability Summary in Preview tab
+        const availPreviewEl = document.getElementById('preview-availability-summary');
+        if (availPreviewEl && typeof window.getAvailabilitySummary === 'function') {
+            const s = window.getAvailabilitySummary();
+            availPreviewEl.textContent = s.total > 0
+                ? `${s.total} custom date(s) configured (${s.open} available, ${s.closed} unavailable).`
+                : 'Default availability across all dates.';
         }
 
         // Collapsible Hotel Rules & Policies
@@ -2397,6 +2478,9 @@
                         }
                         if (Array.isArray(data.hotel.room_types)) {
                             syncSavedRooms(data.hotel.room_types);
+                        }
+                        if (data.hotel.availability) {
+                            window.syncSavedAvailability?.(data.hotel.availability);
                         }
                         if (data.hotel.seo) {
                             window.syncSavedSeoImages?.(data.hotel.seo);

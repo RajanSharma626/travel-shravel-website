@@ -17,9 +17,13 @@
     $isActiveChecked = old() ? (bool) old('is_active') : ($isEdit ? (bool) $activity->is_active : true);
     $isFeaturedChecked = old() ? (bool) old('is_featured') : ($isEdit ? (bool) $activity->is_featured : false);
 
+    $activityPricing = is_array($isEdit ? ($activity->pricing_settings ?? null) : null) ? $activity->pricing_settings : [];
+
     $formTabs = [
         ['key' => 'general', 'label' => 'General Info'],
         ['key' => 'location', 'label' => 'Location'],
+        ['key' => 'pricing', 'label' => 'Pricing'],
+        ['key' => 'availability', 'label' => 'Availability'],
         ['key' => 'features', 'label' => 'Features'],
         ['key' => 'gallery', 'label' => 'Gallery'],
         ['key' => 'seo', 'label' => 'SEO'],
@@ -27,10 +31,14 @@
     ];
 
     $errorTab = null;
-    if ($errors->hasAny(['title', 'price', 'duration', 'group_size', 'languages', 'cancellation_policy', 'description'])) {
+    if ($errors->hasAny(['title', 'duration', 'group_size', 'languages', 'cancellation_policy', 'description'])) {
         $errorTab = 'general';
     } elseif ($errors->hasAny(['country', 'city', 'location', 'state', 'map_url'])) {
         $errorTab = 'location';
+    } elseif ($errors->hasAny(['price', 'pricing_settings', 'pricing_settings.*'])) {
+        $errorTab = 'pricing';
+    } elseif ($errors->hasAny(['availability_json'])) {
+        $errorTab = 'availability';
     } elseif ($errors->hasAny(['highlights', 'highlights.*', 'inclusions', 'inclusions.*', 'exclusions', 'exclusions.*'])) {
         $errorTab = 'features';
     } elseif ($errors->hasAny(['images', 'images.*', 'image_files', 'image_files.*', 'primary_image'])) {
@@ -39,7 +47,8 @@
         $errorTab = 'seo';
     }
     $validTabKeys = array_column($formTabs, 'key');
-    $requestedTab = in_array(($initialTab ?? ''), $validTabKeys, true) ? $initialTab : 'general';
+    $requestedTab = $initialTab ?? request('tab', 'general');
+    $requestedTab = in_array($requestedTab, $validTabKeys, true) ? $requestedTab : 'general';
     $initialTab = $errorTab ?? $requestedTab;
 @endphp
 
@@ -116,16 +125,6 @@
                     </div>
 
                     <div>
-                        <label for="price" class="block text-xs font-semibold text-slate-600 mb-1">Price per Person (INR) <span class="text-rose-500">*</span></label>
-                        <div class="relative">
-                            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-slate-400 font-bold">₹</span>
-                            <input type="number" step="0.01" name="price" id="price" value="{{ old('price', $activity->price ?? '0.00') }}" required min="0"
-                                class="w-full pl-7 pr-3 py-2 border border-slate-200 rounded-lg text-xs focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition">
-                        </div>
-                        @error('price') <p class="text-rose-500 text-[10px] mt-1">{{ $message }}</p> @enderror
-                    </div>
-
-                    <div>
                         <label for="duration" class="block text-xs font-semibold text-slate-600 mb-1">Duration <span class="text-rose-500">*</span></label>
                         <input type="text" name="duration" id="duration" value="{{ old('duration', $activity->duration ?? '1 Hour') }}" required
                             placeholder="e.g. 2 Hours, Half Day"
@@ -147,7 +146,7 @@
                         @error('languages') <p class="text-rose-500 text-[10px] mt-1">{{ $message }}</p> @enderror
                     </div>
 
-                    <div class="md:col-span-2">
+                    <div>
                         <label for="cancellation_policy" class="block text-xs font-semibold text-slate-600 mb-1">Cancellation Policy</label>
                         <input type="text" name="cancellation_policy" id="cancellation_policy" value="{{ old('cancellation_policy', $activity->cancellation_policy ?? 'Free cancellation up to 24 hours before start') }}"
                             placeholder="e.g. Free cancellation up to 24 hours before start"
@@ -347,7 +346,28 @@
                 </div>
             </div>
 
-            {{-- TAB 3: HIGHLIGHTS, INCLUSIONS & EXCLUSIONS --}}
+            {{-- TAB 3: PRICING SETTINGS --}}
+            <div data-activity-panel="pricing" class="activity-tab-panel space-y-5 {{ $initialTab === 'pricing' ? '' : 'hidden' }}">
+                @include('admin.partials.pricing-tab', [
+                    'model' => $activity ?? null,
+                    'pricing' => $activityPricing,
+                ])
+            </div>
+
+            {{-- TAB 4: AVAILABILITY CALENDAR & DATE PRICING --}}
+            <div data-activity-panel="availability" class="activity-tab-panel space-y-5 {{ $initialTab === 'availability' ? '' : 'hidden' }}">
+                @include('admin.partials.availability-tab', [
+                    'model' => $activity ?? null,
+                    'defaultAdultPrice' => ($activityPricing['price_type'] ?? 'by_person') === 'fixed'
+                        ? ($activityPricing['fixed_price'] ?? ($activity->price ?? ''))
+                        : ($activityPricing['adult_price'] ?? ($activity->price ?? '')),
+                    'defaultChild2to5Price' => $activityPricing['child_2_5_price'] ?? '',
+                    'defaultChild6to11Price' => $activityPricing['child_6_11_price'] ?? '',
+                    'defaultInfantPrice' => $activityPricing['infant_price'] ?? '',
+                ])
+            </div>
+
+            {{-- TAB 5: HIGHLIGHTS, INCLUSIONS & EXCLUSIONS --}}
             @php
                 $featureEditors = [
                     [
@@ -538,6 +558,33 @@
                     </div>
                 </div>
 
+                {{-- Pricing Summary --}}
+                <div class="pt-4 border-t border-slate-100">
+                    <div class="flex items-center justify-between mb-2">
+                        <h5 class="text-xs font-bold uppercase tracking-wider text-slate-800">Pricing Summary</h5>
+                        <button type="button" onclick="goToActivityTab('pricing')" class="text-[11px] font-semibold text-primary hover:underline cursor-pointer">Edit Pricing</button>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/70">
+                            <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Pricing Mode</span>
+                            <span id="preview-pricing-mode" class="text-xs font-bold text-slate-800 mt-0.5 block">Price by person</span>
+                        </div>
+                        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/70">
+                            <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Adult / Child (2-5y) / Child (6-11y) / Infant</span>
+                            <span id="preview-pricing-rates" class="text-xs font-bold text-slate-800 mt-0.5 block">-</span>
+                        </div>
+                    </div>
+                </div>
+
+                {{-- Calendar Availability Summary --}}
+                <div class="pt-4 border-t border-slate-100">
+                    <div class="flex items-center justify-between mb-2">
+                        <h5 class="text-xs font-bold uppercase tracking-wider text-slate-800">Calendar Availability</h5>
+                        <button type="button" onclick="goToActivityTab('availability')" class="text-[11px] font-semibold text-primary hover:underline cursor-pointer">Edit Availability</button>
+                    </div>
+                    <div id="preview-availability-summary" class="text-xs text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-200/70">Default availability across all dates.</div>
+                </div>
+
                 <div class="pt-4 border-t border-slate-100">
                     <div class="flex items-center justify-between mb-2">
                         <h5 class="text-xs font-bold uppercase tracking-wider text-slate-800">Overview</h5>
@@ -664,8 +711,9 @@
 
 @push('scripts')
 <script>
-    const activityTabsOrder = ['general', 'location', 'features', 'gallery', 'seo', 'preview'];
+    const activityTabsOrder = ['general', 'location', 'pricing', 'availability', 'features', 'gallery', 'seo', 'preview'];
     let currentActivityTab = @json($initialTab);
+    const savedActivityPrice = {{ (float) ($activity->price ?? 0) }};
 
     let galleryCardCounter = {{ count($existingImages) }};
     let selectedLocalFiles = [];
@@ -705,6 +753,7 @@
         } else if (tabKey === 'preview') {
             renderActivityPreview();
         }
+        window.syncAdminTabQueryParam?.(tabKey);
     }
 
     let activityToastTimer = null;
@@ -865,6 +914,8 @@
 
     function resolveErrorTab(fieldName) {
         if (['country', 'city', 'location', 'state', 'map_url'].includes(fieldName)) return 'location';
+        if (fieldName === 'price' || fieldName.startsWith('pricing_settings')) return 'pricing';
+        if (fieldName === 'availability_json' || fieldName.startsWith('availability')) return 'availability';
         if (fieldName.startsWith('highlights') || fieldName.startsWith('inclusions') || fieldName.startsWith('exclusions')) return 'features';
         if (fieldName.startsWith('images') || fieldName.startsWith('image_files') || fieldName === 'primary_image') return 'gallery';
         if (fieldName.startsWith('seo')) return 'seo';
@@ -892,7 +943,14 @@
     function renderActivityPreview() {
         syncAllFeatureEditors();
         const title = document.getElementById('title')?.value.trim() || '';
-        const priceVal = parseFloat(document.getElementById('price')?.value || '0') || 0;
+        const pricingMode = document.getElementById('pricing_price_type')?.value || 'by_person';
+        const fixedPriceVal = document.getElementById('pricing_fixed_price')?.value || '';
+        const adultPriceVal = document.getElementById('pricing_adult_price')?.value || '';
+        const child2to5Val = document.getElementById('pricing_child_2_5_price')?.value || '';
+        const child6to11Val = document.getElementById('pricing_child_6_11_price')?.value || '';
+        const infantPriceVal = document.getElementById('pricing_infant_price')?.value || '';
+        const derivedRaw = pricingMode === 'fixed' ? fixedPriceVal : adultPriceVal;
+        const priceVal = derivedRaw !== '' ? (parseFloat(derivedRaw) || 0) : savedActivityPrice;
         const duration = document.getElementById('duration')?.value.trim() || '1 Hour';
         const groupSize = document.getElementById('group_size')?.value.trim() || '';
         const languages = document.getElementById('languages')?.value.trim() || 'English, Hindi';
@@ -925,6 +983,29 @@
         document.getElementById('preview-group-size').textContent = groupSize ? `Max ${groupSize} People` : 'Custom Group';
         document.getElementById('preview-languages').textContent = languages;
         document.getElementById('preview-cancellation').textContent = cancellation;
+
+        const modeEl = document.getElementById('preview-pricing-mode');
+        const ratesEl = document.getElementById('preview-pricing-rates');
+        if (modeEl) modeEl.textContent = pricingMode === 'fixed' ? 'Fixed' : 'Price by person';
+        if (ratesEl) {
+            if (pricingMode === 'fixed') {
+                ratesEl.textContent = fixedPriceVal ? `Fixed ₹${Number(fixedPriceVal).toLocaleString('en-IN')}` : `₹${priceVal.toLocaleString('en-IN')}`;
+            } else {
+                const a = adultPriceVal !== '' ? `A: ₹${Number(adultPriceVal).toLocaleString('en-IN')}` : null;
+                const c1 = child2to5Val !== '' ? `C(2-5y): ₹${Number(child2to5Val).toLocaleString('en-IN')}` : null;
+                const c2 = child6to11Val !== '' ? `C(6-11y): ₹${Number(child6to11Val).toLocaleString('en-IN')}` : null;
+                const i = infantPriceVal !== '' ? `I: ₹${Number(infantPriceVal).toLocaleString('en-IN')}` : null;
+                ratesEl.textContent = [a, c1, c2, i].filter(Boolean).join(' • ') || 'Not specified';
+            }
+        }
+
+        const availPreviewEl = document.getElementById('preview-availability-summary');
+        if (availPreviewEl && typeof window.getAvailabilitySummary === 'function') {
+            const s = window.getAvailabilitySummary();
+            availPreviewEl.textContent = s.total > 0
+                ? `${s.total} custom date(s) configured (${s.open} available, ${s.closed} unavailable).`
+                : 'Default availability across all dates.';
+        }
 
         const descEl = document.getElementById('preview-description');
         if (descEl) {
@@ -1651,6 +1732,7 @@
                             methodInput.value = 'PUT';
                         }
                         if (Array.isArray(data.activity.images)) syncSavedGallery(data.activity.images, data.activity.primary_image || '');
+                        if (data.activity.availability !== undefined) window.syncSavedAvailability?.(data.activity.availability);
                         if (data.activity.seo) window.syncSavedSeoImages?.(data.activity.seo);
                     }
 

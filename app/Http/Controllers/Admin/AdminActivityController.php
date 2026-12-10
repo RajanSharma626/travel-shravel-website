@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Concerns\ManagesAvailability;
+use App\Http\Controllers\Concerns\ManagesPricingSettings;
 use App\Http\Controllers\Concerns\NormalizesSeoData;
 use App\Http\Controllers\Concerns\ResolvesGoogleMaps;
 use App\Http\Controllers\Controller;
@@ -10,6 +12,8 @@ use Illuminate\Http\Request;
 
 class AdminActivityController extends Controller
 {
+    use ManagesAvailability;
+    use ManagesPricingSettings;
     use NormalizesSeoData;
     use ResolvesGoogleMaps;
 
@@ -60,14 +64,7 @@ class AdminActivityController extends Controller
                 'message' => $isFinal
                     ? 'Activity created successfully!'
                     : $this->stepSavedMessage($activeTab),
-                'activity' => [
-                    'id' => $activity->id,
-                    'edit_url' => route('admin.activities.edit', $activity->id),
-                    'update_url' => route('admin.activities.update', $activity->id),
-                    'images' => $activity->images ?? [],
-                    'primary_image' => $activity->primary_image,
-                    'seo' => $activity->seo ?? [],
-                ],
+                'activity' => $this->activityJsonPayload($activity),
                 'redirect_url' => $isFinal ? route('admin.activities.index') : null,
             ]);
         }
@@ -103,14 +100,7 @@ class AdminActivityController extends Controller
                 'message' => $isFinal
                     ? 'Activity updated successfully!'
                     : $this->stepSavedMessage($activeTab),
-                'activity' => [
-                    'id' => $activity->id,
-                    'edit_url' => route('admin.activities.edit', $activity->id),
-                    'update_url' => route('admin.activities.update', $activity->id),
-                    'images' => $activity->images ?? [],
-                    'primary_image' => $activity->primary_image,
-                    'seo' => $activity->seo ?? [],
-                ],
+                'activity' => $this->activityJsonPayload($activity),
                 'redirect_url' => $isFinal ? route('admin.activities.index') : null,
             ]);
         }
@@ -132,7 +122,7 @@ class AdminActivityController extends Controller
 
         $validated = $request->validate(array_merge([
             'title' => ($requireGeneral ? 'required' : 'nullable') . '|string|max:255',
-            'price' => ($requireGeneral ? 'required' : 'nullable') . '|numeric|min:0',
+            'price' => 'nullable|numeric|min:0',
             'duration' => ($requireGeneral ? 'required' : 'nullable') . '|string|max:255',
             'location' => ($requireLocation ? 'required' : 'nullable') . '|string|max:255',
             'city' => 'nullable|string|max:255',
@@ -151,11 +141,16 @@ class AdminActivityController extends Controller
             'map_url' => 'nullable|string',
             'is_active' => 'nullable|boolean',
             'is_featured' => 'nullable|boolean',
-        ], $this->seoValidationRules()));
+        ], $this->pricingSettingsValidationRules(), $this->seoValidationRules(), $this->availabilityValidationRules()));
 
         // Ensure non-null column defaults during partial step saves
         $validated['title'] = $validated['title'] ?? $existingActivity?->title ?? 'Untitled Activity';
-        $validated['price'] = $validated['price'] ?? $existingActivity?->price ?? 0;
+        $validated['pricing_settings'] = $this->extractNormalizedPricingSettings($request, $existingActivity?->pricing_settings);
+        $validated['price'] = $this->deriveBasePriceFromPricing(
+            $validated['pricing_settings'],
+            $validated['price'] ?? null,
+            $existingActivity?->price ?? 0
+        );
         $validated['duration'] = $validated['duration'] ?? $existingActivity?->duration ?? '1 Hour';
         $validated['location'] = $validated['location'] ?? $existingActivity?->location ?? '';
         $validated['country'] = $validated['country'] ?? $existingActivity?->country ?? 'India';
@@ -175,6 +170,7 @@ class AdminActivityController extends Controller
         $validated['exclusions'] = array_values(array_filter($request->input('exclusions', [])));
         $validated['images'] = array_values(array_filter($request->input('images', [])));
         $validated['seo'] = $this->extractNormalizedSeo($request, 'activities/seo');
+        $validated['availability'] = $this->extractNormalizedAvailability($request, $existingActivity?->availability);
 
         $primaryInputValue = $request->input('primary_image');
         if (!empty($primaryInputValue) && in_array($primaryInputValue, $validated['images'], true)) {
@@ -206,11 +202,27 @@ class AdminActivityController extends Controller
         return $validated;
     }
 
+    private function activityJsonPayload(Activity $activity): array
+    {
+        return [
+            'id' => $activity->id,
+            'edit_url' => route('admin.activities.edit', $activity->id),
+            'update_url' => route('admin.activities.update', $activity->id),
+            'images' => $activity->images ?? [],
+            'primary_image' => $activity->primary_image,
+            'pricing_settings' => $activity->pricing_settings ?? [],
+            'availability' => $activity->availability ?? [],
+            'seo' => $activity->seo ?? [],
+        ];
+    }
+
     private function stepSavedMessage(string $tabKey): string
     {
         return match ($tabKey) {
             'general' => 'General information saved successfully.',
             'location' => 'Location details saved successfully.',
+            'pricing' => 'Pricing settings saved successfully.',
+            'availability' => 'Availability settings saved successfully.',
             'features' => 'Highlights, inclusions & exclusions saved successfully.',
             'gallery' => 'Photo gallery saved successfully.',
             'seo' => 'SEO meta tags saved successfully.',

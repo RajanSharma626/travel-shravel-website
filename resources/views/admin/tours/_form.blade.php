@@ -54,11 +54,12 @@
         ['key' => 'general', 'step' => 1, 'label' => 'General Info', 'icon' => 'fa-circle-info'],
         ['key' => 'location', 'step' => 2, 'label' => 'Location', 'icon' => 'fa-location-dot'],
         ['key' => 'pricing', 'step' => 3, 'label' => 'Pricing', 'icon' => 'fa-tags'],
-        ['key' => 'features', 'step' => 4, 'label' => 'Features', 'icon' => 'fa-list-check'],
-        ['key' => 'itinerary', 'step' => 5, 'label' => 'Itinerary', 'icon' => 'fa-calendar-days'],
-        ['key' => 'gallery', 'step' => 6, 'label' => 'Gallery', 'icon' => 'fa-images'],
-        ['key' => 'seo', 'step' => 7, 'label' => 'SEO', 'icon' => 'fa-magnifying-glass'],
-        ['key' => 'preview', 'step' => 8, 'label' => 'Preview & Publish', 'icon' => 'fa-eye'],
+        ['key' => 'availability', 'step' => 4, 'label' => 'Availability', 'icon' => 'fa-calendar-check'],
+        ['key' => 'features', 'step' => 5, 'label' => 'Features', 'icon' => 'fa-list-check'],
+        ['key' => 'itinerary', 'step' => 6, 'label' => 'Itinerary', 'icon' => 'fa-calendar-days'],
+        ['key' => 'gallery', 'step' => 7, 'label' => 'Gallery', 'icon' => 'fa-images'],
+        ['key' => 'seo', 'step' => 8, 'label' => 'SEO', 'icon' => 'fa-magnifying-glass'],
+        ['key' => 'preview', 'step' => 9, 'label' => 'Preview & Publish', 'icon' => 'fa-eye'],
     ];
 
     $errorTab = null;
@@ -68,6 +69,8 @@
         $errorTab = 'location';
     } elseif ($errors->hasAny(['price', 'pricing_settings', 'pricing_settings.*'])) {
         $errorTab = 'pricing';
+    } elseif ($errors->hasAny(['availability_json'])) {
+        $errorTab = 'availability';
     } elseif ($errors->hasAny(['highlights', 'highlights.*', 'inclusions', 'inclusions.*', 'exclusions', 'exclusions.*'])) {
         $errorTab = 'features';
     } elseif ($errors->hasAny(['itinerary', 'itinerary.*.title', 'itinerary.*.content', 'important_note'])) {
@@ -78,7 +81,8 @@
         $errorTab = 'seo';
     }
     $validTabKeys = array_column($formTabs, 'key');
-    $requestedTab = in_array(($initialTab ?? ''), $validTabKeys, true) ? $initialTab : 'general';
+    $requestedTab = $initialTab ?? request('tab', 'general');
+    $requestedTab = in_array($requestedTab, $validTabKeys, true) ? $requestedTab : 'general';
     $initialTab = $errorTab ?? $requestedTab;
 @endphp
 
@@ -457,87 +461,27 @@
             </div>
 
             {{-- TAB 3: PRICING SETTINGS --}}
-            @php
-                $isFixedPriceMode = ($pricing['price_type'] ?? 'by_person') === 'fixed';
-            @endphp
             <div data-tour-panel="pricing" class="tour-tab-panel space-y-5 {{ $initialTab === 'pricing' ? '' : 'hidden' }}">
-                {{-- Show price by person/fixed & Optional Fixed Price --}}
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                        <label for="pricing_price_type" class="block text-xs font-semibold text-slate-600 mb-1">Show price by person/fixed</label>
-                        <select name="pricing_settings[price_type]" id="pricing_price_type" onchange="toggleTourPricingMode()"
-                            class="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs bg-white focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition cursor-pointer">
-                            <option value="by_person" {{ !$isFixedPriceMode ? 'selected' : '' }}>Price by person</option>
-                            <option value="fixed" {{ $isFixedPriceMode ? 'selected' : '' }}>Fixed</option>
-                        </select>
-                    </div>
-
-                    <div id="fixed-price-wrap" class="{{ $isFixedPriceMode ? '' : 'hidden' }}">
-                        <label for="pricing_fixed_price" class="block text-xs font-semibold text-slate-600 mb-1">Fixed price</label>
-                        <input type="number" step="1" min="0" name="pricing_settings[fixed_price]" id="pricing_fixed_price"
-                            value="{{ $pricing['fixed_price'] ?? '' }}" placeholder="e.g. 25000"
-                            class="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition">
-                    </div>
-                </div>
-
-                {{-- Adult Price & Child Prices (2-5y / 6-11y) & Infant Price --}}
-                <div id="per-person-prices-wrap" class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t border-slate-100 transition-opacity {{ $isFixedPriceMode ? 'opacity-60' : '' }}">
-                    <div>
-                        <label for="pricing_adult_price" class="block text-xs font-semibold text-slate-600 mb-1">Adult price</label>
-                        <input type="number" step="1" min="0" name="pricing_settings[adult_price]" id="pricing_adult_price"
-                            value="{{ $pricing['adult_price'] ?? '' }}" placeholder="e.g. 28000" {{ $isFixedPriceMode ? 'disabled' : '' }}
-                            class="per-person-price-input w-full px-3 py-2 border border-slate-200 rounded-lg text-xs focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed">
-                    </div>
-
-                    <div>
-                        <label for="pricing_child_2_5_price" class="block text-xs font-semibold text-slate-600 mb-1">Child price (2-5y)</label>
-                        <input type="number" step="1" min="0" name="pricing_settings[child_2_5_price]" id="pricing_child_2_5_price"
-                            value="{{ $pricing['child_2_5_price'] ?? '' }}" placeholder="e.g. 12000" {{ $isFixedPriceMode ? 'disabled' : '' }}
-                            class="per-person-price-input w-full px-3 py-2 border border-slate-200 rounded-lg text-xs focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed">
-                    </div>
-
-                    <div>
-                        <label for="pricing_child_6_11_price" class="block text-xs font-semibold text-slate-600 mb-1">Child price (6-11y)</label>
-                        <input type="number" step="1" min="0" name="pricing_settings[child_6_11_price]" id="pricing_child_6_11_price"
-                            value="{{ $pricing['child_6_11_price'] ?? '' }}" placeholder="e.g. 20500" {{ $isFixedPriceMode ? 'disabled' : '' }}
-                            class="per-person-price-input w-full px-3 py-2 border border-slate-200 rounded-lg text-xs focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed">
-                    </div>
-
-                    <div>
-                        <label for="pricing_infant_price" class="block text-xs font-semibold text-slate-600 mb-1">Infant price</label>
-                        <input type="number" step="1" min="0" name="pricing_settings[infant_price]" id="pricing_infant_price"
-                            value="{{ $pricing['infant_price'] ?? '' }}" placeholder="e.g. 5000" {{ $isFixedPriceMode ? 'disabled' : '' }}
-                            class="per-person-price-input w-full px-3 py-2 border border-slate-200 rounded-lg text-xs focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed">
-                    </div>
-                </div>
-
-                {{-- Booking & Guest Name Requirement Toggles --}}
-                <div class="pt-4 border-t border-slate-100 space-y-3">
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                        @foreach ([
-                            ['key' => 'disable_adult_booking', 'label' => 'Disable adult booking'],
-                            ['key' => 'disable_child_booking', 'label' => 'Disable child booking'],
-                            ['key' => 'disable_infant_booking', 'label' => 'Disable infant booking'],
-                            ['key' => 'disable_adult_name_required', 'label' => 'Disable "Adult Name Required"'],
-                            ['key' => 'disable_children_name_required', 'label' => 'Disable "Children Name Required"'],
-                            ['key' => 'disable_infant_name_required', 'label' => 'Disable "Infant Name Required"'],
-                        ] as $toggleItem)
-                            @php $toggleChecked = !empty($pricing[$toggleItem['key']]); @endphp
-                            <label class="flex items-center justify-between gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50/60 hover:bg-slate-50 cursor-pointer transition">
-                                <span class="text-xs font-bold text-slate-700 leading-snug">{{ $toggleItem['label'] }}</span>
-                                <div class="relative inline-flex items-center shrink-0">
-                                    <input type="hidden" name="pricing_settings[{{ $toggleItem['key'] }}]" value="0">
-                                    <input type="checkbox" name="pricing_settings[{{ $toggleItem['key'] }}]" id="pricing_{{ $toggleItem['key'] }}" value="1"
-                                        {{ $toggleChecked ? 'checked' : '' }} class="sr-only peer">
-                                    <div class="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary"></div>
-                                </div>
-                            </label>
-                        @endforeach
-                    </div>
-                </div>
+                @include('admin.partials.pricing-tab', [
+                    'model' => $tour ?? null,
+                    'pricing' => $pricing,
+                ])
             </div>
 
-            {{-- TAB 4: HIGHLIGHTS, INCLUSIONS & EXCLUSIONS --}}
+            {{-- TAB 4: AVAILABILITY CALENDAR & DATE PRICING --}}
+            <div data-tour-panel="availability" class="tour-tab-panel space-y-5 {{ $initialTab === 'availability' ? '' : 'hidden' }}">
+                @include('admin.partials.availability-tab', [
+                    'model' => $tour ?? null,
+                    'defaultAdultPrice' => ($pricing['price_type'] ?? 'by_person') === 'fixed'
+                        ? ($pricing['fixed_price'] ?? ($tour->price ?? ''))
+                        : ($pricing['adult_price'] ?? ($tour->price ?? '')),
+                    'defaultChild2to5Price' => $pricing['child_2_5_price'] ?? '',
+                    'defaultChild6to11Price' => $pricing['child_6_11_price'] ?? '',
+                    'defaultInfantPrice' => $pricing['infant_price'] ?? '',
+                ])
+            </div>
+
+            {{-- TAB 5: HIGHLIGHTS, INCLUSIONS & EXCLUSIONS --}}
             @php
                 $featureEditors = [
                     [
@@ -822,6 +766,15 @@
                     </div>
                 </div>
 
+                <!-- Availability Overview -->
+                <div class="pt-4 border-t border-slate-100">
+                    <div class="flex items-center justify-between mb-2">
+                        <h5 class="text-xs font-bold uppercase tracking-wider text-slate-800">Calendar Availability</h5>
+                        <button type="button" onclick="goToTourTab('availability')" class="text-[11px] font-semibold text-primary hover:underline cursor-pointer">Edit Availability</button>
+                    </div>
+                    <div id="preview-availability-summary" class="text-xs text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-200/70">Default availability across all dates.</div>
+                </div>
+
                 <!-- Description -->
                 <div class="pt-4 border-t border-slate-100">
                     <div class="flex items-center justify-between mb-2">
@@ -977,7 +930,7 @@
 
 @push('scripts')
 <script>
-    const tourTabsOrder = ['general', 'location', 'pricing', 'features', 'itinerary', 'gallery', 'seo', 'preview'];
+    const tourTabsOrder = ['general', 'location', 'pricing', 'availability', 'features', 'itinerary', 'gallery', 'seo', 'preview'];
     let currentTourTab = @json($initialTab);
 
     let itineraryDayCounter = {{ count($itineraries) }};
@@ -1019,6 +972,7 @@
         } else if (tabKey === 'preview') {
             renderTourPreview();
         }
+        window.syncAdminTabQueryParam?.(tabKey);
     }
 
     const resolvedShortMapCache = {};
@@ -1266,6 +1220,7 @@
     function resolveErrorTab(fieldName) {
         if (['location', 'city', 'state', 'country', 'map_url'].includes(fieldName)) return 'location';
         if (fieldName.startsWith('pricing_settings')) return 'pricing';
+        if (fieldName === 'availability_json' || fieldName.startsWith('availability')) return 'availability';
         if (fieldName.startsWith('highlights') || fieldName.startsWith('inclusions') || fieldName.startsWith('exclusions')) return 'features';
         if (fieldName.startsWith('itinerary') || fieldName === 'important_note') return 'itinerary';
         if (fieldName.startsWith('images') || fieldName.startsWith('image_files') || fieldName === 'primary_image') return 'gallery';
@@ -1366,6 +1321,14 @@
                 const i = infantPriceVal !== '' ? `I: ₹${Number(infantPriceVal).toLocaleString('en-IN')}` : null;
                 ratesEl.textContent = [a, c1, c2, i].filter(Boolean).join(' • ') || 'Not specified';
             }
+        }
+
+        const availPreviewEl = document.getElementById('preview-availability-summary');
+        if (availPreviewEl && typeof window.getAvailabilitySummary === 'function') {
+            const s = window.getAvailabilitySummary();
+            availPreviewEl.textContent = s.total > 0
+                ? `${s.total} custom date(s) configured (${s.open} available, ${s.closed} unavailable).`
+                : 'Default availability across all dates.';
         }
 
         const previewDescEl = document.getElementById('preview-description');
@@ -2495,6 +2458,9 @@
                         }
                         methodInput.value = 'PUT';
                         syncSavedGallery(data.tour.images, data.tour.primary_image);
+                        if (data.tour.availability) {
+                            window.syncSavedAvailability?.(data.tour.availability);
+                        }
                         if (data.tour.seo) {
                             window.syncSavedSeoImages?.(data.tour.seo);
                         }
@@ -2525,19 +2491,6 @@
         }
 
         goToTourTab(currentTourTab);
-        toggleTourPricingMode();
     });
-
-    function toggleTourPricingMode() {
-        const mode = document.getElementById('pricing_price_type')?.value || 'by_person';
-        const isFixed = mode === 'fixed';
-        document.getElementById('fixed-price-wrap')?.classList.toggle('hidden', !isFixed);
-        document.getElementById('per-person-prices-wrap')?.classList.toggle('opacity-60', isFixed);
-
-        ['pricing_adult_price', 'pricing_child_2_5_price', 'pricing_child_6_11_price', 'pricing_infant_price'].forEach(function(id) {
-            const input = document.getElementById(id);
-            if (input) input.disabled = isFixed;
-        });
-    }
 </script>
 @endpush

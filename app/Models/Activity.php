@@ -19,6 +19,8 @@ class Activity extends Model
         'state',
         'country',
         'price',
+        'pricing_settings',
+        'availability',
         'duration',
         'cancellation_policy',
         'group_size',
@@ -84,6 +86,8 @@ class Activity extends Model
             'is_active' => 'boolean',
             'is_featured' => 'boolean',
             'seo' => 'array',
+            'pricing_settings' => 'array',
+            'availability' => 'array',
             'price' => 'decimal:2',
             'group_size' => 'integer',
         ];

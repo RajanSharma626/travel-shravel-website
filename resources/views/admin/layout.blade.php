@@ -219,6 +219,19 @@
     <!-- Reusable Custom Confirmation Modal -->
     @include('admin.partials.confirm-modal')
 
+    <script>
+        window.syncAdminTabQueryParam = function(tabKey) {
+            if (!tabKey) return;
+            try {
+                const url = new URL(window.location.href);
+                if (url.searchParams.get('tab') !== tabKey) {
+                    url.searchParams.set('tab', tabKey);
+                    window.history.replaceState({}, '', url.toString());
+                }
+            } catch (e) {}
+        };
+    </script>
+
     @stack('scripts')
 </body>
 </html>

@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Concerns\ManagesAvailability;
+use App\Http\Controllers\Concerns\ManagesPricingSettings;
 use App\Http\Controllers\Concerns\NormalizesSeoData;
 use App\Http\Controllers\Concerns\ResolvesGoogleMaps;
 use App\Http\Controllers\Controller;
@@ -12,6 +14,8 @@ use Illuminate\Support\Str;
 
 class AdminTourController extends Controller
 {
+    use ManagesAvailability;
+    use ManagesPricingSettings;
     use NormalizesSeoData;
     use ResolvesGoogleMaps;
     /**
@@ -68,6 +72,7 @@ class AdminTourController extends Controller
                     'images' => $tour->images ?? [],
                     'primary_image' => $tour->primary_image,
                     'pricing_settings' => $tour->pricing_settings ?? [],
+                    'availability' => $tour->availability ?? [],
                     'seo' => $tour->seo ?? [],
                 ],
                 'redirect_url' => $isFinal ? route('admin.tours.index') : null,
@@ -112,6 +117,7 @@ class AdminTourController extends Controller
                     'images' => $tour->images ?? [],
                     'primary_image' => $tour->primary_image,
                     'pricing_settings' => $tour->pricing_settings ?? [],
+                    'availability' => $tour->availability ?? [],
                     'seo' => $tour->seo ?? [],
                 ],
                 'redirect_url' => $isFinal ? route('admin.tours.index') : null,
@@ -176,24 +182,16 @@ class AdminTourController extends Controller
             'map_url' => 'nullable|string',
             'is_active' => 'nullable|boolean',
             'is_featured' => 'nullable|boolean',
-            'pricing_settings' => 'nullable|array',
-            'pricing_settings.price_type' => 'nullable|in:by_person,fixed',
-            'pricing_settings.fixed_price' => 'nullable|numeric|min:0',
-            'pricing_settings.adult_price' => 'nullable|numeric|min:0',
-            'pricing_settings.child_2_5_price' => 'nullable|numeric|min:0',
-            'pricing_settings.child_6_11_price' => 'nullable|numeric|min:0',
-            'pricing_settings.infant_price' => 'nullable|numeric|min:0',
-        ], $this->seoValidationRules()));
+        ], $this->pricingSettingsValidationRules(), $this->seoValidationRules(), $this->availabilityValidationRules()));
 
         // Ensure non-null column defaults during partial step saves
         $validated['title'] = $validated['title'] ?? $existingTour?->title ?? 'Untitled Tour Package';
-        $validated['pricing_settings'] = $this->extractNormalizedPricing($request, $existingTour);
-        $derivedPricingAmount = ($validated['pricing_settings']['price_type'] ?? 'by_person') === 'fixed'
-            ? ($validated['pricing_settings']['fixed_price'] ?? null)
-            : ($validated['pricing_settings']['adult_price'] ?? null);
-        $validated['price'] = $derivedPricingAmount !== null
-            ? (float) $derivedPricingAmount
-            : ($validated['price'] ?? $existingTour?->price ?? 0);
+        $validated['pricing_settings'] = $this->extractNormalizedPricingSettings($request, $existingTour?->pricing_settings);
+        $validated['price'] = $this->deriveBasePriceFromPricing(
+            $validated['pricing_settings'],
+            $validated['price'] ?? null,
+            $existingTour?->price ?? 0
+        );
         $validated['location'] = $validated['location'] ?? $existingTour?->location ?? '';
         $validated['country'] = $validated['country'] ?? $existingTour?->country ?? 'India';
         $validated['duration_days'] = $validated['duration_days'] ?? $existingTour?->duration_days ?? 1;
@@ -217,6 +215,7 @@ class AdminTourController extends Controller
         $importantNote = trim((string) ($validated['important_note'] ?? ''));
         $validated['important_note'] = $importantNote !== '' ? $importantNote : null;
         $validated['seo'] = $this->extractNormalizedSeo($request, 'tours/seo');
+        $validated['availability'] = $this->extractNormalizedAvailability($request, $existingTour?->availability);
 
         $primaryInputValue = $request->input('primary_image');
         if (!empty($primaryInputValue) && in_array($primaryInputValue, $validated['images'])) {
@@ -254,6 +253,7 @@ class AdminTourController extends Controller
             'general' => 'General information saved successfully.',
             'location' => 'Location details saved successfully.',
             'pricing' => 'Pricing settings saved successfully.',
+            'availability' => 'Availability settings saved successfully.',
             'features' => 'Highlights, inclusions & exclusions saved successfully.',
             'itinerary' => 'Day-by-day itinerary saved successfully.',
             'gallery' => 'Photo gallery saved successfully.',
@@ -323,30 +323,5 @@ class AdminTourController extends Controller
         $tour->delete();
 
         return redirect()->route('admin.tours.index')->with('success', 'Tour Package deleted successfully!');
-    }
-
-    private function extractNormalizedPricing(Request $request, ?Tour $existingTour = null): array
-    {
-        $raw = $request->input('pricing_settings', []);
-        if (!is_array($raw) || empty($raw)) {
-            return $existingTour?->pricing_settings ?? [];
-        }
-
-        $priceType = ($raw['price_type'] ?? 'by_person') === 'fixed' ? 'fixed' : 'by_person';
-
-        return [
-            'price_type' => $priceType,
-            'fixed_price' => isset($raw['fixed_price']) && $raw['fixed_price'] !== '' ? (float) $raw['fixed_price'] : null,
-            'adult_price' => isset($raw['adult_price']) && $raw['adult_price'] !== '' ? (float) $raw['adult_price'] : null,
-            'child_2_5_price' => isset($raw['child_2_5_price']) && $raw['child_2_5_price'] !== '' ? (float) $raw['child_2_5_price'] : null,
-            'child_6_11_price' => isset($raw['child_6_11_price']) && $raw['child_6_11_price'] !== '' ? (float) $raw['child_6_11_price'] : null,
-            'infant_price' => isset($raw['infant_price']) && $raw['infant_price'] !== '' ? (float) $raw['infant_price'] : null,
-            'disable_adult_booking' => filter_var($raw['disable_adult_booking'] ?? false, FILTER_VALIDATE_BOOLEAN),
-            'disable_child_booking' => filter_var($raw['disable_child_booking'] ?? false, FILTER_VALIDATE_BOOLEAN),
-            'disable_infant_booking' => filter_var($raw['disable_infant_booking'] ?? false, FILTER_VALIDATE_BOOLEAN),
-            'disable_adult_name_required' => filter_var($raw['disable_adult_name_required'] ?? false, FILTER_VALIDATE_BOOLEAN),
-            'disable_children_name_required' => filter_var($raw['disable_children_name_required'] ?? false, FILTER_VALIDATE_BOOLEAN),
-            'disable_infant_name_required' => filter_var($raw['disable_infant_name_required'] ?? false, FILTER_VALIDATE_BOOLEAN),
-        ];
     }
 }

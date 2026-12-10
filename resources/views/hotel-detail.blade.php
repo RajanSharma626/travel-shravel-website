@@ -391,12 +391,19 @@
                 <div class="lg:w-1/3">
                     <div class="sticky top-28 space-y-8">
                         
+                        @php
+                            $hotelPricing = is_array($hotel->pricing_settings ?? null) ? $hotel->pricing_settings : [];
+                            $hotelPriceType = ($hotelPricing['price_type'] ?? 'fixed') === 'by_person' ? 'by_person' : 'fixed';
+                            $disableAdultBooking = !empty($hotelPricing['disable_adult_booking']);
+                            $disableChildBooking = !empty($hotelPricing['disable_child_booking']);
+                            $disableInfantBooking = !empty($hotelPricing['disable_infant_booking']);
+                        @endphp
                         {{-- Premium Booking/Inquiry Widget --}}
                         <div class="bg-white rounded-xl border border-gray-100 overflow-hidden shadow-sm" id="booking-widget">
                             {{-- Price Header --}}
                             <div class="bg-navy p-6 text-white">
-                                <p class="text-[13px] opacity-80 mb-1">from <span class="text-2xl font-semibold ml-1" id="widget-rate-display">₹{{ number_format($hotel->price, 2) }}</span> /night</p>
-                                <p class="text-xs text-slate-300" id="selected-room-indicator">Standard Room Rate</p>
+                                <p class="text-[13px] opacity-80 mb-1">from <span class="text-2xl font-semibold ml-1" id="widget-rate-display">₹{{ number_format($hotel->price, 2) }}</span> {{ $hotelPriceType === 'by_person' ? '/person /night' : '/night' }}</p>
+                                <p class="text-xs text-slate-300" id="selected-room-indicator">{{ $hotelPriceType === 'by_person' ? 'Per-Person Pricing' : 'Standard Room Rate' }}</p>
                             </div>
 
                             {{-- Tab Switcher --}}
@@ -420,6 +427,9 @@
                                         <input type="date" id="checkout-picker" class="absolute inset-0 opacity-0 cursor-pointer" onchange="updateDate('checkout', this.value)">
                                     </div>
                                 </div>
+                                <div id="hotel-date-availability-alert" class="hidden px-4 py-2 bg-rose-50 border-b border-rose-200 text-rose-700 text-xs font-semibold text-center">
+                                    Unavailable for selected date(s)
+                                </div>
 
                                 {{-- Counters --}}
                                 <div class="p-6 space-y-6 border-b border-gray-100">
@@ -429,11 +439,12 @@
                                             <p class="text-sm font-semibold text-gray-900">Rooms</p>
                                         </div>
                                         <div class="flex items-center gap-6">
-                                            <button onclick="changeCount('room', -1)" class="text-gray-400 hover:text-navy"><i class="fa-solid fa-minus text-xs"></i></button>
+                                            <button type="button" onclick="changeCount('room', -1)" class="text-gray-400 hover:text-navy"><i class="fa-solid fa-minus text-xs"></i></button>
                                             <span id="count-room" class="text-[15px] text-navy font-semibold min-w-[12px] text-center">1</span>
-                                            <button onclick="changeCount('room', 1)" class="text-gray-400 hover:text-navy"><i class="fa-solid fa-plus text-xs"></i></button>
+                                            <button type="button" onclick="changeCount('room', 1)" class="text-gray-400 hover:text-navy"><i class="fa-solid fa-plus text-xs"></i></button>
                                         </div>
                                     </div>
+                                    @if(!$disableAdultBooking)
                                     {{-- Adults --}}
                                     <div class="flex justify-between items-center">
                                         <div>
@@ -441,23 +452,52 @@
                                             <p class="text-[11px] text-gray-400">12 years and above</p>
                                         </div>
                                         <div class="flex items-center gap-6">
-                                            <button onclick="changeCount('adult', -1)" class="text-gray-400 hover:text-navy"><i class="fa-solid fa-minus text-xs"></i></button>
+                                            <button type="button" onclick="changeCount('adult', -1)" class="text-gray-400 hover:text-navy"><i class="fa-solid fa-minus text-xs"></i></button>
                                             <span id="count-adult" class="text-[15px] text-navy font-semibold min-w-[12px] text-center">2</span>
-                                            <button onclick="changeCount('adult', 1)" class="text-gray-400 hover:text-navy"><i class="fa-solid fa-plus text-xs"></i></button>
+                                            <button type="button" onclick="changeCount('adult', 1)" class="text-gray-400 hover:text-navy"><i class="fa-solid fa-plus text-xs"></i></button>
                                         </div>
                                     </div>
-                                    {{-- Children --}}
+                                    @endif
+                                    @if(!$disableChildBooking)
+                                    {{-- Children (2-5y) --}}
                                     <div class="flex justify-between items-center">
                                         <div>
-                                            <p class="text-sm font-semibold text-gray-900">Children</p>
-                                            <p class="text-[11px] text-gray-400">0 - 11 years</p>
+                                            <p class="text-sm font-semibold text-gray-900">Children (2-5y)</p>
+                                            <p class="text-[11px] text-gray-400">2 - 5 years</p>
                                         </div>
                                         <div class="flex items-center gap-6">
-                                            <button onclick="changeCount('child', -1)" class="text-gray-400 hover:text-navy"><i class="fa-solid fa-minus text-xs"></i></button>
-                                            <span id="count-child" class="text-[15px] text-navy font-semibold min-w-[12px] text-center">0</span>
-                                            <button onclick="changeCount('child', 1)" class="text-gray-400 hover:text-navy"><i class="fa-solid fa-plus text-xs"></i></button>
+                                            <button type="button" onclick="changeCount('child-2-5', -1)" class="text-gray-400 hover:text-navy"><i class="fa-solid fa-minus text-xs"></i></button>
+                                            <span id="count-child-2-5" class="text-[15px] text-navy font-semibold min-w-[12px] text-center">0</span>
+                                            <button type="button" onclick="changeCount('child-2-5', 1)" class="text-gray-400 hover:text-navy"><i class="fa-solid fa-plus text-xs"></i></button>
                                         </div>
                                     </div>
+                                    {{-- Children (6-11y) --}}
+                                    <div class="flex justify-between items-center">
+                                        <div>
+                                            <p class="text-sm font-semibold text-gray-900">Children (6-11y)</p>
+                                            <p class="text-[11px] text-gray-400">6 - 11 years</p>
+                                        </div>
+                                        <div class="flex items-center gap-6">
+                                            <button type="button" onclick="changeCount('child-6-11', -1)" class="text-gray-400 hover:text-navy"><i class="fa-solid fa-minus text-xs"></i></button>
+                                            <span id="count-child-6-11" class="text-[15px] text-navy font-semibold min-w-[12px] text-center">0</span>
+                                            <button type="button" onclick="changeCount('child-6-11', 1)" class="text-gray-400 hover:text-navy"><i class="fa-solid fa-plus text-xs"></i></button>
+                                        </div>
+                                    </div>
+                                    @endif
+                                    @if(!$disableInfantBooking)
+                                    {{-- Infants --}}
+                                    <div class="flex justify-between items-center">
+                                        <div>
+                                            <p class="text-sm font-semibold text-gray-900">Infants</p>
+                                            <p class="text-[11px] text-gray-400">Below 2 years</p>
+                                        </div>
+                                        <div class="flex items-center gap-6">
+                                            <button type="button" onclick="changeCount('infant', -1)" class="text-gray-400 hover:text-navy"><i class="fa-solid fa-minus text-xs"></i></button>
+                                            <span id="count-infant" class="text-[15px] text-navy font-semibold min-w-[12px] text-center">0</span>
+                                            <button type="button" onclick="changeCount('infant', 1)" class="text-gray-400 hover:text-navy"><i class="fa-solid fa-plus text-xs"></i></button>
+                                        </div>
+                                    </div>
+                                    @endif
                                 </div>
 
                                 {{-- Summary & Total --}}
@@ -478,7 +518,7 @@
 
                                 {{-- Book Submit --}}
                                 <div class="p-6 pb-2">
-                                    <button class="w-full py-3 bg-navy text-white font-semibold rounded-lg shadow-lg hover:bg-navy/90 transition-all uppercase tracking-wider active:scale-95">
+                                    <button type="button" id="hotel-book-submit-btn" class="w-full py-3 bg-navy text-white font-semibold rounded-lg shadow-lg hover:bg-navy/90 disabled:opacity-50 disabled:cursor-not-allowed transition-all uppercase tracking-wider active:scale-95">
                                         BOOK NOW
                                     </button>
                                 </div>
@@ -804,12 +844,101 @@
             return 1;
         }
 
+        const hotelAvailabilityMap = @json($hotel->availability ?? []);
+        const hotelPricingSettings = @json($hotel->pricing_settings ?? []);
+        const isByPersonHotelPricing = (hotelPricingSettings && hotelPricingSettings.price_type === 'by_person');
+        let customRoomSelected = false;
+
+        function getNightRateForDate(ymd, fallbackRate) {
+            const entry = ymd && hotelAvailabilityMap && !Array.isArray(hotelAvailabilityMap)
+                ? (hotelAvailabilityMap[ymd] || null)
+                : null;
+            const defaultAdult = (hotelPricingSettings && hotelPricingSettings.adult_price !== null && hotelPricingSettings.adult_price !== undefined && hotelPricingSettings.adult_price !== '')
+                ? parseFloat(hotelPricingSettings.adult_price)
+                : fallbackRate;
+            const defaultChild2to5 = (hotelPricingSettings && hotelPricingSettings.child_2_5_price !== null && hotelPricingSettings.child_2_5_price !== undefined && hotelPricingSettings.child_2_5_price !== '')
+                ? parseFloat(hotelPricingSettings.child_2_5_price)
+                : 0;
+            const defaultChild6to11 = (hotelPricingSettings && hotelPricingSettings.child_6_11_price !== null && hotelPricingSettings.child_6_11_price !== undefined && hotelPricingSettings.child_6_11_price !== '')
+                ? parseFloat(hotelPricingSettings.child_6_11_price)
+                : 0;
+            const defaultInfant = (hotelPricingSettings && hotelPricingSettings.infant_price !== null && hotelPricingSettings.infant_price !== undefined && hotelPricingSettings.infant_price !== '')
+                ? parseFloat(hotelPricingSettings.infant_price)
+                : 0;
+
+            if (!entry) {
+                return {
+                    available: true,
+                    rate: fallbackRate,
+                    adultRate: defaultAdult,
+                    child2to5Rate: defaultChild2to5,
+                    child6to11Rate: defaultChild6to11,
+                    infantRate: defaultInfant,
+                };
+            }
+
+            const adultOverride = entry.adult_price !== null && entry.adult_price !== undefined && entry.adult_price !== '' ? parseFloat(entry.adult_price) : null;
+            const c25OverrideRaw = entry.child_2_5_price ?? entry.child_price ?? null;
+            const c25Override = c25OverrideRaw !== null && c25OverrideRaw !== undefined && c25OverrideRaw !== '' ? parseFloat(c25OverrideRaw) : null;
+            const c611Override = entry.child_6_11_price !== null && entry.child_6_11_price !== undefined && entry.child_6_11_price !== '' ? parseFloat(entry.child_6_11_price) : null;
+            const infantOverride = entry.infant_price !== null && entry.infant_price !== undefined && entry.infant_price !== '' ? parseFloat(entry.infant_price) : null;
+
+            return {
+                available: entry.is_available !== false,
+                rate: adultOverride !== null ? adultOverride : fallbackRate,
+                adultRate: adultOverride !== null ? adultOverride : defaultAdult,
+                child2to5Rate: c25Override !== null ? c25Override : defaultChild2to5,
+                child6to11Rate: c611Override !== null ? c611Override : defaultChild6to11,
+                infantRate: infantOverride !== null ? infantOverride : defaultInfant,
+            };
+        }
+
         function recalculateBooking() {
             const roomCountEl = document.getElementById('count-room');
-            const rooms = parseInt(roomCountEl ? roomCountEl.innerText : 1) || 1;
+            const rooms = parseInt(roomCountEl ? roomCountEl.innerText : 1, 10) || 1;
+            const adults = parseInt(document.getElementById('count-adult')?.innerText ?? '0', 10) || 0;
+            const children2to5 = parseInt(document.getElementById('count-child-2-5')?.innerText ?? '0', 10) || 0;
+            const children6to11 = parseInt(document.getElementById('count-child-6-11')?.innerText ?? '0', 10) || 0;
+            const infants = parseInt(document.getElementById('count-infant')?.innerText ?? '0', 10) || 0;
             const nights = getSelectedNights();
+            const usePersonMode = isByPersonHotelPricing && !customRoomSelected;
 
-            const subtotal = activeRoomRate * nights * rooms;
+            const checkinInput = document.getElementById('checkin-picker');
+            let nightsUnavailable = false;
+            let subtotal = 0;
+
+            if (checkinInput && checkinInput.value) {
+                const start = new Date(checkinInput.value + 'T00:00:00');
+                for (let n = 0; n < nights; n++) {
+                    const cursor = new Date(start);
+                    cursor.setDate(cursor.getDate() + n);
+                    const y = cursor.getFullYear();
+                    const m = String(cursor.getMonth() + 1).padStart(2, '0');
+                    const d = String(cursor.getDate()).padStart(2, '0');
+                    const ymd = `${y}-${m}-${d}`;
+                    const dayInfo = getNightRateForDate(ymd, activeRoomRate);
+                    if (!dayInfo.available) nightsUnavailable = true;
+                    if (usePersonMode) {
+                        subtotal += (adults * dayInfo.adultRate) + (children2to5 * dayInfo.child2to5Rate) + (children6to11 * dayInfo.child6to11Rate) + (infants * dayInfo.infantRate);
+                    } else {
+                        subtotal += dayInfo.rate * rooms;
+                    }
+                }
+            } else if (usePersonMode) {
+                const baseInfo = getNightRateForDate('', activeRoomRate);
+                subtotal = nights * ((adults * baseInfo.adultRate) + (children2to5 * baseInfo.child2to5Rate) + (children6to11 * baseInfo.child6to11Rate) + (infants * baseInfo.infantRate));
+            } else {
+                subtotal = activeRoomRate * nights * rooms;
+            }
+
+            const availAlert = document.getElementById('hotel-date-availability-alert');
+            const bookBtn = document.getElementById('hotel-book-submit-btn');
+            if (availAlert) availAlert.classList.toggle('hidden', !nightsUnavailable);
+            if (bookBtn) {
+                bookBtn.disabled = nightsUnavailable;
+                bookBtn.innerText = nightsUnavailable ? 'UNAVAILABLE ON SELECTED DATES' : 'BOOK NOW';
+            }
+
             const taxes = subtotal * 0.18;
             const total = subtotal + taxes;
 
@@ -818,13 +947,22 @@
             const taxesEl = document.getElementById('calc-taxes');
             const totalEl = document.getElementById('calc-total');
 
-            if (breakdownEl) breakdownEl.innerText = `${formatCurrency(activeRoomRate)} x ${nights} ${nights === 1 ? 'night' : 'nights'} x ${rooms} ${rooms === 1 ? 'room' : 'rooms'}`;
+            if (breakdownEl) {
+                if (usePersonMode) {
+                    const totalGuests = adults + children2to5 + children6to11 + infants;
+                    breakdownEl.innerText = `${totalGuests} ${totalGuests === 1 ? 'guest' : 'guests'} x ${nights} ${nights === 1 ? 'night' : 'nights'}`;
+                } else {
+                    const avgNightRate = nights > 0 ? (subtotal / (nights * rooms)) : activeRoomRate;
+                    breakdownEl.innerText = `${formatCurrency(avgNightRate)} x ${nights} ${nights === 1 ? 'night' : 'nights'} x ${rooms} ${rooms === 1 ? 'room' : 'rooms'}`;
+                }
+            }
             if (subtotalEl) subtotalEl.innerText = formatCurrency(subtotal);
             if (taxesEl) taxesEl.innerText = formatCurrency(taxes);
             if (totalEl) totalEl.innerText = formatCurrency(total);
         }
 
         function selectRoom(index, roomName, price) {
+            customRoomSelected = true;
             activeRoomRate = parseFloat(price);
             activeRoomTitle = roomName;
 
@@ -898,14 +1036,12 @@
         function changeCount(type, delta) {
             const el = document.getElementById(`count-${type}`);
             if (!el) return;
-            let val = parseInt(el.innerText) || 0;
-            let min = (type === 'child') ? 0 : 1;
+            let val = parseInt(el.innerText, 10) || 0;
+            let min = (type === 'room' || type === 'adult') ? 1 : 0;
             val = Math.max(min, val + delta);
             el.innerText = val;
 
-            if (type === 'room') {
-                recalculateBooking();
-            }
+            recalculateBooking();
         }
 
         function formatDateDisplay(d) {

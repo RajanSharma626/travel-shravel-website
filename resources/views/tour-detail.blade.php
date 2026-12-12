@@ -275,6 +275,51 @@
                         @endif
                     </div>
 
+                    {{-- Flight Details --}}
+                    @if(!empty($tour->has_flights))
+                    <div>
+                        <h2 class="text-2xl font-semibold text-navy mb-6 flex items-center gap-3">
+                            <span class="w-2 h-8 bg-[#0A4C95] rounded-full"></span>
+                            Flight Details
+                        </h2>
+                        @if(!empty($tour->flight_details) && is_array($tour->flight_details))
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                @foreach($tour->flight_details as $flight)
+                                    <div class="bg-gray-50 border border-gray-100 rounded-2xl p-5 space-y-2">
+                                        <div class="flex items-center justify-between gap-2">
+                                            <span class="font-semibold text-navy flex items-center gap-2 text-sm">
+                                                <i class="fa-solid fa-plane-departure text-[#0A4C95]"></i>
+                                                {{ $flight['airline'] ?: 'Flight Included' }}
+                                            </span>
+                                            @if(!empty($flight['flight_number']))
+                                                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-blue-50 text-[#0A4C95] border border-blue-100">{{ $flight['flight_number'] }}</span>
+                                            @endif
+                                        </div>
+                                        @if(!empty($flight['from']) || !empty($flight['to']))
+                                            <p class="text-sm font-medium text-gray-700">
+                                                {{ $flight['from'] ?? '' }} @if(!empty($flight['from']) && !empty($flight['to'])) → @endif {{ $flight['to'] ?? '' }}
+                                            </p>
+                                        @endif
+                                        @if(!empty($flight['departure_time']) || !empty($flight['arrival_time']))
+                                            <p class="text-xs text-gray-500">
+                                                {{ $flight['departure_time'] ?? '' }} @if(!empty($flight['departure_time']) && !empty($flight['arrival_time'])) – @endif {{ $flight['arrival_time'] ?? '' }}
+                                            </p>
+                                        @endif
+                                        @if(!empty($flight['baggage']))
+                                            <p class="text-xs text-[#0A4C95] font-medium">{{ $flight['baggage'] }}</p>
+                                        @endif
+                                    </div>
+                                @endforeach
+                            </div>
+                        @else
+                            <div class="bg-blue-50/70 border border-blue-100 rounded-2xl p-4 text-sm text-navy font-medium flex items-center gap-2.5">
+                                <i class="fa-solid fa-plane-departure text-[#0A4C95]"></i>
+                                <span>Flights are included in this tour package.</span>
+                            </div>
+                        @endif
+                    </div>
+                    @endif
+
                 </div>
 
                 {{-- Right Column (Sidebar Widget) --}}
@@ -297,6 +342,9 @@
                             $disableAdult = !empty($pricing['disable_adult_booking']);
                             $disableChild = !empty($pricing['disable_child_booking']);
                             $disableInfant = !empty($pricing['disable_infant_booking']);
+                            $earlyBookingDays = max(0, (int) ($tour->early_booking_days ?? 0));
+                            $minBookingDateYmd = date('Y-m-d', strtotime('+' . $earlyBookingDays . ' days'));
+                            $defaultBookingDisplayDate = date('d/m/Y', strtotime('+' . $earlyBookingDays . ' days'));
                             $tourAvailability = is_array($tour->availability ?? null) ? $tour->availability : [];
                             $clientPricingConfig = [
                                 'price_type' => $priceType,
@@ -322,17 +370,23 @@
                             {{-- Book Tab Content --}}
                             <div id="content-book" class="space-y-0">
                                 {{-- Date Selector --}}
-                                <div class="p-6 border-b border-gray-100 cursor-pointer group relative" onclick="document.getElementById('travel-date-picker').showPicker()">
+                                <div class="p-6 border-b border-gray-100 cursor-pointer group relative" onclick="toggleBookingCalendar()">
                                     <div class="flex justify-between items-center">
                                         <div>
-                                            <p class="text-sm font-semibold text-gray-900 mb-1">Date</p>
-                                            <p id="display-date" class="text-[15px] text-navy">14/04/2026</p>
+                                            <p class="text-sm font-semibold text-gray-900 mb-1">Date <span class="text-rose-500">*</span></p>
+                                            <p id="display-date" class="text-[15px] text-navy">{{ $defaultBookingDisplayDate }}</p>
+                                            @if ($earlyBookingDays > 0)
+                                                <p class="text-[11px] text-[#0A4C95] font-medium mt-0.5">Book at least {{ $earlyBookingDays }} {{ Str::plural('day', $earlyBookingDays) }} in advance</p>
+                                            @endif
                                             <span id="tour-date-availability-badge" class="hidden inline-block mt-1 px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold">Unavailable on selected date</span>
                                         </div>
-                                        <i class="fa-solid fa-chevron-down text-xs text-gray-400"></i>
+                                        <i id="bcal-toggle-chevron" class="fa-solid fa-chevron-down text-xs text-gray-400 rotate-180 transition-transform duration-200"></i>
                                     </div>
-                                    <input type="date" id="travel-date-picker" class="absolute inset-0 opacity-0 cursor-pointer pointer-events-none" onchange="updateDate(this.value)">
+                                    <input type="date" id="travel-date-picker" min="{{ $minBookingDateYmd }}" value="{{ $minBookingDateYmd }}" class="hidden" onchange="updateDate(this.value)">
                                 </div>
+
+                                {{-- Interactive Availability & Pricing Calendar --}}
+                                @include('partials.booking-calendar', ['module' => 'tours'])
 
                                 {{-- Counters --}}
                                 @if (!$disableAdult || !$disableChild || !$disableInfant)
@@ -341,12 +395,12 @@
                                     {{-- Adults --}}
                                     <div class="flex justify-between items-center">
                                         <div>
-                                            <p class="text-sm font-semibold text-gray-900">Adults</p>
-                                            <p class="text-[11px] text-gray-400">12 years and above @if($priceType === 'by_person' && $adultPrice > 0) · ₹{{ number_format($adultPrice, 0) }} @endif</p>
+                                            <p class="text-sm font-semibold text-gray-900">Adults <span class="text-rose-500">*</span></p>
+                                            <p id="sublabel-adult" class="text-[11px] text-gray-400">12 years and above @if($priceType === 'by_person' && $adultPrice > 0) · ₹{{ number_format($adultPrice, 0) }} @endif</p>
                                         </div>
                                         <div class="flex items-center gap-6">
                                             <button type="button" onclick="changeCount('adult', -1)" class="text-gray-400 hover:text-navy"><i class="fa-solid fa-minus text-xs"></i></button>
-                                            <span id="count-adult" class="text-[15px] text-navy font-semibold min-w-[12px] text-center">2</span>
+                                            <span id="count-adult" class="text-[15px] text-navy font-semibold min-w-[12px] text-center">1</span>
                                             <button type="button" onclick="changeCount('adult', 1)" class="text-gray-400 hover:text-navy"><i class="fa-solid fa-plus text-xs"></i></button>
                                         </div>
                                     </div>
@@ -356,7 +410,7 @@
                                     <div class="flex justify-between items-center">
                                         <div>
                                             <p class="text-sm font-semibold text-gray-900">Children (2-5y)</p>
-                                            <p class="text-[11px] text-gray-400">2 - 5 years @if($priceType === 'by_person' && $child2to5Price > 0) · ₹{{ number_format($child2to5Price, 0) }} @endif</p>
+                                            <p id="sublabel-child-2-5" class="text-[11px] text-gray-400">2 - 5 years @if($priceType === 'by_person' && $child2to5Price > 0) · ₹{{ number_format($child2to5Price, 0) }} @endif</p>
                                         </div>
                                         <div class="flex items-center gap-6">
                                             <button type="button" onclick="changeCount('child-2-5', -1)" class="text-gray-400 hover:text-navy"><i class="fa-solid fa-minus text-xs"></i></button>
@@ -368,7 +422,7 @@
                                     <div class="flex justify-between items-center">
                                         <div>
                                             <p class="text-sm font-semibold text-gray-900">Children (6-11y)</p>
-                                            <p class="text-[11px] text-gray-400">6 - 11 years @if($priceType === 'by_person' && $child6to11Price > 0) · ₹{{ number_format($child6to11Price, 0) }} @endif</p>
+                                            <p id="sublabel-child-6-11" class="text-[11px] text-gray-400">6 - 11 years @if($priceType === 'by_person' && $child6to11Price > 0) · ₹{{ number_format($child6to11Price, 0) }} @endif</p>
                                         </div>
                                         <div class="flex items-center gap-6">
                                             <button type="button" onclick="changeCount('child-6-11', -1)" class="text-gray-400 hover:text-navy"><i class="fa-solid fa-minus text-xs"></i></button>
@@ -382,7 +436,7 @@
                                     <div class="flex justify-between items-center">
                                         <div>
                                             <p class="text-sm font-semibold text-gray-900">Infant</p>
-                                            <p class="text-[11px] text-gray-400">&lt; 2 years @if($priceType === 'by_person' && $infantPrice > 0) · ₹{{ number_format($infantPrice, 0) }} @endif</p>
+                                            <p id="sublabel-infant" class="text-[11px] text-gray-400">&lt; 2 years @if($priceType === 'by_person' && $infantPrice > 0) · ₹{{ number_format($infantPrice, 0) }} @endif</p>
                                         </div>
                                         <div class="flex items-center gap-6">
                                             <button type="button" onclick="changeCount('infant', -1)" class="text-gray-400 hover:text-navy"><i class="fa-solid fa-minus text-xs"></i></button>
@@ -394,64 +448,51 @@
                                 </div>
                                 @endif
 
-                                {{-- Guest Names --}}
-                                <div class="p-6 bg-gray-50/50 space-y-4">
-                                    <p class="text-[13px] font-semibold text-gray-700">Guest Name {{ empty($pricing['disable_adult_name_required']) ? '*' : '(Optional)' }}</p>
-                                    <div class="flex items-center gap-4">
-                                        <span class="text-sm text-gray-700 border-b border-gray-200 pb-1 w-8">Mr</span>
-                                        <input type="text" placeholder="Guest name" class="flex-1 bg-transparent border-b border-gray-200 focus:border-navy outline-none py-1 text-sm text-gray-600 placeholder:text-gray-300 transition-colors">
-                                    </div>
-                                    <div class="flex items-center gap-4">
-                                        <span class="text-sm text-gray-700 border-b border-gray-200 pb-1 w-8">Mr</span>
-                                        <input type="text" placeholder="Guest name" class="flex-1 bg-transparent border-b border-gray-200 focus:border-navy outline-none py-1 text-sm text-gray-600 placeholder:text-gray-300 transition-colors">
-                                    </div>
-                                </div>
-
                                 @if (!empty($pricing))
-                                <div class="px-6 py-4 border-t border-gray-100 flex items-center justify-between text-xs bg-white">
-                                    <span class="text-gray-500 font-semibold block">Estimated Total</span>
-                                    <span id="booking-estimated-total" class="text-base font-bold text-navy">₹{{ number_format($displayBasePrice, 2) }}</span>
+                                <div class="px-6 py-4 bg-white space-y-2.5">
+                                    <div id="tour-price-breakdown" class="hidden space-y-1.5 pb-2.5 border-b border-gray-100 text-xs"></div>
+                                    <div class="flex items-center justify-between text-xs">
+                                        <span class="text-gray-500 font-semibold block">Estimated Total</span>
+                                        <span id="booking-estimated-total" class="text-base font-bold text-navy">₹{{ number_format($displayBasePrice, 2) }}</span>
+                                    </div>
                                 </div>
                                 @endif
 
                                 {{-- Book Submit --}}
-                                <div class="p-6 pb-2">
-                                    <button type="button" id="tour-book-submit-btn" class="w-full py-3 bg-navy text-white font-semibold rounded-lg shadow-lg hover:bg-navy/90 disabled:opacity-50 disabled:cursor-not-allowed transition-all uppercase tracking-wider active:scale-95">
+                                <div class="p-6 pb-2 space-y-2.5">
+                                    <div id="tour-booking-validation-alert" class="hidden p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium text-center"></div>
+                                    <button type="button" id="tour-book-submit-btn" onclick="openTourBookingConfirm()" class="w-full py-3 bg-navy text-white font-semibold rounded-lg shadow-lg hover:bg-navy/90 disabled:opacity-50 disabled:cursor-not-allowed transition-all uppercase tracking-wider active:scale-95 cursor-pointer">
                                         BOOK NOW
                                     </button>
                                 </div>
                             </div>
 
                             {{-- Inquiry Tab Content --}}
-                            <div id="content-inquiry" class="hidden p-8 space-y-6">
-                                <div class="space-y-4">
-                                    <div class="relative">
-                                        <p class="text-[11px] text-gray-400 mb-1">Name *</p>
-                                        <input type="text" class="w-full bg-transparent border-b border-gray-200 focus:border-[#0A4C95] outline-none py-2 text-[15px] text-gray-700">
-                                    </div>
-                                    <div class="relative">
-                                        <p class="text-[11px] text-gray-400 mb-1">Email *</p>
-                                        <input type="email" class="w-full bg-transparent border-b border-gray-200 focus:border-[#0A4C95] outline-none py-2 text-[15px] text-gray-700">
-                                    </div>
-                                    <div class="relative">
-                                        <p class="text-[11px] text-gray-400 mb-1">Phone *</p>
-                                        <input type="tel" class="w-full bg-transparent border-b border-gray-200 focus:border-[#0A4C95] outline-none py-2 text-[15px] text-gray-700">
-                                    </div>
-                                    <div class="relative">
-                                        <p class="text-[11px] text-gray-400 mb-1">Note *</p>
-                                        <textarea rows="1" class="w-full bg-transparent border-b border-gray-200 focus:border-[#0A4C95] outline-none py-2 text-[15px] text-gray-700 resize-none"></textarea>
-                                    </div>
-                                </div>
-                                <div class="flex justify-center pt-4">
-                                    <button class="w-full py-3 bg-[#0A4C95] hover:bg-[#083B77] text-white font-semibold rounded-xl shadow-lg shadow-[#0A4C95]/20 transition-all uppercase tracking-widest active:scale-95">
-                                        SEND
-                                    </button>
-                                </div>
-                            </div>
+                            @include('partials.inquiry-tab', ['module' => 'tours', 'slug' => $tour->slug])
                             
                             {{-- Bottom Aesthetic Bar --}}
                             <div class="h-1 bg-[#0A4C95]"></div>
                         </div>
+
+                        @if(!empty($tour->brochure_pdf))
+                        {{-- Tour Brochure PDF Download Card --}}
+                        <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 space-y-4">
+                            <div class="flex items-start gap-3.5">
+                                <div class="w-11 h-11 rounded-xl bg-rose-50 text-rose-600 border border-rose-100 flex items-center justify-center shrink-0">
+                                    <i class="fa-solid fa-file-pdf text-lg"></i>
+                                </div>
+                                <div>
+                                    <h4 class="text-sm font-bold text-navy">Tour Brochure &amp; Itinerary (PDF)</h4>
+                                    <p class="text-xs text-gray-500 mt-0.5 leading-relaxed">Get the complete day-wise itinerary &amp; package details in PDF format.</p>
+                                </div>
+                            </div>
+                            <button type="button" onclick="openBrochureLeadModal()"
+                                class="w-full py-3 px-4 bg-[#0A4C95] hover:bg-[#083B77] text-white text-xs font-bold uppercase tracking-wider rounded-xl shadow-md shadow-[#0A4C95]/20 transition flex items-center justify-center gap-2 cursor-pointer">
+                                <i class="fa-solid fa-download text-xs"></i>
+                                <span>Download Brochure (PDF)</span>
+                            </button>
+                        </div>
+                        @endif
 
                         {{-- Why Choose Us --}}
                         <div class="bg-gray-50 rounded-[40px] p-8 border border-gray-100 border-dashed">
@@ -635,13 +676,13 @@
                     ['Ladakh Expedition', '6 Days', '$850', 'https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=600&q=80', 'Ladakh, India'], 
                     ['Goa Sun & Sand', '4 Days', '$420', 'https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?auto=format&fit=crop&w=600&q=80', 'Goa, India'], 
                     ['Kerala Backwaters', '5 Days', '$590', 'https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?auto=format&fit=crop&w=600&q=80', 'Kerala, India']
-                ] as $tour)
+                ] as $sampleTour)
                     <x-tour-card 
-                        :title="$tour[0]"
-                        :duration="$tour[1]"
-                        :price="$tour[2]"
-                        :image="$tour[3]"
-                        :location="$tour[4]"
+                        :title="$sampleTour[0]"
+                        :duration="$sampleTour[1]"
+                        :price="$sampleTour[2]"
+                        :image="$sampleTour[3]"
+                        :location="$sampleTour[4]"
                     />
                 @endforeach
             </div>
@@ -776,10 +817,22 @@
         const tourPricingConfig = @json($clientPricingConfig ?? []);
         const tourAvailabilityMap = @json($tourAvailability ?? []);
         const tourFallbackPrice = {{ (float) $tourFallbackPrice }};
-        let selectedTourYmd = '';
+        let selectedTourYmd = @json($minBookingDateYmd ?? '');
+
+        function updatePassengerSublabel(id, baseText, unitRate) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            if (unitRate <= 0) {
+                el.innerHTML = baseText;
+                return;
+            }
+            const unitStr = '₹' + unitRate.toLocaleString('en-IN', { maximumFractionDigits: 0 });
+            el.innerHTML = `${baseText} · ${unitStr}`;
+        }
 
         function recalculateTourEstimate() {
             const totalEl = document.getElementById('booking-estimated-total');
+            const breakdownEl = document.getElementById('tour-price-breakdown');
             const dateBadge = document.getElementById('tour-date-availability-badge');
             const bookBtn = document.getElementById('tour-book-submit-btn');
 
@@ -806,12 +859,46 @@
             if (priceType === 'fixed') {
                 const overrideFixed = dayOverride && dayOverride.adult_price !== null && dayOverride.adult_price !== undefined ? parseFloat(dayOverride.adult_price) : null;
                 subtotal = overrideFixed !== null ? overrideFixed : (parseFloat(tourPricingConfig.fixed_price ?? tourFallbackPrice) || tourFallbackPrice);
+                if (breakdownEl) {
+                    breakdownEl.innerHTML = '';
+                    breakdownEl.classList.add('hidden');
+                }
             } else {
                 const aRate = parseFloat((dayOverride?.adult_price ?? null) !== null ? dayOverride.adult_price : (tourPricingConfig.adult_price ?? tourFallbackPrice)) || 0;
                 const c1Rate = parseFloat((dayOverride?.child_2_5_price ?? null) !== null ? dayOverride.child_2_5_price : (tourPricingConfig.child_2_5_price ?? 0)) || 0;
                 const c2Rate = parseFloat((dayOverride?.child_6_11_price ?? null) !== null ? dayOverride.child_6_11_price : (tourPricingConfig.child_6_11_price ?? 0)) || 0;
                 const iRate = parseFloat((dayOverride?.infant_price ?? null) !== null ? dayOverride.infant_price : (tourPricingConfig.infant_price ?? 0)) || 0;
                 subtotal = (adults * aRate) + (child2to5 * c1Rate) + (child6to11 * c2Rate) + (infants * iRate);
+
+                updatePassengerSublabel('sublabel-adult', '12 years and above', aRate);
+                updatePassengerSublabel('sublabel-child-2-5', '2 - 5 years', c1Rate);
+                updatePassengerSublabel('sublabel-child-6-11', '6 - 11 years', c2Rate);
+                updatePassengerSublabel('sublabel-infant', '&lt; 2 years', iRate);
+
+                if (breakdownEl) {
+                    const rows = [
+                        { label: 'Adults', count: adults, rate: aRate },
+                        { label: 'Children (2-5y)', count: child2to5, rate: c1Rate },
+                        { label: 'Children (6-11y)', count: child6to11, rate: c2Rate },
+                        { label: 'Infant', count: infants, rate: iRate },
+                    ].filter(r => r.count > 0);
+
+                    if (rows.length > 0) {
+                        breakdownEl.innerHTML = rows.map(r => {
+                            const lineTotal = r.count * r.rate;
+                            const rateFmt = r.rate.toLocaleString('en-IN', { maximumFractionDigits: 0 });
+                            const totalFmt = lineTotal.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                            return `<div class="flex items-center justify-between text-gray-500">
+                                <span>${r.label} (${r.count} × ₹${rateFmt})</span>
+                                <span class="font-semibold text-navy">₹${totalFmt}</span>
+                            </div>`;
+                        }).join('');
+                        breakdownEl.classList.remove('hidden');
+                    } else {
+                        breakdownEl.innerHTML = '';
+                        breakdownEl.classList.add('hidden');
+                    }
+                }
             }
 
             totalEl.innerText = '₹' + subtotal.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -820,8 +907,9 @@
         function changeCount(type, delta) {
             const el = document.getElementById(`count-${type}`);
             if (!el) return;
-            let val = parseInt(el.innerText);
-            val = Math.max(0, val + delta);
+            let val = parseInt(el.innerText, 10) || 0;
+            const min = type === 'adult' ? 1 : 0;
+            val = Math.max(min, val + delta);
             el.innerText = val;
             recalculateTourEstimate();
         }
@@ -862,5 +950,318 @@
                 icon.style.transform = 'rotate(180deg)';
             }
         }
+
+        const tourAdultRequired = {{ $disableAdult ? 'false' : 'true' }};
+
+        function openTourBookingConfirm() {
+            const alertEl = document.getElementById('tour-booking-validation-alert');
+            if (alertEl) alertEl.classList.add('hidden');
+
+            const travelDate = selectedTourYmd || document.getElementById('travel-date-picker')?.value || '';
+            const adults = parseInt(document.getElementById('count-adult')?.innerText || '0', 10) || 0;
+            const children25 = parseInt(document.getElementById('count-child-2-5')?.innerText || '0', 10) || 0;
+            const children611 = parseInt(document.getElementById('count-child-6-11')?.innerText || '0', 10) || 0;
+            const infants = parseInt(document.getElementById('count-infant')?.innerText || '0', 10) || 0;
+
+            const dayOverride = travelDate && tourAvailabilityMap && !Array.isArray(tourAvailabilityMap)
+                ? (tourAvailabilityMap[travelDate] || null)
+                : null;
+            const isDateAvailable = !dayOverride || dayOverride.is_available !== false;
+
+            if (!travelDate || !isDateAvailable) {
+                if (alertEl) {
+                    alertEl.textContent = !travelDate ? 'Please select a tour date.' : 'Selected date is unavailable. Please choose another date.';
+                    alertEl.classList.remove('hidden');
+                }
+                return;
+            }
+            if (tourAdultRequired && adults < 1) {
+                if (alertEl) {
+                    alertEl.textContent = 'At least 1 adult is required for booking.';
+                    alertEl.classList.remove('hidden');
+                }
+                return;
+            }
+
+            const totalText = document.getElementById('booking-estimated-total')?.innerText || '₹{{ number_format($displayBasePrice, 2) }}';
+
+            const guestParts = [];
+            if (adults > 0) guestParts.push(`${adults} ${adults === 1 ? 'Adult' : 'Adults'}`);
+            if ((children25 + children611) > 0) {
+                const cTotal = children25 + children611;
+                guestParts.push(`${cTotal} ${cTotal === 1 ? 'Child' : 'Children'}`);
+            }
+            if (infants > 0) guestParts.push(`${infants} ${infants === 1 ? 'Infant' : 'Infants'}`);
+
+            window.openModuleBookingModal({
+                travel_date: travelDate,
+                adults: adults,
+                children_2_5: children25,
+                children_6_11: children611,
+                infants: infants,
+            }, {
+                dates: document.getElementById('display-date')?.innerText || travelDate,
+                guests: guestParts.join(' · ') || '1 Adult',
+                total: totalText,
+            });
+        }
     </script>
+
+    @include('partials.booking-modal', ['module' => 'tours', 'slug' => $tour->slug, 'itemTitle' => $tour->title])
+
+    @if(!empty($tour->brochure_pdf))
+    @php
+        $verifiedDownloadToken = session("tour_pdf_download_token_{$tour->id}");
+    @endphp
+    {{-- Lead Form & OTP Verification Modal for Brochure Download --}}
+    <div id="brochure-lead-modal" class="hidden fixed inset-0 z-[1000] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="brochure-modal-title">
+        <div class="bg-white rounded-2xl shadow-2xl border border-gray-100 w-full max-w-md overflow-hidden">
+            <div class="bg-navy px-6 py-4 text-white flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-file-pdf text-rose-400"></i>
+                    <h3 id="brochure-modal-title" class="text-sm font-bold">Download Tour Brochure</h3>
+                </div>
+                <button type="button" onclick="closeBrochureLeadModal()" class="w-8 h-8 rounded-lg text-white/70 hover:text-white hover:bg-white/10 flex items-center justify-center transition cursor-pointer" aria-label="Close modal">
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                </button>
+            </div>
+
+            <div class="p-6 space-y-4">
+                <div id="brochure-modal-alert" class="hidden p-3 rounded-xl text-xs font-medium"></div>
+
+                {{-- Step 1: Basic Leads Form --}}
+                <form id="brochure-lead-step1" class="space-y-4" onsubmit="submitBrochureLead(event)">
+                    <p class="text-xs text-gray-500 leading-relaxed">
+                        Enter your basic details below. We will verify your email &amp; mobile number before starting the PDF download.
+                    </p>
+
+                    <div>
+                        <label for="lead-name" class="block text-xs font-semibold text-gray-700 mb-1">Full Name <span class="text-rose-500">*</span></label>
+                        <input type="text" id="lead-name" name="name" required placeholder="e.g. Rahul Sharma"
+                            class="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl text-xs focus:ring-2 focus:ring-[#0A4C95] focus:border-transparent outline-none transition">
+                    </div>
+
+                    <div>
+                        <label for="lead-email" class="block text-xs font-semibold text-gray-700 mb-1">Email Address <span class="text-rose-500">*</span></label>
+                        <input type="email" id="lead-email" name="email" required placeholder="e.g. rahul@example.com"
+                            class="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl text-xs focus:ring-2 focus:ring-[#0A4C95] focus:border-transparent outline-none transition">
+                    </div>
+
+                    <div>
+                        <label for="lead-phone" class="block text-xs font-semibold text-gray-700 mb-1">Mobile Number <span class="text-rose-500">*</span></label>
+                        <input type="tel" id="lead-phone" name="phone" required placeholder="e.g. +91 9876543210"
+                            class="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl text-xs focus:ring-2 focus:ring-[#0A4C95] focus:border-transparent outline-none transition">
+                    </div>
+
+                    <button type="submit" id="brochure-step1-btn"
+                        class="w-full py-3 bg-[#0A4C95] hover:bg-[#083B77] disabled:opacity-50 text-white text-xs font-bold uppercase tracking-wider rounded-xl shadow-md transition flex items-center justify-center gap-2 cursor-pointer">
+                        <span>Continue to Verify</span>
+                        <i class="fa-solid fa-arrow-right text-[11px]"></i>
+                    </button>
+                </form>
+
+                {{-- Step 2: Verify Email & Mobile OTP --}}
+                <form id="brochure-lead-step2" class="hidden space-y-4" onsubmit="verifyBrochureOtps(event)">
+                    <div class="p-3 rounded-xl bg-blue-50/80 border border-blue-100 text-xs text-navy space-y-1">
+                        <p class="font-semibold">Verify your Email &amp; Mobile Number</p>
+                        <p class="text-[11px] text-gray-600">
+                            Email: <span id="brochure-masked-email" class="font-semibold text-navy"></span> • Mobile: <span id="brochure-masked-phone" class="font-semibold text-navy"></span>
+                        </p>
+                        <p id="brochure-temp-otp-note" class="text-[11px] font-semibold text-[#0A4C95]">
+                            Temporary OTP for verification: <span class="px-1.5 py-0.5 rounded bg-white border border-blue-200 font-bold">1234</span>
+                        </p>
+                    </div>
+
+                    <div>
+                        <label for="lead-email-otp" class="block text-xs font-semibold text-gray-700 mb-1">Email OTP <span class="text-rose-500">*</span></label>
+                        <input type="text" id="lead-email-otp" maxlength="10" required placeholder="Enter Email OTP (1234)"
+                            class="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl text-xs tracking-widest font-semibold focus:ring-2 focus:ring-[#0A4C95] focus:border-transparent outline-none transition">
+                    </div>
+
+                    <div>
+                        <label for="lead-phone-otp" class="block text-xs font-semibold text-gray-700 mb-1">Mobile Number OTP <span class="text-rose-500">*</span></label>
+                        <input type="text" id="lead-phone-otp" maxlength="10" required placeholder="Enter Mobile OTP (1234)"
+                            class="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl text-xs tracking-widest font-semibold focus:ring-2 focus:ring-[#0A4C95] focus:border-transparent outline-none transition">
+                    </div>
+
+                    <div class="flex items-center justify-between text-[11px]">
+                        <button type="button" onclick="backToBrochureLeadStep1()" class="text-gray-500 hover:text-navy font-semibold cursor-pointer">
+                            <i class="fa-solid fa-arrow-left mr-1"></i> Edit Details
+                        </button>
+                        <button type="button" onclick="resendBrochureOtps()" class="text-[#0A4C95] hover:underline font-semibold cursor-pointer">
+                            Resend OTP
+                        </button>
+                    </div>
+
+                    <button type="submit" id="brochure-step2-btn"
+                        class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-xs font-bold uppercase tracking-wider rounded-xl shadow-md transition flex items-center justify-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-shield-check text-xs"></i>
+                        <span>Verify &amp; Download PDF</span>
+                    </button>
+                </form>
+
+                {{-- Step 3: Verified Download Ready --}}
+                <div id="brochure-lead-step3" class="hidden text-center space-y-4 py-2">
+                    <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 border border-emerald-200 flex items-center justify-center mx-auto">
+                        <i class="fa-solid fa-circle-check text-2xl"></i>
+                    </div>
+                    <div>
+                        <h4 class="text-sm font-bold text-navy">Verification Complete!</h4>
+                        <p class="text-xs text-gray-500 mt-1">Your tour brochure download has started. Click below if it did not begin automatically.</p>
+                    </div>
+                    <a id="brochure-final-download-link" href="{{ $verifiedDownloadToken ? route('tour.brochure.download', ['slug' => $tour->slug, 'token' => $verifiedDownloadToken]) : '#' }}"
+                        class="w-full py-3 px-4 bg-[#0A4C95] hover:bg-[#083B77] text-white text-xs font-bold uppercase tracking-wider rounded-xl shadow-md transition inline-flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-download text-xs"></i>
+                        <span>Download Brochure (PDF)</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let activeBrochureLeadId = null;
+        let verifiedBrochureDownloadUrl = @json($verifiedDownloadToken ? route('tour.brochure.download', ['slug' => $tour->slug, 'token' => $verifiedDownloadToken]) : null);
+        const brochureLeadStoreUrl = @json(route('tour.brochure.lead.store', $tour->slug));
+        const brochureLeadResendUrl = @json(route('tour.brochure.lead.resend', $tour->slug));
+        const brochureLeadVerifyUrl = @json(route('tour.brochure.lead.verify', $tour->slug));
+        const brochureCsrfToken = @json(csrf_token());
+
+        function showBrochureModalAlert(msg, isError = true) {
+            const box = document.getElementById('brochure-modal-alert');
+            if (!box) return;
+            if (!msg) {
+                box.classList.add('hidden');
+                box.textContent = '';
+                return;
+            }
+            box.textContent = msg;
+            box.className = isError
+                ? 'p-3 rounded-xl text-xs font-medium bg-rose-50 text-rose-700 border border-rose-200'
+                : 'p-3 rounded-xl text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200';
+            box.classList.remove('hidden');
+        }
+
+        function setBrochureModalStep(step) {
+            ['brochure-lead-step1', 'brochure-lead-step2', 'brochure-lead-step3'].forEach(function(id, idx) {
+                document.getElementById(id)?.classList.toggle('hidden', (idx + 1) !== step);
+            });
+        }
+
+        function openBrochureLeadModal() {
+            showBrochureModalAlert('');
+            setBrochureModalStep(verifiedBrochureDownloadUrl ? 3 : 1);
+            document.getElementById('brochure-lead-modal')?.classList.remove('hidden');
+        }
+
+        function closeBrochureLeadModal() {
+            document.getElementById('brochure-lead-modal')?.classList.add('hidden');
+        }
+
+        function backToBrochureLeadStep1() {
+            showBrochureModalAlert('');
+            setBrochureModalStep(1);
+        }
+
+        async function submitBrochureLead(e) {
+            e.preventDefault();
+            showBrochureModalAlert('');
+            const btn = document.getElementById('brochure-step1-btn');
+            if (btn) btn.disabled = true;
+
+            try {
+                const res = await fetch(brochureLeadStoreUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': brochureCsrfToken,
+                    },
+                    body: JSON.stringify({
+                        name: document.getElementById('lead-name')?.value || '',
+                        email: document.getElementById('lead-email')?.value || '',
+                        phone: document.getElementById('lead-phone')?.value || '',
+                    }),
+                });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok || !data.success) {
+                    const firstErr = data.errors ? Object.values(data.errors)[0]?.[0] : null;
+                    showBrochureModalAlert(firstErr || data.message || 'Unable to submit your details.', true);
+                    return;
+                }
+
+                activeBrochureLeadId = data.lead_id;
+                document.getElementById('brochure-masked-email').textContent = data.masked_email || '';
+                document.getElementById('brochure-masked-phone').textContent = data.masked_phone || '';
+                document.getElementById('brochure-temp-otp-note')?.classList.toggle('hidden', !data.using_temp_otp);
+                setBrochureModalStep(2);
+            } catch (err) {
+                showBrochureModalAlert('Network error. Please try again.', true);
+            } finally {
+                if (btn) btn.disabled = false;
+            }
+        }
+
+        async function resendBrochureOtps() {
+            if (!activeBrochureLeadId) return;
+            showBrochureModalAlert('');
+            try {
+                const res = await fetch(brochureLeadResendUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': brochureCsrfToken,
+                    },
+                    body: JSON.stringify({ lead_id: activeBrochureLeadId }),
+                });
+                const data = await res.json().catch(() => ({}));
+                showBrochureModalAlert(data.message || 'OTP codes resent.', !res.ok);
+            } catch (err) {
+                showBrochureModalAlert('Unable to resend OTP right now.', true);
+            }
+        }
+
+        async function verifyBrochureOtps(e) {
+            e.preventDefault();
+            showBrochureModalAlert('');
+            const btn = document.getElementById('brochure-step2-btn');
+            if (btn) btn.disabled = true;
+
+            try {
+                const res = await fetch(brochureLeadVerifyUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': brochureCsrfToken,
+                    },
+                    body: JSON.stringify({
+                        lead_id: activeBrochureLeadId,
+                        email_otp: document.getElementById('lead-email-otp')?.value || '',
+                        phone_otp: document.getElementById('lead-phone-otp')?.value || '',
+                    }),
+                });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok || !data.success) {
+                    const firstErr = data.errors ? Object.values(data.errors)[0]?.[0] : null;
+                    showBrochureModalAlert(firstErr || data.message || 'Verification failed.', true);
+                    return;
+                }
+
+                verifiedBrochureDownloadUrl = data.download_url;
+                const link = document.getElementById('brochure-final-download-link');
+                if (link) link.href = verifiedBrochureDownloadUrl;
+                setBrochureModalStep(3);
+                if (verifiedBrochureDownloadUrl) {
+                    window.location.assign(verifiedBrochureDownloadUrl);
+                }
+            } catch (err) {
+                showBrochureModalAlert('Network error during verification. Please try again.', true);
+            } finally {
+                if (btn) btn.disabled = false;
+            }
+        }
+    </script>
+    @endif
 @endsection

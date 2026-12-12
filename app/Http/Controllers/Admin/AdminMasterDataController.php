@@ -23,20 +23,31 @@ class AdminMasterDataController extends Controller
         ],
     ];
 
-    public function index(Request $request)
+    public function index(Request $request, ?string $moduleScope = null)
     {
         $this->seedDefaultsIfEmpty();
 
+        $moduleScope = in_array($moduleScope, ['hotels', 'tours'], true)
+            ? $moduleScope
+            : (in_array($request->query('module_scope'), ['hotels', 'tours'], true) ? $request->query('module_scope') : null);
+
         $categories = self::CATEGORIES;
-        $requestedTab = $request->query('tab', 'tour_types');
-        $activeTab = array_key_exists($requestedTab, $categories) ? $requestedTab : 'tour_types';
+        if ($moduleScope === 'hotels') {
+            $categories = array_intersect_key($categories, array_flip(['destinations']));
+        } elseif ($moduleScope === 'tours') {
+            $categories = array_intersect_key($categories, array_flip(['tour_types', 'destinations']));
+        }
+
+        $firstCat = array_key_first($categories) ?? 'tour_types';
+        $requestedTab = $request->query('tab', $firstCat);
+        $activeTab = array_key_exists($requestedTab, $categories) ? $requestedTab : $firstCat;
 
         $itemsByCategory = MasterDataItem::orderBy('sort_order')
             ->orderBy('name')
             ->get()
             ->groupBy('category');
 
-        return view('admin.master-data.index', compact('categories', 'activeTab', 'itemsByCategory'));
+        return view('admin.master-data.index', compact('categories', 'activeTab', 'itemsByCategory', 'moduleScope'));
     }
 
     public function cities(Request $request)
@@ -102,8 +113,7 @@ class AdminMasterDataController extends Controller
             'is_active' => $request->boolean('is_active', true),
         ]);
 
-        return redirect()
-            ->route('admin.master-data.index', ['tab' => $validated['category']])
+        return $this->redirectAfterMutation($request, $validated['category'])
             ->with('success', self::CATEGORIES[$validated['category']]['label'] . ' item added successfully.');
     }
 
@@ -134,20 +144,31 @@ class AdminMasterDataController extends Controller
             'is_active' => $request->has('is_active') ? $request->boolean('is_active') : $item->is_active,
         ]);
 
-        return redirect()
-            ->route('admin.master-data.index', ['tab' => $item->category])
+        return $this->redirectAfterMutation($request, $item->category)
             ->with('success', 'Master data item updated successfully.');
     }
 
-    public function destroy($id)
+    public function destroy(Request $request, $id)
     {
         $item = MasterDataItem::findOrFail($id);
         $category = $item->category;
         $item->delete();
 
-        return redirect()
-            ->route('admin.master-data.index', ['tab' => $category])
+        return $this->redirectAfterMutation($request, $category)
             ->with('success', 'Master data item removed successfully.');
+    }
+
+    private function redirectAfterMutation(Request $request, string $category)
+    {
+        $moduleScope = $request->input('module_scope');
+        if ($moduleScope === 'hotels') {
+            return redirect()->route('admin.hotels.master-db', ['tab' => $category]);
+        }
+        if ($moduleScope === 'tours') {
+            return redirect()->route('admin.tours.master-db', ['tab' => $category]);
+        }
+
+        return redirect()->route('admin.master-data.index', ['tab' => $category]);
     }
 
     private function normalizeLocations($rawLocations): array

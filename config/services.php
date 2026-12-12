@@ -35,4 +35,9 @@ return [
         ],
     ],
 
+    'brochure_otp' => [
+        'use_temp_otp' => env('BROCHURE_USE_TEMP_OTP', true),
+        'temp_code' => env('BROCHURE_TEMP_OTP', '1234'),
+    ],
+
 ];

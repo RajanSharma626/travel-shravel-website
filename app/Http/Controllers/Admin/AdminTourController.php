@@ -65,16 +65,7 @@ class AdminTourController extends Controller
                 'message' => $isFinal
                     ? 'Tour Package saved successfully!'
                     : $this->stepSavedMessage($activeTab),
-                'tour' => [
-                    'id' => $tour->id,
-                    'edit_url' => route('admin.tours.edit', $tour->id),
-                    'update_url' => route('admin.tours.update', $tour->id),
-                    'images' => $tour->images ?? [],
-                    'primary_image' => $tour->primary_image,
-                    'pricing_settings' => $tour->pricing_settings ?? [],
-                    'availability' => $tour->availability ?? [],
-                    'seo' => $tour->seo ?? [],
-                ],
+                'tour' => $this->tourJsonPayload($tour),
                 'redirect_url' => $isFinal ? route('admin.tours.index') : null,
             ]);
         }
@@ -110,16 +101,7 @@ class AdminTourController extends Controller
                 'message' => $isFinal
                     ? 'Tour Package updated successfully!'
                     : $this->stepSavedMessage($activeTab),
-                'tour' => [
-                    'id' => $tour->id,
-                    'edit_url' => route('admin.tours.edit', $tour->id),
-                    'update_url' => route('admin.tours.update', $tour->id),
-                    'images' => $tour->images ?? [],
-                    'primary_image' => $tour->primary_image,
-                    'pricing_settings' => $tour->pricing_settings ?? [],
-                    'availability' => $tour->availability ?? [],
-                    'seo' => $tour->seo ?? [],
-                ],
+                'tour' => $this->tourJsonPayload($tour),
                 'redirect_url' => $isFinal ? route('admin.tours.index') : null,
             ]);
         }
@@ -163,8 +145,8 @@ class AdminTourController extends Controller
             'city' => 'nullable|string|max:255',
             'state' => 'nullable|string|max:255',
             'country' => ($requireLocation ? 'required' : 'nullable') . '|string|max:255',
-            'duration_days' => ($requireGeneral ? 'required' : 'nullable') . '|integer|min:1',
-            'duration_nights' => ($requireGeneral ? 'required' : 'nullable') . '|integer|min:0',
+            'duration_days' => 'nullable|integer|min:0',
+            'duration_nights' => 'nullable|integer|min:0',
             'tour_type' => 'nullable|string|max:255',
             'group_size' => 'nullable|integer|min:1',
             'languages' => 'nullable|string|max:255',
@@ -172,6 +154,16 @@ class AdminTourController extends Controller
             'highlights' => 'nullable|array',
             'inclusions' => 'nullable|array',
             'exclusions' => 'nullable|array',
+            'has_flights' => 'nullable|boolean',
+            'flight_details' => 'nullable|array',
+            'flight_details.*.airline' => 'nullable|string|max:255',
+            'flight_details.*.flight_number' => 'nullable|string|max:100',
+            'flight_details.*.from' => 'nullable|string|max:255',
+            'flight_details.*.to' => 'nullable|string|max:255',
+            'flight_details.*.departure_time' => 'nullable|string|max:100',
+            'flight_details.*.arrival_time' => 'nullable|string|max:100',
+            'flight_details.*.baggage' => 'nullable|string|max:255',
+            'early_booking_days' => 'nullable|integer|min:0|max:365',
             'itinerary' => 'nullable|array',
             'itinerary.*.title' => 'required_with:itinerary|string|max:255',
             'itinerary.*.content' => 'required_with:itinerary|string',
@@ -179,6 +171,8 @@ class AdminTourController extends Controller
             'images' => 'nullable|array',
             'images.*' => 'nullable|string',
             'primary_image' => 'nullable|string',
+            'brochure_pdf_file' => 'nullable|file|mimes:pdf|max:20480',
+            'remove_brochure_pdf' => 'nullable|boolean',
             'map_url' => 'nullable|string',
             'is_active' => 'nullable|boolean',
             'is_featured' => 'nullable|boolean',
@@ -194,8 +188,12 @@ class AdminTourController extends Controller
         );
         $validated['location'] = $validated['location'] ?? $existingTour?->location ?? '';
         $validated['country'] = $validated['country'] ?? $existingTour?->country ?? 'India';
-        $validated['duration_days'] = $validated['duration_days'] ?? $existingTour?->duration_days ?? 1;
-        $validated['duration_nights'] = $validated['duration_nights'] ?? $existingTour?->duration_nights ?? 0;
+        $validated['duration_days'] = $request->has('duration_days')
+            ? (int) ($validated['duration_days'] ?? 0)
+            : ($existingTour?->duration_days ?? 0);
+        $validated['duration_nights'] = $request->has('duration_nights')
+            ? (int) ($validated['duration_nights'] ?? 0)
+            : ($existingTour?->duration_nights ?? 0);
 
         if (!empty($validated['map_url'])) {
             $resolved = $this->convertGoogleMapsToEmbed($validated['map_url']);
@@ -210,6 +208,13 @@ class AdminTourController extends Controller
         $validated['highlights'] = array_values(array_filter($request->input('highlights', [])));
         $validated['inclusions'] = array_values(array_filter($request->input('inclusions', [])));
         $validated['exclusions'] = array_values(array_filter($request->input('exclusions', [])));
+        $validated['has_flights'] = $request->has('has_flights')
+            ? $request->boolean('has_flights')
+            : (bool) ($existingTour?->has_flights ?? false);
+        $validated['flight_details'] = $this->extractNormalizedFlightDetails($request, $validated['has_flights'], $existingTour);
+        $validated['early_booking_days'] = $request->has('early_booking_days')
+            ? ($validated['early_booking_days'] !== null && $validated['early_booking_days'] !== '' ? (int) $validated['early_booking_days'] : null)
+            : $existingTour?->early_booking_days;
         $validated['images'] = array_values(array_filter($request->input('images', [])));
         $validated['itinerary'] = $filteredItinerary;
         $importantNote = trim((string) ($validated['important_note'] ?? ''));
@@ -244,7 +249,87 @@ class AdminTourController extends Controller
             $validated['primary_image'] = $validated['images'][0];
         }
 
+        $validated['brochure_pdf'] = $this->resolveBrochurePdfUpload($request, $existingTour);
+
         return $validated;
+    }
+
+    private function resolveBrochurePdfUpload(Request $request, ?Tour $existingTour = null): ?string
+    {
+        $currentPdf = $existingTour?->brochure_pdf;
+
+        if ($request->hasFile('brochure_pdf_file') && $request->file('brochure_pdf_file')->isValid()) {
+            if (!empty($currentPdf) && Storage::disk('public')->exists($currentPdf)) {
+                Storage::disk('public')->delete($currentPdf);
+            }
+            return $request->file('brochure_pdf_file')->store('tours/brochures', 'public');
+        }
+
+        if ($request->boolean('remove_brochure_pdf')) {
+            if (!empty($currentPdf) && Storage::disk('public')->exists($currentPdf)) {
+                Storage::disk('public')->delete($currentPdf);
+            }
+            return null;
+        }
+
+        return $currentPdf;
+    }
+
+    private function extractNormalizedFlightDetails(Request $request, bool $hasFlights, ?Tour $existingTour = null): array
+    {
+        if (!$hasFlights) {
+            return $existingTour?->flight_details ?? [];
+        }
+
+        if (!$request->has('flight_details') && !$request->boolean('flight_details_present')) {
+            return $existingTour?->flight_details ?? [];
+        }
+
+        $rawFlights = $request->input('flight_details', []);
+        if (!is_array($rawFlights)) {
+            return [];
+        }
+
+        $normalized = [];
+        foreach ($rawFlights as $flight) {
+            if (!is_array($flight)) {
+                continue;
+            }
+            $row = [
+                'airline' => trim((string) ($flight['airline'] ?? '')),
+                'flight_number' => trim((string) ($flight['flight_number'] ?? '')),
+                'from' => trim((string) ($flight['from'] ?? '')),
+                'to' => trim((string) ($flight['to'] ?? '')),
+                'departure_time' => trim((string) ($flight['departure_time'] ?? '')),
+                'arrival_time' => trim((string) ($flight['arrival_time'] ?? '')),
+                'baggage' => trim((string) ($flight['baggage'] ?? '')),
+            ];
+            if (array_filter($row, fn ($v) => $v !== '')) {
+                $normalized[] = $row;
+            }
+        }
+
+        return $normalized;
+    }
+
+    private function tourJsonPayload(Tour $tour): array
+    {
+        return [
+            'id' => $tour->id,
+            'edit_url' => route('admin.tours.edit', $tour->id),
+            'update_url' => route('admin.tours.update', $tour->id),
+            'images' => $tour->images ?? [],
+            'primary_image' => $tour->primary_image,
+            'pricing_settings' => $tour->pricing_settings ?? [],
+            'availability' => $tour->availability ?? [],
+            'has_flights' => (bool) $tour->has_flights,
+            'flight_details' => $tour->flight_details ?? [],
+            'early_booking_days' => $tour->early_booking_days,
+            'brochure_pdf' => $tour->brochure_pdf,
+            'brochure_pdf_name' => $tour->brochure_pdf ? basename($tour->brochure_pdf) : null,
+            'brochure_pdf_url' => $tour->brochure_pdf ? asset('storage/' . ltrim($tour->brochure_pdf, '/')) : null,
+            'seo' => $tour->seo ?? [],
+        ];
     }
 
     private function stepSavedMessage(string $tabKey): string

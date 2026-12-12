@@ -88,16 +88,83 @@
                     <i class="fa-solid fa-shield-heart text-base {{ str_starts_with($route, 'admin.insurance-inquiries') ? '' : 'group-hover:scale-105 transition' }}"></i>
                     <span class="font-medium text-xs">Insurance Inquiries</span>
                 </a>
-                <a href="{{ route('admin.hotels.index') }}" 
-                   class="flex items-center gap-2.5 px-3 py-2 rounded-lg transition duration-200 group {{ str_starts_with($route, 'admin.hotels') ? 'bg-primary text-white shadow-md shadow-primary/20' : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
-                    <i class="fa-solid fa-hotel text-base {{ str_starts_with($route, 'admin.hotels') ? '' : 'group-hover:scale-105 transition' }}"></i>
-                    <span class="font-medium text-xs">Hotels</span>
-                </a>
-                <a href="{{ route('admin.tours.index') }}" 
-                   class="flex items-center gap-2.5 px-3 py-2 rounded-lg transition duration-200 group {{ str_starts_with($route, 'admin.tours') ? 'bg-primary text-white shadow-md shadow-primary/20' : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
-                    <i class="fa-solid fa-map-location-dot text-base {{ str_starts_with($route, 'admin.tours') ? '' : 'group-hover:scale-105 transition' }}"></i>
-                    <span class="font-medium text-xs">Tours</span>
-                </a>
+                @php
+                    $isHotelGroup = str_starts_with($route, 'admin.hotels')
+                        || str_starts_with($route, 'admin.hotel-bookings')
+                        || str_starts_with($route, 'admin.hotel-leads');
+                    $isTourGroup = str_starts_with($route, 'admin.tours')
+                        || str_starts_with($route, 'admin.tour-bookings')
+                        || str_starts_with($route, 'admin.tour-inquiries')
+                        || str_starts_with($route, 'admin.tour-leads');
+                @endphp
+
+                {{-- Hotels Collapsible Submenu --}}
+                <div class="space-y-1">
+                    <button type="button" onclick="toggleAdminSubmenu('hotels')"
+                        class="w-full flex items-center justify-between px-3 py-2 rounded-lg transition duration-200 group cursor-pointer {{ $isHotelGroup ? 'bg-primary text-white shadow-md shadow-primary/20' : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
+                        <span class="flex items-center gap-2.5">
+                            <i class="fa-solid fa-hotel text-base {{ $isHotelGroup ? '' : 'group-hover:scale-105 transition' }}"></i>
+                            <span class="font-medium text-xs">Hotels</span>
+                        </span>
+                        <i id="submenu-chevron-hotels" class="fa-solid fa-chevron-down text-[10px] transition-transform duration-200 {{ $isHotelGroup ? 'rotate-180' : '' }}"></i>
+                    </button>
+                    <div id="submenu-list-hotels" class="{{ $isHotelGroup ? 'block' : 'hidden' }} pl-4 space-y-0.5 border-l border-slate-700/70 ml-4">
+                        <a href="{{ route('admin.hotel-bookings.index') }}"
+                           class="flex items-center gap-2 px-2.5 py-1.5 rounded-md text-[11px] font-medium transition {{ str_starts_with($route, 'admin.hotel-bookings') ? 'bg-slate-800 text-white font-semibold' : 'text-slate-400 hover:text-white hover:bg-slate-800/60' }}">
+                            <i class="fa-solid fa-calendar-check text-[11px] w-3.5 text-center"></i>
+                            <span>Bookings</span>
+                        </a>
+                        <a href="{{ route('admin.hotels.index') }}"
+                           class="flex items-center gap-2 px-2.5 py-1.5 rounded-md text-[11px] font-medium transition {{ in_array($route, ['admin.hotels.index', 'admin.hotels.create', 'admin.hotels.edit'], true) ? 'bg-slate-800 text-white font-semibold' : 'text-slate-400 hover:text-white hover:bg-slate-800/60' }}">
+                            <i class="fa-solid fa-list-check text-[11px] w-3.5 text-center"></i>
+                            <span>Manage</span>
+                        </a>
+                        <a href="{{ route('admin.hotels.master-db') }}"
+                           class="flex items-center gap-2 px-2.5 py-1.5 rounded-md text-[11px] font-medium transition {{ $route === 'admin.hotels.master-db' ? 'bg-slate-800 text-white font-semibold' : 'text-slate-400 hover:text-white hover:bg-slate-800/60' }}">
+                            <i class="fa-solid fa-database text-[11px] w-3.5 text-center"></i>
+                            <span>Master DB</span>
+                        </a>
+                        <a href="{{ route('admin.hotels.settings') }}"
+                           class="flex items-center gap-2 px-2.5 py-1.5 rounded-md text-[11px] font-medium transition {{ $route === 'admin.hotels.settings' ? 'bg-slate-800 text-white font-semibold' : 'text-slate-400 hover:text-white hover:bg-slate-800/60' }}">
+                            <i class="fa-solid fa-sliders text-[11px] w-3.5 text-center"></i>
+                            <span>Setting</span>
+                        </a>
+                    </div>
+                </div>
+
+                {{-- Tours Collapsible Submenu --}}
+                <div class="space-y-1">
+                    <button type="button" onclick="toggleAdminSubmenu('tours')"
+                        class="w-full flex items-center justify-between px-3 py-2 rounded-lg transition duration-200 group cursor-pointer {{ $isTourGroup ? 'bg-primary text-white shadow-md shadow-primary/20' : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
+                        <span class="flex items-center gap-2.5">
+                            <i class="fa-solid fa-map-location-dot text-base {{ $isTourGroup ? '' : 'group-hover:scale-105 transition' }}"></i>
+                            <span class="font-medium text-xs">Tours</span>
+                        </span>
+                        <i id="submenu-chevron-tours" class="fa-solid fa-chevron-down text-[10px] transition-transform duration-200 {{ $isTourGroup ? 'rotate-180' : '' }}"></i>
+                    </button>
+                    <div id="submenu-list-tours" class="{{ $isTourGroup ? 'block' : 'hidden' }} pl-4 space-y-0.5 border-l border-slate-700/70 ml-4">
+                        <a href="{{ route('admin.tour-bookings.index') }}"
+                           class="flex items-center gap-2 px-2.5 py-1.5 rounded-md text-[11px] font-medium transition {{ str_starts_with($route, 'admin.tour-bookings') || str_starts_with($route, 'admin.tour-leads') ? 'bg-slate-800 text-white font-semibold' : 'text-slate-400 hover:text-white hover:bg-slate-800/60' }}">
+                            <i class="fa-solid fa-calendar-check text-[11px] w-3.5 text-center"></i>
+                            <span>Bookings</span>
+                        </a>
+                        <a href="{{ route('admin.tours.index') }}"
+                           class="flex items-center gap-2 px-2.5 py-1.5 rounded-md text-[11px] font-medium transition {{ in_array($route, ['admin.tours.index', 'admin.tours.create', 'admin.tours.edit'], true) ? 'bg-slate-800 text-white font-semibold' : 'text-slate-400 hover:text-white hover:bg-slate-800/60' }}">
+                            <i class="fa-solid fa-list-check text-[11px] w-3.5 text-center"></i>
+                            <span>Manage</span>
+                        </a>
+                        <a href="{{ route('admin.tours.master-db') }}"
+                           class="flex items-center gap-2 px-2.5 py-1.5 rounded-md text-[11px] font-medium transition {{ $route === 'admin.tours.master-db' ? 'bg-slate-800 text-white font-semibold' : 'text-slate-400 hover:text-white hover:bg-slate-800/60' }}">
+                            <i class="fa-solid fa-database text-[11px] w-3.5 text-center"></i>
+                            <span>Master DB</span>
+                        </a>
+                        <a href="{{ route('admin.tours.settings') }}"
+                           class="flex items-center gap-2 px-2.5 py-1.5 rounded-md text-[11px] font-medium transition {{ $route === 'admin.tours.settings' ? 'bg-slate-800 text-white font-semibold' : 'text-slate-400 hover:text-white hover:bg-slate-800/60' }}">
+                            <i class="fa-solid fa-sliders text-[11px] w-3.5 text-center"></i>
+                            <span>Setting</span>
+                        </a>
+                    </div>
+                </div>
                 <a href="{{ route('admin.activities.index') }}" 
                    class="flex items-center gap-2.5 px-3 py-2 rounded-lg transition duration-200 group {{ str_starts_with($route, 'admin.activities') ? 'bg-primary text-white shadow-md shadow-primary/20' : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
                     <i class="fa-solid fa-person-hiking text-base {{ str_starts_with($route, 'admin.activities') ? '' : 'group-hover:scale-105 transition' }}"></i>
@@ -220,6 +287,16 @@
     @include('admin.partials.confirm-modal')
 
     <script>
+        window.toggleAdminSubmenu = function(group) {
+            const list = document.getElementById('submenu-list-' + group);
+            const chevron = document.getElementById('submenu-chevron-' + group);
+            if (!list) return;
+            const willOpen = list.classList.contains('hidden');
+            list.classList.toggle('hidden', !willOpen);
+            list.classList.toggle('block', willOpen);
+            if (chevron) chevron.classList.toggle('rotate-180', willOpen);
+        };
+
         window.syncAdminTabQueryParam = function(tabKey) {
             if (!tabKey) return;
             try {

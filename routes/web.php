@@ -70,7 +70,15 @@ Route::get('/reviews', function () {
 })->name('reviews');
 
 Route::get('/tour/{slug}', [TourController::class, 'show'])->name('tour.detail');
+Route::post('/tour/{slug}/book', [\App\Http\Controllers\BookingController::class, 'bookTour'])->name('tour.book');
+Route::post('/tour/{slug}/inquiry', [\App\Http\Controllers\BookingController::class, 'inquiryTour'])->name('tour.inquiry');
+Route::post('/tour/{slug}/brochure-lead', [\App\Http\Controllers\TourLeadController::class, 'store'])->name('tour.brochure.lead.store');
+Route::post('/tour/{slug}/brochure-lead/resend', [\App\Http\Controllers\TourLeadController::class, 'resend'])->name('tour.brochure.lead.resend');
+Route::post('/tour/{slug}/brochure-lead/verify', [\App\Http\Controllers\TourLeadController::class, 'verify'])->name('tour.brochure.lead.verify');
+Route::get('/tour/{slug}/brochure-download', [\App\Http\Controllers\TourLeadController::class, 'download'])->name('tour.brochure.download');
 Route::get('/hotel/{slug}', [HotelController::class, 'show'])->name('hotel.detail');
+Route::post('/hotel/{slug}/book', [\App\Http\Controllers\BookingController::class, 'bookHotel'])->name('hotel.book');
+Route::post('/hotel/{slug}/inquiry', [\App\Http\Controllers\BookingController::class, 'inquiryHotel'])->name('hotel.inquiry');
 Route::get('/activity/{slug}', [ActivityController::class, 'show'])->name('activity.detail');
 Route::get('/car/{slug}', [CarController::class, 'show'])->name('car.detail');
 
@@ -120,7 +128,16 @@ Route::prefix($adminPath)->middleware([AdminMiddleware::class])->name('admin.')-
     Route::post('/users/{id}', [AdminDashboardController::class, 'updateUser'])->name('users.update');
     Route::delete('/users/{id}', [AdminDashboardController::class, 'destroyUser'])->name('users.destroy');
 
-    // Hotel Management Routes
+    // Hotel Management & Submenu Routes
+    Route::get('/hotels/bookings', [\App\Http\Controllers\Admin\AdminModuleBookingController::class, 'index'])->defaults('module', 'hotels')->name('hotel-bookings.index');
+    Route::post('/hotels/bookings', [\App\Http\Controllers\Admin\AdminModuleBookingController::class, 'store'])->defaults('module', 'hotels')->name('hotel-bookings.store');
+    Route::patch('/hotels/bookings/{id}/status', [\App\Http\Controllers\Admin\AdminModuleBookingController::class, 'updateStatus'])->defaults('module', 'hotels')->name('hotel-bookings.status');
+    Route::delete('/hotels/bookings/{id}', [\App\Http\Controllers\Admin\AdminModuleBookingController::class, 'destroy'])->defaults('module', 'hotels')->name('hotel-bookings.destroy');
+    Route::patch('/hotels/leads/{id}/status', [\App\Http\Controllers\Admin\AdminModuleBookingController::class, 'updateInquiryStatus'])->defaults('module', 'hotels')->name('hotel-leads.status');
+    Route::delete('/hotels/leads/{id}', [\App\Http\Controllers\Admin\AdminModuleBookingController::class, 'destroyInquiry'])->defaults('module', 'hotels')->name('hotel-leads.destroy');
+    Route::get('/hotels/master-db', [\App\Http\Controllers\Admin\AdminMasterDataController::class, 'index'])->defaults('moduleScope', 'hotels')->name('hotels.master-db');
+    Route::get('/hotels/settings', [\App\Http\Controllers\Admin\AdminSettingController::class, 'moduleSettings'])->defaults('module', 'hotels')->name('hotels.settings');
+    Route::post('/hotels/settings', [\App\Http\Controllers\Admin\AdminSettingController::class, 'updateModuleSettings'])->defaults('module', 'hotels')->name('hotels.settings.update');
     Route::resource('/hotels', AdminHotelController::class);
 
     // Master Data Management Routes
@@ -134,10 +151,20 @@ Route::prefix($adminPath)->middleware([AdminMiddleware::class])->name('admin.')-
     Route::post('/settings/profile', [\App\Http\Controllers\Admin\AdminSettingController::class, 'updateProfile'])->name('settings.profile');
     Route::post('/settings/site', [\App\Http\Controllers\Admin\AdminSettingController::class, 'updateSiteSettings'])->name('settings.site');
 
-    // Tour Management Routes
+    // Tour Management & Submenu Routes
+    Route::get('/tours/bookings', [\App\Http\Controllers\Admin\AdminModuleBookingController::class, 'index'])->defaults('module', 'tours')->name('tour-bookings.index');
+    Route::post('/tours/bookings', [\App\Http\Controllers\Admin\AdminModuleBookingController::class, 'store'])->defaults('module', 'tours')->name('tour-bookings.store');
+    Route::patch('/tours/bookings/{id}/status', [\App\Http\Controllers\Admin\AdminModuleBookingController::class, 'updateStatus'])->defaults('module', 'tours')->name('tour-bookings.status');
+    Route::delete('/tours/bookings/{id}', [\App\Http\Controllers\Admin\AdminModuleBookingController::class, 'destroy'])->defaults('module', 'tours')->name('tour-bookings.destroy');
+    Route::patch('/tours/leads/{id}/status', [\App\Http\Controllers\Admin\AdminModuleBookingController::class, 'updateInquiryStatus'])->defaults('module', 'tours')->name('tour-inquiries.status');
+    Route::delete('/tours/leads/{id}', [\App\Http\Controllers\Admin\AdminModuleBookingController::class, 'destroyInquiry'])->defaults('module', 'tours')->name('tour-inquiries.destroy');
+    Route::get('/tours/master-db', [\App\Http\Controllers\Admin\AdminMasterDataController::class, 'index'])->defaults('moduleScope', 'tours')->name('tours.master-db');
+    Route::get('/tours/settings', [\App\Http\Controllers\Admin\AdminSettingController::class, 'moduleSettings'])->defaults('module', 'tours')->name('tours.settings');
+    Route::post('/tours/settings', [\App\Http\Controllers\Admin\AdminSettingController::class, 'updateModuleSettings'])->defaults('module', 'tours')->name('tours.settings.update');
     Route::get('/tours/server-images', [AdminTourController::class, 'serverImages'])->name('tours.server-images');
     Route::post('/tours/resolve-map', [AdminTourController::class, 'resolveMapUrl'])->name('tours.resolve-map');
     Route::resource('/tours', AdminTourController::class);
+    Route::resource('/tour-leads', \App\Http\Controllers\Admin\AdminTourLeadController::class)->only(['index', 'destroy']);
 
     // Activity Management Routes
     Route::resource('/activities', AdminActivityController::class);

@@ -33,6 +33,10 @@ class Tour extends Model
         'important_note',
         'inclusions',
         'exclusions',
+        'has_flights',
+        'flight_details',
+        'early_booking_days',
+        'brochure_pdf',
         'is_active',
         'is_featured',
         'map_url',
@@ -87,6 +91,9 @@ class Tour extends Model
             'itinerary' => 'array',
             'inclusions' => 'array',
             'exclusions' => 'array',
+            'has_flights' => 'boolean',
+            'flight_details' => 'array',
+            'early_booking_days' => 'integer',
             'is_active' => 'boolean',
             'is_featured' => 'boolean',
             'seo' => 'array',
@@ -114,6 +121,21 @@ class Tour extends Model
             return $this->duration_nights . ' ' . ($this->duration_nights == 1 ? 'Night' : 'Nights');
         }
         return 'Custom';
+    }
+
+    public function leads()
+    {
+        return $this->hasMany(TourLead::class);
+    }
+
+    public function bookings()
+    {
+        return $this->hasMany(Booking::class);
+    }
+
+    public function inquiries()
+    {
+        return $this->hasMany(ModuleInquiry::class);
     }
 }
 

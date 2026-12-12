@@ -1,7 +1,7 @@
 @extends('admin.layout')
 
-@section('title', 'Master Data')
-@section('page_title', 'Master Data')
+@section('title', isset($moduleScope) && $moduleScope ? ucfirst($moduleScope) . ' Master DB' : 'Master Data')
+@section('page_title', isset($moduleScope) && $moduleScope ? ucfirst($moduleScope) . ' — Master DB' : 'Master Data')
 
 @section('content')
 <div class="max-w-5xl mx-auto">
@@ -117,6 +117,9 @@
                                                       class="inline">
                                                     @csrf
                                                     @method('DELETE')
+                                                    @if(!empty($moduleScope))
+                                                        <input type="hidden" name="module_scope" value="{{ $moduleScope }}">
+                                                    @endif
                                                     <button type="submit"
                                                         class="w-7 h-7 bg-rose-50 hover:bg-rose-600 hover:text-white rounded-lg flex items-center justify-center text-rose-600 transition border border-rose-100 cursor-pointer"
                                                         title="Delete">
@@ -157,6 +160,9 @@
             @csrf
             <input type="hidden" name="_method" id="master-modal-method" value="POST" disabled>
             <input type="hidden" name="category" id="master-modal-category" value="{{ $activeTab }}">
+            @if(!empty($moduleScope))
+                <input type="hidden" name="module_scope" value="{{ $moduleScope }}">
+            @endif
 
             {{-- Destination: Country --}}
             <div id="master-modal-country-wrap" class="hidden">

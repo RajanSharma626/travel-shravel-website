@@ -71,11 +71,11 @@
         $errorTab = 'pricing';
     } elseif ($errors->hasAny(['availability_json'])) {
         $errorTab = 'availability';
-    } elseif ($errors->hasAny(['highlights', 'highlights.*', 'inclusions', 'inclusions.*', 'exclusions', 'exclusions.*'])) {
+    } elseif ($errors->hasAny(['highlights', 'highlights.*', 'inclusions', 'inclusions.*', 'exclusions', 'exclusions.*', 'has_flights', 'flight_details', 'flight_details.*', 'early_booking_days'])) {
         $errorTab = 'features';
     } elseif ($errors->hasAny(['itinerary', 'itinerary.*.title', 'itinerary.*.content', 'important_note'])) {
         $errorTab = 'itinerary';
-    } elseif ($errors->hasAny(['images', 'images.*', 'image_files', 'image_files.*', 'primary_image'])) {
+    } elseif ($errors->hasAny(['images', 'images.*', 'image_files', 'image_files.*', 'primary_image', 'brochure_pdf_file'])) {
         $errorTab = 'gallery';
     } elseif ($errors->hasAny(['seo', 'seo.*'])) {
         $errorTab = 'seo';
@@ -195,17 +195,17 @@
 
                     <div>
                         <div class="flex items-center justify-between mb-1">
-                            <label for="duration_days" class="block text-xs font-semibold text-slate-600">Duration Days <span class="text-rose-500">*</span></label>
+                            <label for="duration_days" class="block text-xs font-semibold text-slate-600">Duration Days</label>
                             <span id="duration-live-hint" class="text-[10px] font-semibold text-primary bg-blue-50 px-2 py-0.5 rounded"></span>
                         </div>
-                        <input type="number" name="duration_days" id="duration_days" value="{{ old('duration_days', $tour->duration_days ?? 1) }}" required min="1"
+                        <input type="number" name="duration_days" id="duration_days" value="{{ old('duration_days', $tour->duration_days ?? '') }}" min="0" placeholder="e.g. 5"
                             class="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition">
                         @error('duration_days') <p class="text-rose-500 text-[10px] mt-1">{{ $message }}</p> @enderror
                     </div>
 
                     <div>
-                        <label for="duration_nights" class="block text-xs font-semibold text-slate-600 mb-1">Duration Nights <span class="text-rose-500">*</span></label>
-                        <input type="number" name="duration_nights" id="duration_nights" value="{{ old('duration_nights', $tour->duration_nights ?? 0) }}" required min="0"
+                        <label for="duration_nights" class="block text-xs font-semibold text-slate-600 mb-1">Duration Nights</label>
+                        <input type="number" name="duration_nights" id="duration_nights" value="{{ old('duration_nights', $tour->duration_nights ?? '') }}" min="0" placeholder="e.g. 4"
                             class="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition">
                         @error('duration_nights') <p class="text-rose-500 text-[10px] mt-1">{{ $message }}</p> @enderror
                     </div>
@@ -570,6 +570,142 @@
                         </div>
                     </div>
                 @endforeach
+
+                {{-- Flights Toggle & Details --}}
+                @php
+                    $hasFlightsChecked = old() ? filter_var(old('has_flights'), FILTER_VALIDATE_BOOLEAN) : ($isEdit ? (bool) $tour->has_flights : false);
+                    $flightDetailsList = old('flight_details', $isEdit ? ($tour->flight_details ?? []) : []);
+                    if (!is_array($flightDetailsList)) {
+                        $flightDetailsList = [];
+                    }
+                    $flightDetailsList = array_values($flightDetailsList);
+                    if (empty($flightDetailsList)) {
+                        $flightDetailsList = [['airline' => '', 'flight_number' => '', 'from' => '', 'to' => '', 'departure_time' => '', 'arrival_time' => '', 'baggage' => '']];
+                    }
+                @endphp
+                <div class="pt-4 border-t border-slate-100 space-y-4">
+                    <label class="flex items-center justify-between gap-4 p-4 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-slate-50 cursor-pointer transition">
+                        <div class="flex items-center gap-3">
+                            <div class="w-9 h-9 rounded-lg bg-blue-50 text-primary border border-blue-100 flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-plane-departure text-sm"></i>
+                            </div>
+                            <div>
+                                <span class="block text-xs font-bold text-slate-800">Flights</span>
+                                <span class="block text-[11px] text-slate-400">Enable to fill flight details for this tour package</span>
+                            </div>
+                        </div>
+                        <div class="relative inline-flex items-center shrink-0">
+                            <input type="hidden" name="has_flights" value="0">
+                            <input type="checkbox" name="has_flights" id="has_flights" value="1" onchange="toggleTourFlightDetails()"
+                                {{ $hasFlightsChecked ? 'checked' : '' }} class="sr-only peer">
+                            <div class="w-10 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-5 peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary"></div>
+                        </div>
+                    </label>
+
+                    <div id="tour-flight-details-wrap" class="space-y-3 {{ $hasFlightsChecked ? '' : 'hidden' }}">
+                        <input type="hidden" name="flight_details_present" id="flight-details-present-input" value="1" {{ $hasFlightsChecked ? '' : 'disabled' }}>
+                        <div class="flex items-center justify-between gap-2">
+                            <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+                                <i class="fa-solid fa-plane text-primary text-[11px]"></i> Flight Details
+                            </h4>
+                            <button type="button" onclick="addTourFlight()"
+                                class="px-3 py-1.5 bg-primary text-white hover:bg-blue-700 text-[11px] font-bold rounded-lg inline-flex items-center gap-1 transition shadow-sm cursor-pointer">
+                                <i class="fa-solid fa-plus text-[10px]"></i> Add Flight
+                            </button>
+                        </div>
+
+                        <div id="tour-flights-container" class="space-y-3">
+                            @foreach ($flightDetailsList as $fIdx => $fItem)
+                                <div class="tour-flight-card bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3" id="tour-flight-card-{{ $fIdx }}">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+                                            <i class="fa-solid fa-ticket text-slate-400"></i> Flight <span class="flight-index">{{ $loop->iteration }}</span>
+                                        </span>
+                                        <button type="button" onclick="removeTourFlight('tour-flight-card-{{ $fIdx }}')"
+                                            class="text-rose-500 hover:text-rose-700 text-xs font-semibold flex items-center gap-1 cursor-pointer">
+                                            <i class="fa-solid fa-trash-can"></i> Remove
+                                        </button>
+                                    </div>
+
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                                        <div>
+                                            <label class="block text-[10px] font-semibold text-slate-500 mb-1">Airline</label>
+                                            <input type="text" name="flight_details[{{ $fIdx }}][airline]" value="{{ $fItem['airline'] ?? '' }}" {{ $hasFlightsChecked ? '' : 'disabled' }}
+                                                placeholder="e.g. IndiGo / Air India"
+                                                class="flight-field flight-airline-input w-full px-3 py-2 border border-slate-200 rounded-lg text-xs outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition bg-white">
+                                        </div>
+                                        <div>
+                                            <label class="block text-[10px] font-semibold text-slate-500 mb-1">Flight Number</label>
+                                            <input type="text" name="flight_details[{{ $fIdx }}][flight_number]" value="{{ $fItem['flight_number'] ?? '' }}" {{ $hasFlightsChecked ? '' : 'disabled' }}
+                                                placeholder="e.g. 6E-2145"
+                                                class="flight-field flight-number-input w-full px-3 py-2 border border-slate-200 rounded-lg text-xs outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition bg-white">
+                                        </div>
+                                        <div>
+                                            <label class="block text-[10px] font-semibold text-slate-500 mb-1">Cabin / Baggage</label>
+                                            <input type="text" name="flight_details[{{ $fIdx }}][baggage]" value="{{ $fItem['baggage'] ?? '' }}" {{ $hasFlightsChecked ? '' : 'disabled' }}
+                                                placeholder="e.g. Economy • 15kg Check-in"
+                                                class="flight-field flight-baggage-input w-full px-3 py-2 border border-slate-200 rounded-lg text-xs outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition bg-white">
+                                        </div>
+                                        <div>
+                                            <label class="block text-[10px] font-semibold text-slate-500 mb-1">From (Departure)</label>
+                                            <input type="text" name="flight_details[{{ $fIdx }}][from]" value="{{ $fItem['from'] ?? '' }}" {{ $hasFlightsChecked ? '' : 'disabled' }}
+                                                placeholder="e.g. New Delhi (DEL)"
+                                                class="flight-field flight-from-input w-full px-3 py-2 border border-slate-200 rounded-lg text-xs outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition bg-white">
+                                        </div>
+                                        <div>
+                                            <label class="block text-[10px] font-semibold text-slate-500 mb-1">To (Arrival)</label>
+                                            <input type="text" name="flight_details[{{ $fIdx }}][to]" value="{{ $fItem['to'] ?? '' }}" {{ $hasFlightsChecked ? '' : 'disabled' }}
+                                                placeholder="e.g. Srinagar (SXR)"
+                                                class="flight-field flight-to-input w-full px-3 py-2 border border-slate-200 rounded-lg text-xs outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition bg-white">
+                                        </div>
+                                        <div class="grid grid-cols-2 gap-2">
+                                            <div>
+                                                <label class="block text-[10px] font-semibold text-slate-500 mb-1">Departure</label>
+                                                <input type="text" name="flight_details[{{ $fIdx }}][departure_time]" value="{{ $fItem['departure_time'] ?? '' }}" {{ $hasFlightsChecked ? '' : 'disabled' }}
+                                                    placeholder="08:30 AM"
+                                                    class="flight-field flight-dep-input w-full px-3 py-2 border border-slate-200 rounded-lg text-xs outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition bg-white">
+                                            </div>
+                                            <div>
+                                                <label class="block text-[10px] font-semibold text-slate-500 mb-1">Arrival</label>
+                                                <input type="text" name="flight_details[{{ $fIdx }}][arrival_time]" value="{{ $fItem['arrival_time'] ?? '' }}" {{ $hasFlightsChecked ? '' : 'disabled' }}
+                                                    placeholder="10:05 AM"
+                                                    class="flight-field flight-arr-input w-full px-3 py-2 border border-slate-200 rounded-lg text-xs outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition bg-white">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+                </div>
+
+                {{-- Early Booking Requirement --}}
+                @php
+                    $earlyBookingVal = old('early_booking_days', $isEdit ? ($tour->early_booking_days ?? '') : '');
+                    $earlyBookingStr = $earlyBookingVal === null ? '' : (string) $earlyBookingVal;
+                @endphp
+                <div class="pt-4 border-t border-slate-100">
+                    <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-9 h-9 rounded-lg bg-blue-50 text-primary border border-blue-100 flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-calendar-day text-sm"></i>
+                            </div>
+                            <div>
+                                <label for="early_booking_days" class="block text-xs font-bold text-slate-800">Early Booking</label>
+                                <span class="block text-[11px] text-slate-400">Minimum days in advance guests must book before tour date</span>
+                            </div>
+                        </div>
+                        <div class="w-full sm:w-60 shrink-0">
+                            <div class="relative">
+                                <input type="number" name="early_booking_days" id="early_booking_days"
+                                    value="{{ $earlyBookingStr }}" min="0" max="365" step="1" placeholder="e.g. 7 (blank = none)"
+                                    class="w-full pl-3 pr-12 py-2 border border-slate-200 rounded-lg text-xs bg-white focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition">
+                                <span class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-slate-400">Days</span>
+                            </div>
+                            @error('early_booking_days') <p class="text-rose-500 text-[10px] mt-1">{{ $message }}</p> @enderror
+                        </div>
+                    </div>
+                </div>
             </div>
 
             {{-- TAB 4: DAY-BY-DAY ITINERARY --}}
@@ -677,6 +813,55 @@
                             <div class="col-span-full py-8 text-center text-slate-400 border border-dashed border-slate-200 rounded-lg bg-slate-50/20" id="empty-gallery-msg" style="{{ count($existingImages) > 0 ? 'display: none;' : '' }}">
                                 <i class="fa-regular fa-image text-3xl mb-1.5 text-slate-300 block"></i>
                                 No photos added yet. Upload files or choose from server.
+                            </div>
+                        </div>
+                    </div>
+
+                    {{-- Tour Brochure PDF Upload --}}
+                    @php
+                        $savedBrochurePath = $isEdit ? ($tour->brochure_pdf ?? null) : null;
+                        $savedBrochureName = $savedBrochurePath ? basename($savedBrochurePath) : '';
+                        $savedBrochureUrl = $savedBrochurePath ? asset('storage/' . ltrim($savedBrochurePath, '/')) : '';
+                    @endphp
+                    <div class="pt-5 border-t border-slate-100 space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <div>
+                                <label for="brochure-pdf-input" class="block text-xs font-bold text-slate-700">Tour Brochure (PDF)</label>
+                                <p class="text-[10px] text-slate-400">Upload a downloadable PDF brochure. Visitors can download it on the frontend after submitting the lead form and verifying email &amp; phone OTP.</p>
+                            </div>
+                        </div>
+
+                        <input type="hidden" name="remove_brochure_pdf" id="remove-brochure-pdf-input" value="0">
+
+                        <div class="border-2 border-dashed border-slate-200 hover:border-primary/50 transition rounded-xl p-5 bg-slate-50/50 text-center relative cursor-pointer">
+                            <input type="file" name="brochure_pdf_file" id="brochure-pdf-input" accept="application/pdf,.pdf" class="absolute inset-0 opacity-0 cursor-pointer" onchange="handleBrochurePdfSelect(this)">
+                            <div class="space-y-1 pointer-events-none">
+                                <i class="fa-regular fa-file-pdf text-2xl text-rose-500"></i>
+                                <p class="text-xs font-bold text-slate-700">Upload Brochure PDF</p>
+                                <p class="text-[10px] text-slate-400">PDF up to 20 MB</p>
+                            </div>
+                        </div>
+                        @error('brochure_pdf_file') <p class="text-rose-500 text-[10px]">{{ $message }}</p> @enderror
+
+                        <div id="brochure-pdf-status-card" class="{{ $savedBrochureName ? '' : 'hidden' }} flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl border border-slate-200 bg-white">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <div class="w-9 h-9 rounded-lg bg-rose-50 border border-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+                                    <i class="fa-solid fa-file-pdf text-sm"></i>
+                                </div>
+                                <div class="min-w-0">
+                                    <p id="brochure-pdf-filename" class="text-xs font-bold text-slate-800 truncate">{{ $savedBrochureName }}</p>
+                                    <p id="brochure-pdf-subtext" class="text-[10px] text-slate-400">Uploaded brochure PDF</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <a id="brochure-pdf-view-link" href="{{ $savedBrochureUrl ?: '#' }}" target="_blank"
+                                    class="{{ $savedBrochureUrl ? '' : 'hidden' }} px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-[11px] font-semibold transition inline-flex items-center gap-1">
+                                    <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i> Open
+                                </a>
+                                <button type="button" onclick="removeSavedBrochurePdf()"
+                                    class="px-2.5 py-1.5 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-600 text-[11px] font-semibold transition inline-flex items-center gap-1 cursor-pointer">
+                                    <i class="fa-solid fa-trash-can text-[10px]"></i> Remove
+                                </button>
                             </div>
                         </div>
                     </div>
@@ -818,6 +1003,39 @@
                             <ul id="preview-exclusions" class="space-y-1.5 text-xs text-slate-600"></ul>
                         </div>
                     </div>
+
+                    <!-- Flights Preview -->
+                    <div id="preview-flights-wrap" class="hidden bg-slate-50/70 p-4 rounded-xl border border-slate-200/70">
+                        <div class="flex items-center justify-between mb-2.5">
+                            <h5 class="text-xs font-bold text-primary uppercase tracking-wider flex items-center gap-1.5">
+                                <i class="fa-solid fa-plane-departure"></i> Flights Included
+                            </h5>
+                            <button type="button" onclick="goToTourTab('features')" class="text-[10px] font-semibold text-primary hover:underline cursor-pointer">Edit</button>
+                        </div>
+                        <div id="preview-flights-list" class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs text-slate-600"></div>
+                    </div>
+
+                    <!-- Early Booking Preview -->
+                    <div id="preview-early-booking-wrap" class="hidden bg-slate-50/70 p-4 rounded-xl border border-slate-200/70 flex items-center justify-between gap-3">
+                        <div>
+                            <h5 class="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
+                                <i class="fa-solid fa-calendar-day text-primary"></i> Early Booking
+                            </h5>
+                            <p id="preview-early-booking-text" class="text-xs text-slate-600 mt-1"></p>
+                        </div>
+                        <button type="button" onclick="goToTourTab('features')" class="text-[10px] font-semibold text-primary hover:underline cursor-pointer">Edit</button>
+                    </div>
+
+                    <!-- Brochure PDF Preview -->
+                    <div id="preview-brochure-wrap" class="hidden bg-slate-50/70 p-4 rounded-xl border border-slate-200/70 flex items-center justify-between gap-3">
+                        <div>
+                            <h5 class="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
+                                <i class="fa-solid fa-file-pdf text-rose-500"></i> Tour Brochure (PDF)
+                            </h5>
+                            <p id="preview-brochure-name" class="text-xs text-slate-600 mt-1"></p>
+                        </div>
+                        <button type="button" onclick="goToTourTab('gallery')" class="text-[10px] font-semibold text-primary hover:underline cursor-pointer">Edit</button>
+                    </div>
                 </div>
 
                 <!-- Itinerary -->
@@ -934,6 +1152,7 @@
     let currentTourTab = @json($initialTab);
 
     let itineraryDayCounter = {{ count($itineraries) }};
+    let tourFlightCounter = {{ count($flightDetailsList) }};
     let galleryCardCounter = {{ count($existingImages) }};
     let selectedLocalFiles = [];
     let serverMediaFiles = [];
@@ -1221,9 +1440,9 @@
         if (['location', 'city', 'state', 'country', 'map_url'].includes(fieldName)) return 'location';
         if (fieldName.startsWith('pricing_settings')) return 'pricing';
         if (fieldName === 'availability_json' || fieldName.startsWith('availability')) return 'availability';
-        if (fieldName.startsWith('highlights') || fieldName.startsWith('inclusions') || fieldName.startsWith('exclusions')) return 'features';
+        if (fieldName.startsWith('highlights') || fieldName.startsWith('inclusions') || fieldName.startsWith('exclusions') || fieldName === 'has_flights' || fieldName.startsWith('flight_details') || fieldName === 'early_booking_days') return 'features';
         if (fieldName.startsWith('itinerary') || fieldName === 'important_note') return 'itinerary';
-        if (fieldName.startsWith('images') || fieldName.startsWith('image_files') || fieldName === 'primary_image') return 'gallery';
+        if (fieldName.startsWith('images') || fieldName.startsWith('image_files') || fieldName === 'primary_image' || fieldName === 'brochure_pdf_file') return 'gallery';
         if (fieldName.startsWith('seo')) return 'seo';
         return 'general';
     }
@@ -1247,6 +1466,55 @@
         });
         checkEmptyGallery();
         if (primaryImage) setAsPrimary(primaryImage);
+    }
+
+    function handleBrochurePdfSelect(input) {
+        const file = input?.files?.[0];
+        if (!file) return;
+        const removeInput = document.getElementById('remove-brochure-pdf-input');
+        const card = document.getElementById('brochure-pdf-status-card');
+        const nameEl = document.getElementById('brochure-pdf-filename');
+        const subEl = document.getElementById('brochure-pdf-subtext');
+        const linkEl = document.getElementById('brochure-pdf-view-link');
+        if (removeInput) removeInput.value = '0';
+        if (nameEl) nameEl.textContent = file.name;
+        if (subEl) subEl.textContent = `Ready to upload (${Math.max(1, Math.round(file.size / 1024))} KB)`;
+        if (linkEl) linkEl.classList.add('hidden');
+        if (card) card.classList.remove('hidden');
+    }
+
+    function removeSavedBrochurePdf() {
+        const input = document.getElementById('brochure-pdf-input');
+        const removeInput = document.getElementById('remove-brochure-pdf-input');
+        const card = document.getElementById('brochure-pdf-status-card');
+        const nameEl = document.getElementById('brochure-pdf-filename');
+        const linkEl = document.getElementById('brochure-pdf-view-link');
+        if (input) input.value = '';
+        if (removeInput) removeInput.value = '1';
+        if (nameEl) nameEl.textContent = '';
+        if (linkEl) { linkEl.href = '#'; linkEl.classList.add('hidden'); }
+        if (card) card.classList.add('hidden');
+    }
+
+    function syncSavedBrochurePdf(pdfName, pdfUrl) {
+        const input = document.getElementById('brochure-pdf-input');
+        const removeInput = document.getElementById('remove-brochure-pdf-input');
+        const card = document.getElementById('brochure-pdf-status-card');
+        const nameEl = document.getElementById('brochure-pdf-filename');
+        const subEl = document.getElementById('brochure-pdf-subtext');
+        const linkEl = document.getElementById('brochure-pdf-view-link');
+        if (input) input.value = '';
+        if (removeInput) removeInput.value = '0';
+        if (pdfName) {
+            if (nameEl) nameEl.textContent = pdfName;
+            if (subEl) subEl.textContent = 'Uploaded brochure PDF';
+            if (linkEl && pdfUrl) { linkEl.href = pdfUrl; linkEl.classList.remove('hidden'); }
+            if (card) card.classList.remove('hidden');
+        } else {
+            if (nameEl) nameEl.textContent = '';
+            if (linkEl) { linkEl.href = '#'; linkEl.classList.add('hidden'); }
+            if (card) card.classList.add('hidden');
+        }
     }
 
     function renderTourPreview() {
@@ -1358,6 +1626,69 @@
         fillPreviewList('#highlights-hidden-inputs input', 'preview-highlights', '<i class="fa-solid fa-check text-primary mt-0.5 text-[10px]"></i>', 'No highlights added.');
         fillPreviewList('#inclusions-hidden-inputs input', 'preview-inclusions', '<i class="fa-solid fa-plus text-emerald-500 mt-0.5 text-[10px]"></i>', 'No inclusions added.');
         fillPreviewList('#exclusions-hidden-inputs input', 'preview-exclusions', '<i class="fa-solid fa-minus text-rose-500 mt-0.5 text-[10px]"></i>', 'No exclusions added.');
+
+        // Flights Preview
+        const hasFlights = Boolean(document.getElementById('has_flights')?.checked);
+        const flightsWrap = document.getElementById('preview-flights-wrap');
+        const flightsListEl = document.getElementById('preview-flights-list');
+        if (flightsWrap && flightsListEl) {
+            flightsWrap.classList.toggle('hidden', !hasFlights);
+            if (hasFlights) {
+                const cards = Array.from(document.querySelectorAll('#tour-flights-container .tour-flight-card')).map(card => ({
+                    airline: card.querySelector('.flight-airline-input')?.value.trim() || '',
+                    flightNumber: card.querySelector('.flight-number-input')?.value.trim() || '',
+                    from: card.querySelector('.flight-from-input')?.value.trim() || '',
+                    to: card.querySelector('.flight-to-input')?.value.trim() || '',
+                    departure: card.querySelector('.flight-dep-input')?.value.trim() || '',
+                    arrival: card.querySelector('.flight-arr-input')?.value.trim() || '',
+                    baggage: card.querySelector('.flight-baggage-input')?.value.trim() || '',
+                })).filter(f => f.airline || f.flightNumber || f.from || f.to || f.departure || f.arrival || f.baggage);
+
+                if (!cards.length) {
+                    flightsListEl.innerHTML = '<p class="text-slate-400 italic col-span-full">Flights enabled (no flight segments filled yet).</p>';
+                } else {
+                    flightsListEl.innerHTML = cards.map(f => {
+                        const routeText = [f.from, f.to].filter(Boolean).join(' → ');
+                        const timeText = [f.departure, f.arrival].filter(Boolean).join(' – ');
+                        const titleText = [f.airline, f.flightNumber].filter(Boolean).join(' • ') || 'Flight Segment';
+                        return `
+                            <div class="bg-white border border-slate-200/80 rounded-lg p-3 space-y-1">
+                                <p class="font-bold text-slate-800 text-xs">${escapeHtml(titleText)}</p>
+                                ${routeText ? `<p class="text-[11px] text-slate-600">${escapeHtml(routeText)}</p>` : ''}
+                                ${timeText ? `<p class="text-[10px] text-slate-400">${escapeHtml(timeText)}</p>` : ''}
+                                ${f.baggage ? `<p class="text-[10px] text-primary font-semibold">${escapeHtml(f.baggage)}</p>` : ''}
+                            </div>
+                        `;
+                    }).join('');
+                }
+            }
+        }
+
+        // Early Booking Preview
+        const earlyBookingVal = document.getElementById('early_booking_days')?.value || '';
+        const earlyBookingWrap = document.getElementById('preview-early-booking-wrap');
+        const earlyBookingText = document.getElementById('preview-early-booking-text');
+        if (earlyBookingWrap && earlyBookingText) {
+            const ebDays = parseInt(earlyBookingVal, 10);
+            if (earlyBookingVal !== '' && Number.isFinite(ebDays) && ebDays > 0) {
+                earlyBookingText.textContent = `Minimum ${ebDays} ${ebDays === 1 ? 'day' : 'days'} advance booking required.`;
+                earlyBookingWrap.classList.remove('hidden');
+            } else {
+                earlyBookingWrap.classList.add('hidden');
+            }
+        }
+
+        const brochureWrap = document.getElementById('preview-brochure-wrap');
+        const brochureName = document.getElementById('preview-brochure-name');
+        const currentPdfName = document.getElementById('brochure-pdf-filename')?.textContent.trim() || '';
+        if (brochureWrap && brochureName) {
+            if (currentPdfName) {
+                brochureName.textContent = currentPdfName;
+                brochureWrap.classList.remove('hidden');
+            } else {
+                brochureWrap.classList.add('hidden');
+            }
+        }
 
         // Itinerary
         const dayCards = Array.from(document.querySelectorAll('#itinerary-container .itinerary-day-card'));
@@ -1502,6 +1833,112 @@
     function reindexDays() {
         document.querySelectorAll('#itinerary-container .itinerary-day-card').forEach(function(day, index) {
             const idxEl = day.querySelector('.day-index');
+            if (idxEl) idxEl.innerText = index + 1;
+        });
+    }
+
+    function toggleTourFlightDetails() {
+        const checkbox = document.getElementById('has_flights');
+        const wrap = document.getElementById('tour-flight-details-wrap');
+        const presentInput = document.getElementById('flight-details-present-input');
+        if (!checkbox || !wrap) return;
+
+        const enabled = Boolean(checkbox.checked);
+        wrap.classList.toggle('hidden', !enabled);
+        if (presentInput) presentInput.disabled = !enabled;
+
+        if (enabled && document.querySelectorAll('#tour-flights-container .tour-flight-card').length === 0) {
+            addTourFlight();
+        }
+
+        document.querySelectorAll('#tour-flights-container .flight-field').forEach(function(input) {
+            input.disabled = !enabled;
+        });
+    }
+
+    function addTourFlight() {
+        const container = document.getElementById('tour-flights-container');
+        if (!container) return;
+
+        const idx = tourFlightCounter++;
+        const cardId = `tour-flight-card-${idx}`;
+        const enabled = Boolean(document.getElementById('has_flights')?.checked);
+        const disabledAttr = enabled ? '' : 'disabled';
+
+        const html = `
+            <div class="tour-flight-card bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3" id="${cardId}">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+                        <i class="fa-solid fa-ticket text-slate-400"></i> Flight <span class="flight-index"></span>
+                    </span>
+                    <button type="button" onclick="removeTourFlight('${cardId}')"
+                        class="text-rose-500 hover:text-rose-700 text-xs font-semibold flex items-center gap-1 cursor-pointer">
+                        <i class="fa-solid fa-trash-can"></i> Remove
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-[10px] font-semibold text-slate-500 mb-1">Airline</label>
+                        <input type="text" name="flight_details[${idx}][airline]" ${disabledAttr}
+                            placeholder="e.g. IndiGo / Air India"
+                            class="flight-field flight-airline-input w-full px-3 py-2 border border-slate-200 rounded-lg text-xs outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition bg-white">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-semibold text-slate-500 mb-1">Flight Number</label>
+                        <input type="text" name="flight_details[${idx}][flight_number]" ${disabledAttr}
+                            placeholder="e.g. 6E-2145"
+                            class="flight-field flight-number-input w-full px-3 py-2 border border-slate-200 rounded-lg text-xs outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition bg-white">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-semibold text-slate-500 mb-1">Cabin / Baggage</label>
+                        <input type="text" name="flight_details[${idx}][baggage]" ${disabledAttr}
+                            placeholder="e.g. Economy • 15kg Check-in"
+                            class="flight-field flight-baggage-input w-full px-3 py-2 border border-slate-200 rounded-lg text-xs outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition bg-white">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-semibold text-slate-500 mb-1">From (Departure)</label>
+                        <input type="text" name="flight_details[${idx}][from]" ${disabledAttr}
+                            placeholder="e.g. New Delhi (DEL)"
+                            class="flight-field flight-from-input w-full px-3 py-2 border border-slate-200 rounded-lg text-xs outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition bg-white">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-semibold text-slate-500 mb-1">To (Arrival)</label>
+                        <input type="text" name="flight_details[${idx}][to]" ${disabledAttr}
+                            placeholder="e.g. Srinagar (SXR)"
+                            class="flight-field flight-to-input w-full px-3 py-2 border border-slate-200 rounded-lg text-xs outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition bg-white">
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[10px] font-semibold text-slate-500 mb-1">Departure</label>
+                            <input type="text" name="flight_details[${idx}][departure_time]" ${disabledAttr}
+                                placeholder="08:30 AM"
+                                class="flight-field flight-dep-input w-full px-3 py-2 border border-slate-200 rounded-lg text-xs outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition bg-white">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-semibold text-slate-500 mb-1">Arrival</label>
+                            <input type="text" name="flight_details[${idx}][arrival_time]" ${disabledAttr}
+                                placeholder="10:05 AM"
+                                class="flight-field flight-arr-input w-full px-3 py-2 border border-slate-200 rounded-lg text-xs outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition bg-white">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        container.insertAdjacentHTML('beforeend', html);
+        reindexTourFlights();
+    }
+
+    function removeTourFlight(cardId) {
+        const el = document.getElementById(cardId);
+        if (el) el.remove();
+        reindexTourFlights();
+    }
+
+    function reindexTourFlights() {
+        document.querySelectorAll('#tour-flights-container .tour-flight-card').forEach(function(card, index) {
+            const idxEl = card.querySelector('.flight-index');
             if (idxEl) idxEl.innerText = index + 1;
         });
     }
@@ -2458,6 +2895,9 @@
                         }
                         methodInput.value = 'PUT';
                         syncSavedGallery(data.tour.images, data.tour.primary_image);
+                        if (Object.prototype.hasOwnProperty.call(data.tour, 'brochure_pdf')) {
+                            syncSavedBrochurePdf(data.tour.brochure_pdf_name || '', data.tour.brochure_pdf_url || '');
+                        }
                         if (data.tour.availability) {
                             window.syncSavedAvailability?.(data.tour.availability);
                         }
@@ -2491,6 +2931,7 @@
         }
 
         goToTourTab(currentTourTab);
+        toggleTourFlightDetails();
     });
 </script>
 @endpush

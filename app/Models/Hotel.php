@@ -230,4 +230,14 @@ class Hotel extends Model
             'pricing_settings' => 'array',
         ];
     }
+
+    public function bookings()
+    {
+        return $this->hasMany(Booking::class);
+    }
+
+    public function inquiries()
+    {
+        return $this->hasMany(ModuleInquiry::class);
+    }
 }

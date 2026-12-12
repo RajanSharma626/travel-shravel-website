@@ -45,4 +45,56 @@ class AdminSettingController extends Controller
 
         return back()->with('success', 'Site settings updated successfully.');
     }
+
+    public function moduleSettings(string $module)
+    {
+        abort_unless(in_array($module, ['hotels', 'tours'], true), 404);
+
+        $settings = SiteSetting::getModuleSettings($module);
+
+        return view('admin.module-settings', compact('module', 'settings'));
+    }
+
+    public function updateModuleSettings(Request $request, string $module)
+    {
+        abort_unless(in_array($module, ['hotels', 'tours'], true), 404);
+
+        $rules = [
+            'tax_percent' => 'required|numeric|min:0|max:50',
+            'default_booking_status' => 'required|string|in:pending,confirmed',
+            'booking_confirmation_note' => 'nullable|string|max:1000',
+        ];
+
+        if ($module === 'hotels') {
+            $rules['default_check_in_time'] = 'nullable|string|max:60';
+            $rules['default_check_out_time'] = 'nullable|string|max:60';
+        } else {
+            $rules['default_early_booking_days'] = 'nullable|integer|min:0|max:365';
+        }
+
+        $validated = $request->validate($rules);
+
+        $payload = [
+            'tax_percent' => (float) $validated['tax_percent'],
+            'default_booking_status' => $validated['default_booking_status'],
+            'allow_online_booking' => $request->boolean('allow_online_booking'),
+            'allow_inquiries' => $request->boolean('allow_inquiries'),
+            'booking_confirmation_note' => trim((string) ($validated['booking_confirmation_note'] ?? '')) ?: null,
+        ];
+
+        if ($module === 'hotels') {
+            $payload['default_check_in_time'] = trim((string) ($validated['default_check_in_time'] ?? '12:00 PM'));
+            $payload['default_check_out_time'] = trim((string) ($validated['default_check_out_time'] ?? '11:00 AM'));
+        } else {
+            $payload['default_early_booking_days'] = (int) ($validated['default_early_booking_days'] ?? 0);
+            $payload['require_brochure_otp'] = $request->boolean('require_brochure_otp');
+        }
+
+        $setting = SiteSetting::firstOrCreate(['id' => 1]);
+        $column = $module === 'hotels' ? 'hotel_settings' : 'tour_settings';
+        $setting->{$column} = $payload;
+        $setting->save();
+
+        return back()->with('success', ($module === 'hotels' ? 'Hotel' : 'Tour') . ' settings updated successfully.');
+    }
 }

@@ -397,6 +397,8 @@
                             $disableAdultBooking = !empty($hotelPricing['disable_adult_booking']);
                             $disableChildBooking = !empty($hotelPricing['disable_child_booking']);
                             $disableInfantBooking = !empty($hotelPricing['disable_infant_booking']);
+                            $hotelModuleSettings = \App\Models\SiteSetting::getModuleSettings('hotels');
+                            $hotelTaxPercent = max(0.0, (float) ($hotelModuleSettings['tax_percent'] ?? 18));
                         @endphp
                         {{-- Premium Booking/Inquiry Widget --}}
                         <div class="bg-white rounded-xl border border-gray-100 overflow-hidden shadow-sm" id="booking-widget">
@@ -416,20 +418,23 @@
                             <div id="content-book" class="space-y-0">
                                 {{-- Date Selector --}}
                                 <div class="grid grid-cols-2 border-b border-gray-100">
-                                    <div class="p-4 border-r border-gray-100 cursor-pointer group relative" onclick="document.getElementById('checkin-picker').showPicker()">
-                                        <p class="text-xs font-semibold text-gray-900 mb-1">Check In</p>
+                                    <div class="p-4 border-r border-gray-100 cursor-pointer group relative hover:bg-gray-50/60 transition" onclick="document.getElementById('booking-calendar-wrapper')?.classList.remove('hidden'); setHotelCalendarStep('checkin')">
+                                        <p class="text-xs font-semibold text-gray-900 mb-1">Check In <span class="text-rose-500">*</span></p>
                                         <p id="display-checkin" class="text-sm text-navy font-medium">--/--/----</p>
-                                        <input type="date" id="checkin-picker" class="absolute inset-0 opacity-0 cursor-pointer" onchange="updateDate('checkin', this.value)">
+                                        <input type="date" id="checkin-picker" class="hidden" onchange="updateDate('checkin', this.value)">
                                     </div>
-                                    <div class="p-4 cursor-pointer group relative" onclick="document.getElementById('checkout-picker').showPicker()">
-                                        <p class="text-xs font-semibold text-gray-900 mb-1">Check Out</p>
+                                    <div class="p-4 cursor-pointer group relative hover:bg-gray-50/60 transition" onclick="document.getElementById('booking-calendar-wrapper')?.classList.remove('hidden'); setHotelCalendarStep('checkout')">
+                                        <p class="text-xs font-semibold text-gray-900 mb-1">Check Out <span class="text-rose-500">*</span></p>
                                         <p id="display-checkout" class="text-sm text-navy font-medium">--/--/----</p>
-                                        <input type="date" id="checkout-picker" class="absolute inset-0 opacity-0 cursor-pointer" onchange="updateDate('checkout', this.value)">
+                                        <input type="date" id="checkout-picker" class="hidden" onchange="updateDate('checkout', this.value)">
                                     </div>
                                 </div>
                                 <div id="hotel-date-availability-alert" class="hidden px-4 py-2 bg-rose-50 border-b border-rose-200 text-rose-700 text-xs font-semibold text-center">
                                     Unavailable for selected date(s)
                                 </div>
+
+                                {{-- Interactive Availability & Pricing Calendar --}}
+                                @include('partials.booking-calendar', ['module' => 'hotels'])
 
                                 {{-- Counters --}}
                                 <div class="p-6 space-y-6 border-b border-gray-100">
@@ -448,12 +453,12 @@
                                     {{-- Adults --}}
                                     <div class="flex justify-between items-center">
                                         <div>
-                                            <p class="text-sm font-semibold text-gray-900">Adults</p>
+                                            <p class="text-sm font-semibold text-gray-900">Adults <span class="text-rose-500">*</span></p>
                                             <p class="text-[11px] text-gray-400">12 years and above</p>
                                         </div>
                                         <div class="flex items-center gap-6">
                                             <button type="button" onclick="changeCount('adult', -1)" class="text-gray-400 hover:text-navy"><i class="fa-solid fa-minus text-xs"></i></button>
-                                            <span id="count-adult" class="text-[15px] text-navy font-semibold min-w-[12px] text-center">2</span>
+                                            <span id="count-adult" class="text-[15px] text-navy font-semibold min-w-[12px] text-center">1</span>
                                             <button type="button" onclick="changeCount('adult', 1)" class="text-gray-400 hover:text-navy"><i class="fa-solid fa-plus text-xs"></i></button>
                                         </div>
                                     </div>
@@ -507,49 +512,26 @@
                                         <span id="calc-subtotal">₹{{ number_format($hotel->price, 2) }}</span>
                                     </div>
                                     <div class="flex justify-between text-sm text-gray-600 mb-4 pb-4 border-b border-gray-200">
-                                        <span>Taxes & GST (18%)</span>
-                                        <span id="calc-taxes">₹{{ number_format($hotel->price * 0.18, 2) }}</span>
+                                        <span>Taxes &amp; GST ({{ rtrim(rtrim(number_format($hotelTaxPercent, 2), '0'), '.') }}%)</span>
+                                        <span id="calc-taxes">₹{{ number_format($hotel->price * ($hotelTaxPercent / 100), 2) }}</span>
                                     </div>
                                     <div class="flex justify-between font-bold text-navy text-lg">
                                         <span>Total</span>
-                                        <span id="calc-total">₹{{ number_format($hotel->price * 1.18, 2) }}</span>
+                                        <span id="calc-total">₹{{ number_format($hotel->price * (1 + ($hotelTaxPercent / 100)), 2) }}</span>
                                     </div>
                                 </div>
 
                                 {{-- Book Submit --}}
-                                <div class="p-6 pb-2">
-                                    <button type="button" id="hotel-book-submit-btn" class="w-full py-3 bg-navy text-white font-semibold rounded-lg shadow-lg hover:bg-navy/90 disabled:opacity-50 disabled:cursor-not-allowed transition-all uppercase tracking-wider active:scale-95">
+                                <div class="p-6 pb-2 space-y-2.5">
+                                    <div id="hotel-booking-validation-alert" class="hidden p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium text-center"></div>
+                                    <button type="button" id="hotel-book-submit-btn" onclick="openHotelBookingConfirm()" class="w-full py-3 bg-navy text-white font-semibold rounded-lg shadow-lg hover:bg-navy/90 disabled:opacity-50 disabled:cursor-not-allowed transition-all uppercase tracking-wider active:scale-95 cursor-pointer">
                                         BOOK NOW
                                     </button>
                                 </div>
                             </div>
 
                             {{-- Inquiry Tab Content --}}
-                            <div id="content-inquiry" class="hidden p-8 space-y-6">
-                                <div class="space-y-4">
-                                    <div class="relative">
-                                        <p class="text-[11px] text-gray-400 mb-1">Name *</p>
-                                        <input type="text" placeholder="Enter your full name" class="w-full bg-transparent border-b border-gray-200 focus:border-[#0A4C95] outline-none py-2 text-[15px] text-gray-700">
-                                    </div>
-                                    <div class="relative">
-                                        <p class="text-[11px] text-gray-400 mb-1">Email *</p>
-                                        <input type="email" placeholder="name@example.com" class="w-full bg-transparent border-b border-gray-200 focus:border-[#0A4C95] outline-none py-2 text-[15px] text-gray-700">
-                                    </div>
-                                    <div class="relative">
-                                        <p class="text-[11px] text-gray-400 mb-1">Phone *</p>
-                                        <input type="tel" placeholder="+91 98765 43210" class="w-full bg-transparent border-b border-gray-200 focus:border-[#0A4C95] outline-none py-2 text-[15px] text-gray-700">
-                                    </div>
-                                    <div class="relative">
-                                        <p class="text-[11px] text-gray-400 mb-1">Message / Requirements *</p>
-                                        <textarea rows="2" placeholder="Tell us your travel dates or special requests..." class="w-full bg-transparent border-b border-gray-200 focus:border-[#0A4C95] outline-none py-2 text-[15px] text-gray-700 resize-none"></textarea>
-                                    </div>
-                                </div>
-                                <div class="flex justify-center pt-4">
-                                    <button class="w-full py-3 bg-[#0A4C95] hover:bg-[#083B77] text-white font-semibold rounded-xl shadow-lg shadow-[#0A4C95]/20 transition-all uppercase tracking-widest active:scale-95">
-                                        SEND INQUIRY
-                                    </button>
-                                </div>
-                            </div>
+                            @include('partials.inquiry-tab', ['module' => 'hotels', 'slug' => $hotel->slug])
                             
                             {{-- Bottom Aesthetic Bar --}}
                             <div class="h-1 bg-[#0A4C95]"></div>
@@ -939,7 +921,7 @@
                 bookBtn.innerText = nightsUnavailable ? 'UNAVAILABLE ON SELECTED DATES' : 'BOOK NOW';
             }
 
-            const taxes = subtotal * 0.18;
+            const taxes = subtotal * ({{ $hotelTaxPercent }} / 100);
             const total = subtotal + taxes;
 
             const breakdownEl = document.getElementById('calc-breakdown');
@@ -1008,6 +990,7 @@
             }
 
             recalculateBooking();
+            if (typeof window.renderBookingCalendar === 'function') window.renderBookingCalendar();
         }
 
         function switchTab(tab) {
@@ -1133,6 +1116,64 @@
             if (displayCheckout) displayCheckout.innerText = formatDateDisplay(tomorrow);
 
             recalculateBooking();
+            if (typeof window.renderBookingCalendar === 'function') window.renderBookingCalendar();
         });
+
+        const hotelAdultRequired = {{ $disableAdultBooking ? 'false' : 'true' }};
+
+        function openHotelBookingConfirm() {
+            const alertEl = document.getElementById('hotel-booking-validation-alert');
+            if (alertEl) alertEl.classList.add('hidden');
+
+            const checkIn = document.getElementById('checkin-picker')?.value || '';
+            const checkOut = document.getElementById('checkout-picker')?.value || '';
+            const rooms = parseInt(document.getElementById('count-room')?.innerText || '1', 10) || 1;
+            const adults = parseInt(document.getElementById('count-adult')?.innerText || '0', 10) || 0;
+            const children25 = parseInt(document.getElementById('count-child-2-5')?.innerText || '0', 10) || 0;
+            const children611 = parseInt(document.getElementById('count-child-6-11')?.innerText || '0', 10) || 0;
+            const infants = parseInt(document.getElementById('count-infant')?.innerText || '0', 10) || 0;
+
+            if (!checkIn || !checkOut || checkOut <= checkIn) {
+                if (alertEl) {
+                    alertEl.textContent = 'Please select valid Check-In and Check-Out dates.';
+                    alertEl.classList.remove('hidden');
+                }
+                return;
+            }
+            if (hotelAdultRequired && adults < 1) {
+                if (alertEl) {
+                    alertEl.textContent = 'At least 1 adult is required for booking.';
+                    alertEl.classList.remove('hidden');
+                }
+                return;
+            }
+
+            const totalText = document.getElementById('calc-total')?.innerText || '₹0.00';
+
+            const guestParts = [`${rooms} ${rooms === 1 ? 'Room' : 'Rooms'}`];
+            if (adults > 0) guestParts.push(`${adults} ${adults === 1 ? 'Adult' : 'Adults'}`);
+            if ((children25 + children611) > 0) {
+                const cTotal = children25 + children611;
+                guestParts.push(`${cTotal} ${cTotal === 1 ? 'Child' : 'Children'}`);
+            }
+            if (infants > 0) guestParts.push(`${infants} ${infants === 1 ? 'Infant' : 'Infants'}`);
+
+            window.openModuleBookingModal({
+                check_in_date: checkIn,
+                check_out_date: checkOut,
+                rooms: rooms,
+                adults: adults,
+                children_2_5: children25,
+                children_6_11: children611,
+                infants: infants,
+                room_type: activeRoomTitle || 'Standard Room',
+            }, {
+                dates: `${document.getElementById('display-checkin')?.innerText || checkIn} → ${document.getElementById('display-checkout')?.innerText || checkOut}`,
+                guests: guestParts.join(' · '),
+                total: totalText,
+            });
+        }
     </script>
+
+    @include('partials.booking-modal', ['module' => 'hotels', 'slug' => $hotel->slug, 'itemTitle' => $hotel->name])
 @endsection

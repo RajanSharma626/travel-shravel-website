@@ -189,6 +189,51 @@
                     </div>
                     @endif
 
+                    {{-- Flight Details --}}
+                    @if(!empty($tour->has_flights))
+                    <div>
+                        <h2 class="text-2xl font-semibold text-navy mb-6 flex items-center gap-3">
+                            <span class="w-2 h-8 bg-[#0A4C95] rounded-full"></span>
+                            Flight Details
+                        </h2>
+                        @if(!empty($tour->flight_details) && is_array($tour->flight_details))
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                @foreach($tour->flight_details as $flight)
+                                    <div class="bg-gray-50 border border-gray-100 rounded-2xl p-5 space-y-2">
+                                        <div class="flex items-center justify-between gap-2">
+                                            <span class="font-semibold text-navy flex items-center gap-2 text-sm">
+                                                <i class="fa-solid fa-plane-departure text-[#0A4C95]"></i>
+                                                {{ $flight['airline'] ?: 'Flight Included' }}
+                                            </span>
+                                            @if(!empty($flight['flight_number']))
+                                                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-blue-50 text-[#0A4C95] border border-blue-100">{{ $flight['flight_number'] }}</span>
+                                            @endif
+                                        </div>
+                                        @if(!empty($flight['from']) || !empty($flight['to']))
+                                            <p class="text-sm font-medium text-gray-700">
+                                                {{ $flight['from'] ?? '' }} @if(!empty($flight['from']) && !empty($flight['to'])) → @endif {{ $flight['to'] ?? '' }}
+                                            </p>
+                                        @endif
+                                        @if(!empty($flight['departure_time']) || !empty($flight['arrival_time']))
+                                            <p class="text-xs text-gray-500">
+                                                {{ $flight['departure_time'] ?? '' }} @if(!empty($flight['departure_time']) && !empty($flight['arrival_time'])) – @endif {{ $flight['arrival_time'] ?? '' }}
+                                            </p>
+                                        @endif
+                                        @if(!empty($flight['baggage']))
+                                            <p class="text-xs text-[#0A4C95] font-medium">{{ $flight['baggage'] }}</p>
+                                        @endif
+                                    </div>
+                                @endforeach
+                            </div>
+                        @else
+                            <div class="bg-blue-50/70 border border-blue-100 rounded-2xl p-4 text-sm text-navy font-medium flex items-center gap-2.5">
+                                <i class="fa-solid fa-plane-departure text-[#0A4C95]"></i>
+                                <span>Flights are included in this tour package.</span>
+                            </div>
+                        @endif
+                    </div>
+                    @endif
+
                     {{-- Itinerary --}}
                     @if(!empty($tour->itinerary) && is_array($tour->itinerary))
                     <div>
@@ -275,51 +320,6 @@
                         @endif
                     </div>
 
-                    {{-- Flight Details --}}
-                    @if(!empty($tour->has_flights))
-                    <div>
-                        <h2 class="text-2xl font-semibold text-navy mb-6 flex items-center gap-3">
-                            <span class="w-2 h-8 bg-[#0A4C95] rounded-full"></span>
-                            Flight Details
-                        </h2>
-                        @if(!empty($tour->flight_details) && is_array($tour->flight_details))
-                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                @foreach($tour->flight_details as $flight)
-                                    <div class="bg-gray-50 border border-gray-100 rounded-2xl p-5 space-y-2">
-                                        <div class="flex items-center justify-between gap-2">
-                                            <span class="font-semibold text-navy flex items-center gap-2 text-sm">
-                                                <i class="fa-solid fa-plane-departure text-[#0A4C95]"></i>
-                                                {{ $flight['airline'] ?: 'Flight Included' }}
-                                            </span>
-                                            @if(!empty($flight['flight_number']))
-                                                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-blue-50 text-[#0A4C95] border border-blue-100">{{ $flight['flight_number'] }}</span>
-                                            @endif
-                                        </div>
-                                        @if(!empty($flight['from']) || !empty($flight['to']))
-                                            <p class="text-sm font-medium text-gray-700">
-                                                {{ $flight['from'] ?? '' }} @if(!empty($flight['from']) && !empty($flight['to'])) → @endif {{ $flight['to'] ?? '' }}
-                                            </p>
-                                        @endif
-                                        @if(!empty($flight['departure_time']) || !empty($flight['arrival_time']))
-                                            <p class="text-xs text-gray-500">
-                                                {{ $flight['departure_time'] ?? '' }} @if(!empty($flight['departure_time']) && !empty($flight['arrival_time'])) – @endif {{ $flight['arrival_time'] ?? '' }}
-                                            </p>
-                                        @endif
-                                        @if(!empty($flight['baggage']))
-                                            <p class="text-xs text-[#0A4C95] font-medium">{{ $flight['baggage'] }}</p>
-                                        @endif
-                                    </div>
-                                @endforeach
-                            </div>
-                        @else
-                            <div class="bg-blue-50/70 border border-blue-100 rounded-2xl p-4 text-sm text-navy font-medium flex items-center gap-2.5">
-                                <i class="fa-solid fa-plane-departure text-[#0A4C95]"></i>
-                                <span>Flights are included in this tour package.</span>
-                            </div>
-                        @endif
-                    </div>
-                    @endif
-
                 </div>
 
                 {{-- Right Column (Sidebar Widget) --}}
@@ -375,9 +375,6 @@
                                         <div>
                                             <p class="text-sm font-semibold text-gray-900 mb-1">Date <span class="text-rose-500">*</span></p>
                                             <p id="display-date" class="text-[15px] text-navy">{{ $defaultBookingDisplayDate }}</p>
-                                            @if ($earlyBookingDays > 0)
-                                                <p class="text-[11px] text-[#0A4C95] font-medium mt-0.5">Book at least {{ $earlyBookingDays }} {{ Str::plural('day', $earlyBookingDays) }} in advance</p>
-                                            @endif
                                             <span id="tour-date-availability-badge" class="hidden inline-block mt-1 px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold">Unavailable on selected date</span>
                                         </div>
                                         <i id="bcal-toggle-chevron" class="fa-solid fa-chevron-down text-xs text-gray-400 rotate-180 transition-transform duration-200"></i>
@@ -400,24 +397,12 @@
                                         </div>
                                         <div class="flex items-center gap-6">
                                             <button type="button" onclick="changeCount('adult', -1)" class="text-gray-400 hover:text-navy"><i class="fa-solid fa-minus text-xs"></i></button>
-                                            <span id="count-adult" class="text-[15px] text-navy font-semibold min-w-[12px] text-center">1</span>
+                                            <span id="count-adult" class="text-[15px] text-navy font-semibold min-w-[12px] text-center">2</span>
                                             <button type="button" onclick="changeCount('adult', 1)" class="text-gray-400 hover:text-navy"><i class="fa-solid fa-plus text-xs"></i></button>
                                         </div>
                                     </div>
                                     @endif
                                     @if (!$disableChild)
-                                    {{-- Children (2-5 yrs) --}}
-                                    <div class="flex justify-between items-center">
-                                        <div>
-                                            <p class="text-sm font-semibold text-gray-900">Children (2-5y)</p>
-                                            <p id="sublabel-child-2-5" class="text-[11px] text-gray-400">2 - 5 years @if($priceType === 'by_person' && $child2to5Price > 0) · ₹{{ number_format($child2to5Price, 0) }} @endif</p>
-                                        </div>
-                                        <div class="flex items-center gap-6">
-                                            <button type="button" onclick="changeCount('child-2-5', -1)" class="text-gray-400 hover:text-navy"><i class="fa-solid fa-minus text-xs"></i></button>
-                                            <span id="count-child-2-5" class="text-[15px] text-navy font-semibold min-w-[12px] text-center">0</span>
-                                            <button type="button" onclick="changeCount('child-2-5', 1)" class="text-gray-400 hover:text-navy"><i class="fa-solid fa-plus text-xs"></i></button>
-                                        </div>
-                                    </div>
                                     {{-- Children (6-11 yrs) --}}
                                     <div class="flex justify-between items-center">
                                         <div>
@@ -428,6 +413,18 @@
                                             <button type="button" onclick="changeCount('child-6-11', -1)" class="text-gray-400 hover:text-navy"><i class="fa-solid fa-minus text-xs"></i></button>
                                             <span id="count-child-6-11" class="text-[15px] text-navy font-semibold min-w-[12px] text-center">0</span>
                                             <button type="button" onclick="changeCount('child-6-11', 1)" class="text-gray-400 hover:text-navy"><i class="fa-solid fa-plus text-xs"></i></button>
+                                        </div>
+                                    </div>
+                                    {{-- Children (2-5 yrs) --}}
+                                    <div class="flex justify-between items-center">
+                                        <div>
+                                            <p class="text-sm font-semibold text-gray-900">Children (2-5y)</p>
+                                            <p id="sublabel-child-2-5" class="text-[11px] text-gray-400">2 - 5 years @if($priceType === 'by_person' && $child2to5Price > 0) · ₹{{ number_format($child2to5Price, 0) }} @endif</p>
+                                        </div>
+                                        <div class="flex items-center gap-6">
+                                            <button type="button" onclick="changeCount('child-2-5', -1)" class="text-gray-400 hover:text-navy"><i class="fa-solid fa-minus text-xs"></i></button>
+                                            <span id="count-child-2-5" class="text-[15px] text-navy font-semibold min-w-[12px] text-center">0</span>
+                                            <button type="button" onclick="changeCount('child-2-5', 1)" class="text-gray-400 hover:text-navy"><i class="fa-solid fa-plus text-xs"></i></button>
                                         </div>
                                     </div>
                                     @endif
@@ -878,8 +875,8 @@
                 if (breakdownEl) {
                     const rows = [
                         { label: 'Adults', count: adults, rate: aRate },
-                        { label: 'Children (2-5y)', count: child2to5, rate: c1Rate },
                         { label: 'Children (6-11y)', count: child6to11, rate: c2Rate },
+                        { label: 'Children (2-5y)', count: child2to5, rate: c1Rate },
                         { label: 'Infant', count: infants, rate: iRate },
                     ].filter(r => r.count > 0);
 
@@ -1055,8 +1052,7 @@
 
                     <button type="submit" id="brochure-step1-btn"
                         class="w-full py-3 bg-[#0A4C95] hover:bg-[#083B77] disabled:opacity-50 text-white text-xs font-bold uppercase tracking-wider rounded-xl shadow-md transition flex items-center justify-center gap-2 cursor-pointer">
-                        <span>Continue to Verify</span>
-                        <i class="fa-solid fa-arrow-right text-[11px]"></i>
+                        <span>Continue</span>
                     </button>
                 </form>
 

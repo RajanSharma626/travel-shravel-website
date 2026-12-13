@@ -52,16 +52,16 @@
     </div>
 
     <div>
-        <label for="pricing_child_2_5_price" class="block text-xs font-semibold text-slate-600 mb-1">Child price (2-5y)</label>
-        <input type="number" step="1" min="0" name="pricing_settings[child_2_5_price]" id="pricing_child_2_5_price"
-            value="{{ $child2to5Value }}" placeholder="e.g. 12000" {{ $isFixedPriceMode ? 'disabled' : '' }}
+        <label for="pricing_child_6_11_price" class="block text-xs font-semibold text-slate-600 mb-1">Child price (6-11y)</label>
+        <input type="number" step="1" min="0" name="pricing_settings[child_6_11_price]" id="pricing_child_6_11_price"
+            value="{{ $child6to11Value }}" placeholder="e.g. 20500" {{ $isFixedPriceMode ? 'disabled' : '' }}
             class="per-person-price-input w-full px-3 py-2 border border-slate-200 rounded-lg text-xs focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed">
     </div>
 
     <div>
-        <label for="pricing_child_6_11_price" class="block text-xs font-semibold text-slate-600 mb-1">Child price (6-11y)</label>
-        <input type="number" step="1" min="0" name="pricing_settings[child_6_11_price]" id="pricing_child_6_11_price"
-            value="{{ $child6to11Value }}" placeholder="e.g. 20500" {{ $isFixedPriceMode ? 'disabled' : '' }}
+        <label for="pricing_child_2_5_price" class="block text-xs font-semibold text-slate-600 mb-1">Child price (2-5y)</label>
+        <input type="number" step="1" min="0" name="pricing_settings[child_2_5_price]" id="pricing_child_2_5_price"
+            value="{{ $child2to5Value }}" placeholder="e.g. 12000" {{ $isFixedPriceMode ? 'disabled' : '' }}
             class="per-person-price-input w-full px-3 py-2 border border-slate-200 rounded-lg text-xs focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed">
     </div>
 

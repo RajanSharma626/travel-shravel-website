@@ -63,7 +63,7 @@
     ];
 
     $errorTab = null;
-    if ($errors->hasAny(['title', 'tour_type', 'duration_days', 'duration_nights', 'group_size', 'languages', 'description'])) {
+    if ($errors->hasAny(['title', 'tour_type', 'duration_days', 'duration_nights', 'group_size', 'languages', 'description', 'early_booking_days'])) {
         $errorTab = 'general';
     } elseif ($errors->hasAny(['location', 'city', 'state', 'country', 'map_url'])) {
         $errorTab = 'location';
@@ -71,7 +71,7 @@
         $errorTab = 'pricing';
     } elseif ($errors->hasAny(['availability_json'])) {
         $errorTab = 'availability';
-    } elseif ($errors->hasAny(['highlights', 'highlights.*', 'inclusions', 'inclusions.*', 'exclusions', 'exclusions.*', 'has_flights', 'flight_details', 'flight_details.*', 'early_booking_days'])) {
+    } elseif ($errors->hasAny(['highlights', 'highlights.*', 'inclusions', 'inclusions.*', 'exclusions', 'exclusions.*', 'has_flights', 'flight_details', 'flight_details.*'])) {
         $errorTab = 'features';
     } elseif ($errors->hasAny(['itinerary', 'itinerary.*.title', 'itinerary.*.content', 'important_note'])) {
         $errorTab = 'itinerary';
@@ -248,6 +248,32 @@
                             <div class="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-amber-500"></div>
                         </div>
                     </label>
+                </div>
+
+                {{-- Early Booking Requirement --}}
+                @php
+                    $earlyBookingVal = old('early_booking_days', $isEdit ? ($tour->early_booking_days ?? '') : '');
+                    $earlyBookingStr = $earlyBookingVal === null ? '' : (string) $earlyBookingVal;
+                @endphp
+                <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-lg bg-blue-50 text-primary border border-blue-100 flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-calendar-day text-sm"></i>
+                        </div>
+                        <div>
+                            <label for="early_booking_days" class="block text-xs font-bold text-slate-800">Early Booking</label>
+                            <span class="block text-[11px] text-slate-400">Minimum days in advance guests must book before tour date</span>
+                        </div>
+                    </div>
+                    <div class="w-full sm:w-60 shrink-0">
+                        <div class="relative">
+                            <input type="number" name="early_booking_days" id="early_booking_days"
+                                value="{{ $earlyBookingStr }}" min="0" max="365" step="1" placeholder="e.g. 7 (blank = none)"
+                                class="w-full pl-3 pr-12 py-2 border border-slate-200 rounded-lg text-xs bg-white focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition">
+                            <span class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-slate-400">Days</span>
+                        </div>
+                        @error('early_booking_days') <p class="text-rose-500 text-[10px] mt-1">{{ $message }}</p> @enderror
+                    </div>
                 </div>
 
                 <div>
@@ -678,34 +704,6 @@
                         </div>
                     </div>
                 </div>
-
-                {{-- Early Booking Requirement --}}
-                @php
-                    $earlyBookingVal = old('early_booking_days', $isEdit ? ($tour->early_booking_days ?? '') : '');
-                    $earlyBookingStr = $earlyBookingVal === null ? '' : (string) $earlyBookingVal;
-                @endphp
-                <div class="pt-4 border-t border-slate-100">
-                    <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                        <div class="flex items-center gap-3">
-                            <div class="w-9 h-9 rounded-lg bg-blue-50 text-primary border border-blue-100 flex items-center justify-center shrink-0">
-                                <i class="fa-solid fa-calendar-day text-sm"></i>
-                            </div>
-                            <div>
-                                <label for="early_booking_days" class="block text-xs font-bold text-slate-800">Early Booking</label>
-                                <span class="block text-[11px] text-slate-400">Minimum days in advance guests must book before tour date</span>
-                            </div>
-                        </div>
-                        <div class="w-full sm:w-60 shrink-0">
-                            <div class="relative">
-                                <input type="number" name="early_booking_days" id="early_booking_days"
-                                    value="{{ $earlyBookingStr }}" min="0" max="365" step="1" placeholder="e.g. 7 (blank = none)"
-                                    class="w-full pl-3 pr-12 py-2 border border-slate-200 rounded-lg text-xs bg-white focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition">
-                                <span class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-slate-400">Days</span>
-                            </div>
-                            @error('early_booking_days') <p class="text-rose-500 text-[10px] mt-1">{{ $message }}</p> @enderror
-                        </div>
-                    </div>
-                </div>
             </div>
 
             {{-- TAB 4: DAY-BY-DAY ITINERARY --}}
@@ -1023,7 +1021,7 @@
                             </h5>
                             <p id="preview-early-booking-text" class="text-xs text-slate-600 mt-1"></p>
                         </div>
-                        <button type="button" onclick="goToTourTab('features')" class="text-[10px] font-semibold text-primary hover:underline cursor-pointer">Edit</button>
+                        <button type="button" onclick="goToTourTab('general')" class="text-[10px] font-semibold text-primary hover:underline cursor-pointer">Edit</button>
                     </div>
 
                     <!-- Brochure PDF Preview -->
@@ -1440,7 +1438,7 @@
         if (['location', 'city', 'state', 'country', 'map_url'].includes(fieldName)) return 'location';
         if (fieldName.startsWith('pricing_settings')) return 'pricing';
         if (fieldName === 'availability_json' || fieldName.startsWith('availability')) return 'availability';
-        if (fieldName.startsWith('highlights') || fieldName.startsWith('inclusions') || fieldName.startsWith('exclusions') || fieldName === 'has_flights' || fieldName.startsWith('flight_details') || fieldName === 'early_booking_days') return 'features';
+        if (fieldName.startsWith('highlights') || fieldName.startsWith('inclusions') || fieldName.startsWith('exclusions') || fieldName === 'has_flights' || fieldName.startsWith('flight_details')) return 'features';
         if (fieldName.startsWith('itinerary') || fieldName === 'important_note') return 'itinerary';
         if (fieldName.startsWith('images') || fieldName.startsWith('image_files') || fieldName === 'primary_image' || fieldName === 'brochure_pdf_file') return 'gallery';
         if (fieldName.startsWith('seo')) return 'seo';
@@ -2908,14 +2906,11 @@
 
                     showTourToast(data.message || 'Saved successfully!', 'success');
 
-                    const currentIdx = tourTabsOrder.indexOf(currentTourTab);
-                    if (currentIdx >= 0 && currentIdx < tourTabsOrder.length - 1) {
-                        const nextTab = tourTabsOrder[currentIdx + 1];
-                        if (data.tour?.edit_url) {
-                            window.history.replaceState(null, '', `${data.tour.edit_url}?tab=${nextTab}`);
-                        }
-                        goToTourTab(nextTab);
-                    } else if (data.redirect_url) {
+                    if (data.tour?.edit_url && currentTourTab !== 'preview') {
+                        window.history.replaceState(null, '', `${data.tour.edit_url}?tab=${encodeURIComponent(currentTourTab)}`);
+                    }
+
+                    if (data.redirect_url) {
                         setTimeout(function() {
                             window.location.href = data.redirect_url;
                         }, 1000);

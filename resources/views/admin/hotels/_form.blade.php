@@ -2489,20 +2489,15 @@
 
                     showHotelToast(data.message || 'Changes saved successfully.', 'success');
 
+                    if (data.hotel && data.hotel.edit_url && currentHotelTab !== 'preview') {
+                        window.history.replaceState({}, '', `${data.hotel.edit_url}?tab=${encodeURIComponent(currentHotelTab)}`);
+                    }
+
                     if (data.redirect_url) {
                         setTimeout(function() {
                             window.location.href = data.redirect_url;
                         }, 650);
                         return;
-                    }
-
-                    const curIdx = hotelTabsOrder.indexOf(currentHotelTab);
-                    if (curIdx >= 0 && curIdx < hotelTabsOrder.length - 1) {
-                        const nextTab = hotelTabsOrder[curIdx + 1];
-                        if (data.hotel && data.hotel.edit_url) {
-                            window.history.replaceState({}, '', `${data.hotel.edit_url}?tab=${encodeURIComponent(nextTab)}`);
-                        }
-                        goToHotelTab(nextTab);
                     }
                 } catch (err) {
                     showHotelToast('Network or server error while saving.', 'error', 'Save Failed');

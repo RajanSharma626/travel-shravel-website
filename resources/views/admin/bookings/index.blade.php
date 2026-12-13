@@ -181,8 +181,8 @@
                                         </p>
                                         <p class="text-[10px] text-slate-500 mt-0.5">
                                             A: {{ $booking->adults }}
-                                            @if($booking->children_2_5 > 0) &middot; C(2-5): {{ $booking->children_2_5 }} @endif
                                             @if($booking->children_6_11 > 0) &middot; C(6-11): {{ $booking->children_6_11 }} @endif
+                                            @if($booking->children_2_5 > 0) &middot; C(2-5): {{ $booking->children_2_5 }} @endif
                                             @if($booking->infants > 0) &middot; Inf: {{ $booking->infants }} @endif
                                         </p>
                                     </td>
@@ -499,13 +499,13 @@
                         class="w-full px-3 py-1.5 border border-slate-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-primary">
                 </div>
                 <div>
-                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Children (2-5y)</label>
-                    <input type="number" name="children_2_5" id="admin-booking-c25" min="0" value="{{ old('children_2_5', 0) }}" oninput="recalcAdminBookingAmount()"
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Children (6-11y)</label>
+                    <input type="number" name="children_6_11" id="admin-booking-c611" min="0" value="{{ old('children_6_11', 0) }}" oninput="recalcAdminBookingAmount()"
                         class="w-full px-3 py-1.5 border border-slate-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-primary">
                 </div>
                 <div>
-                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Children (6-11y)</label>
-                    <input type="number" name="children_6_11" id="admin-booking-c611" min="0" value="{{ old('children_6_11', 0) }}" oninput="recalcAdminBookingAmount()"
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Children (2-5y)</label>
+                    <input type="number" name="children_2_5" id="admin-booking-c25" min="0" value="{{ old('children_2_5', 0) }}" oninput="recalcAdminBookingAmount()"
                         class="w-full px-3 py-1.5 border border-slate-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-primary">
                 </div>
                 <div>

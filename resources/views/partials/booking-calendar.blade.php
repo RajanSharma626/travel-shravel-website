@@ -102,29 +102,13 @@
         let hotelSelectStep = 'checkin'; // 'checkin' | 'checkout'
 
         function getDateMeta(ymd) {
-            if (bcalModule === 'tours') {
-                const map = (typeof tourAvailabilityMap !== 'undefined' && tourAvailabilityMap && !Array.isArray(tourAvailabilityMap)) ? tourAvailabilityMap : {};
-                const entry = map[ymd] || null;
-                const priceType = (typeof tourPricingConfig !== 'undefined' && tourPricingConfig.price_type === 'fixed') ? 'fixed' : 'by_person';
-                const baseDefault = priceType === 'fixed'
-                    ? (parseFloat(tourPricingConfig?.fixed_price ?? tourFallbackPrice) || tourFallbackPrice)
-                    : (parseFloat(tourPricingConfig?.adult_price ?? tourFallbackPrice) || tourFallbackPrice);
-
-                const hasCustomPrice = !!(entry && entry.adult_price !== null && entry.adult_price !== undefined && entry.adult_price !== '');
-                const price = hasCustomPrice ? parseFloat(entry.adult_price) : baseDefault;
-                const available = !entry || entry.is_available !== false;
-                return { available, price, hasCustomPrice };
-            }
-
-            const map = (typeof hotelAvailabilityMap !== 'undefined' && hotelAvailabilityMap && !Array.isArray(hotelAvailabilityMap)) ? hotelAvailabilityMap : {};
+            const rawMap = bcalModule === 'tours'
+                ? (typeof tourAvailabilityMap !== 'undefined' ? tourAvailabilityMap : {})
+                : (typeof hotelAvailabilityMap !== 'undefined' ? hotelAvailabilityMap : {});
+            const map = (rawMap && !Array.isArray(rawMap)) ? rawMap : {};
             const entry = map[ymd] || null;
-            const fallbackRate = typeof activeRoomRate !== 'undefined' ? activeRoomRate : 0;
-            const isPerson = (typeof isByPersonHotelPricing !== 'undefined' && isByPersonHotelPricing && typeof customRoomSelected !== 'undefined' && !customRoomSelected);
-            const defaultAdult = isPerson && hotelPricingSettings?.adult_price !== null && hotelPricingSettings?.adult_price !== undefined && hotelPricingSettings?.adult_price !== ''
-                ? parseFloat(hotelPricingSettings.adult_price)
-                : fallbackRate;
             const hasCustomPrice = !!(entry && entry.adult_price !== null && entry.adult_price !== undefined && entry.adult_price !== '');
-            const price = hasCustomPrice ? parseFloat(entry.adult_price) : defaultAdult;
+            const price = hasCustomPrice ? parseFloat(entry.adult_price) : null;
             const available = !entry || entry.is_available !== false;
             return { available, price, hasCustomPrice };
         }
@@ -223,13 +207,13 @@
                     priceColor = 'text-blue-100 font-semibold';
                 }
 
-                const priceLabel = formatCompactInr(meta.price);
+                const priceLabel = meta.hasCustomPrice ? formatCompactInr(meta.price) : '';
                 html += `
                     <button type="button" onclick="selectBookingCalendarDate('${ymd}')"
                         class="h-11 rounded-lg border ${cellClasses} flex flex-col items-center justify-center px-0.5 transition cursor-pointer"
                         title="${ymd}${priceLabel ? ' · ' + priceLabel : ''}">
                         <span class="text-[11px] font-bold leading-none">${day}</span>
-                        <span class="text-[8px] ${priceColor} mt-0.5 leading-none truncate max-w-full">${priceLabel || 'Avail'}</span>
+                        ${priceLabel ? `<span class="text-[8px] ${priceColor} mt-0.5 leading-none truncate max-w-full">${priceLabel}</span>` : ''}
                     </button>`;
             }
 

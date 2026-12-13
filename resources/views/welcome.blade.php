@@ -42,12 +42,49 @@
 @section('content')
 
     {{-- 1. HERO SECTION (Majestic Dal Lake, Himalayan peaks, Calligraphy & Action Buttons) --}}
-    <section class="relative min-h-[580px] sm:min-h-[640px] md:h-[680px] w-full flex items-center overflow-hidden">
-        {{-- Panoramic Background Image --}}
+    @php
+        $heroSlides = [
+            [
+                'image' => 'https://images.unsplash.com/photo-1595815771614-ade9d652a65d?auto=format&fit=crop&q=85&w=2000',
+                'alt' => 'Kashmir Dal Lake & Himalayas',
+                'title' => 'Kashmir',
+                'subtitle' => 'More than just a destination...',
+            ],
+            [
+                'image' => 'https://images.unsplash.com/photo-1544735716-392fe2489ffa?auto=format&fit=crop&q=85&w=2000',
+                'alt' => 'Ladakh Himalayan Mountain Passes',
+                'title' => 'Ladakh',
+                'subtitle' => 'Land of high mountain passes...',
+            ],
+            [
+                'image' => 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&q=85&w=2000',
+                'alt' => 'Alpine Valleys & Meadows',
+                'title' => 'Gulmarg',
+                'subtitle' => 'Meadows wrapped in alpine beauty...',
+            ],
+            [
+                'image' => 'https://images.unsplash.com/photo-1562016600-ece13e8ba570?auto=format&fit=crop&q=85&w=2000',
+                'alt' => 'Jammu Scenic Heritage Hills',
+                'title' => 'Jammu',
+                'subtitle' => 'Heritage, hills and serenity...',
+            ],
+            [
+                'image' => 'https://images.unsplash.com/photo-1506665531195-3566af2b4dfa?auto=format&fit=crop&q=85&w=2000',
+                'alt' => 'Exotic Getaways & Coastal Bays',
+                'title' => 'Beyond',
+                'subtitle' => 'Curated journeys around the world...',
+            ],
+        ];
+    @endphp
+    <section class="relative min-h-[580px] sm:min-h-[640px] md:h-[680px] w-full flex items-center overflow-hidden" id="home-hero-section">
+        {{-- Panoramic Background Slider --}}
         <div class="absolute inset-0">
-            <img src="https://images.unsplash.com/photo-1595815771614-ade9d652a65d?auto=format&fit=crop&q=85&w=2000" 
-                 alt="Kashmir Dal Lake & Himalayas" 
-                 class="w-full h-full object-cover object-center scale-105 transition-transform duration-1000">
+            @foreach ($heroSlides as $sIdx => $slide)
+                <img src="{{ $slide['image'] }}"
+                     alt="{{ $slide['alt'] }}"
+                     data-hero-slide="{{ $sIdx }}"
+                     class="hero-bg-slide absolute inset-0 w-full h-full object-cover object-center scale-105 transition-opacity duration-1000 {{ $sIdx === 0 ? 'opacity-100' : 'opacity-0 pointer-events-none' }}">
+            @endforeach
             {{-- Dark Atmosphere Vignette Gradient --}}
             <div class="absolute inset-0 bg-gradient-to-r from-slate-950/85 via-slate-900/55 to-slate-900/20"></div>
             <div class="absolute inset-0 bg-gradient-to-t from-slate-950/40 via-transparent to-black/30"></div>
@@ -93,20 +130,20 @@
                 {{-- Right Top Calligraphy & Pagination --}}
                 <div class="hidden md:flex flex-col items-end justify-between self-stretch py-4">
                     {{-- Script Calligraphy Watermark --}}
-                    <div class="text-right">
-                        <span class="font-script text-white text-4xl lg:text-5xl drop-shadow-lg -rotate-3 block leading-tight">
-                            Kashmir
+                    <div class="text-right transition-opacity duration-500">
+                        <span id="hero-slide-title" class="font-script text-white text-4xl lg:text-5xl drop-shadow-lg -rotate-3 block leading-tight">
+                            {{ $heroSlides[0]['title'] }}
                         </span>
-                        <span class="font-script text-white/90 text-xl lg:text-2xl drop-shadow block -rotate-3 -mt-1 font-light">
-                            More than just a destination...
+                        <span id="hero-slide-subtitle" class="font-script text-white/90 text-xl lg:text-2xl drop-shadow block -rotate-3 -mt-1 font-light">
+                            {{ $heroSlides[0]['subtitle'] }}
                         </span>
                     </div>
 
                     {{-- Slider Pagination Indicator --}}
                     <div class="flex items-center gap-3 text-white/90 text-xs font-semibold backdrop-blur-md bg-black/30 border border-white/20 px-3.5 py-1.5 rounded-full shadow-sm">
-                        <button type="button" class="hover:text-white transition"><i class="fa-solid fa-chevron-left text-[10px]"></i></button>
-                        <span class="tracking-widest">1 / 5</span>
-                        <button type="button" class="hover:text-white transition"><i class="fa-solid fa-chevron-right text-[10px]"></i></button>
+                        <button type="button" id="hero-prev-btn" aria-label="Previous hero slide" class="hover:text-white transition cursor-pointer px-1"><i class="fa-solid fa-chevron-left text-[10px]"></i></button>
+                        <span id="hero-slide-counter" class="tracking-widest min-w-[34px] text-center">1 / {{ count($heroSlides) }}</span>
+                        <button type="button" id="hero-next-btn" aria-label="Next hero slide" class="hover:text-white transition cursor-pointer px-1"><i class="fa-solid fa-chevron-right text-[10px]"></i></button>
                     </div>
                 </div>
 
@@ -1335,6 +1372,57 @@
                         if (currentIndex < cards.length - 1) setActiveDestination(currentIndex + 1);
                     });
                 }
+            })();
+
+            // Home Hero Background Slider (Auto + Clickable Controls)
+            (function() {
+                const heroSlidesMeta = @json($heroSlides);
+                const slideEls = Array.from(document.querySelectorAll('.hero-bg-slide'));
+                const titleEl = document.getElementById('hero-slide-title');
+                const subtitleEl = document.getElementById('hero-slide-subtitle');
+                const counterEl = document.getElementById('hero-slide-counter');
+                const heroPrev = document.getElementById('hero-prev-btn');
+                const heroNext = document.getElementById('hero-next-btn');
+                if (!slideEls.length) return;
+
+                let heroIdx = 0;
+                let heroTimer = null;
+
+                function showHeroSlide(index) {
+                    heroIdx = (index + slideEls.length) % slideEls.length;
+                    slideEls.forEach(function(img, i) {
+                        const active = i === heroIdx;
+                        img.classList.toggle('opacity-100', active);
+                        img.classList.toggle('opacity-0', !active);
+                        img.classList.toggle('pointer-events-none', !active);
+                    });
+                    const meta = heroSlidesMeta[heroIdx] || {};
+                    if (titleEl && meta.title) titleEl.textContent = meta.title;
+                    if (subtitleEl && meta.subtitle) subtitleEl.textContent = meta.subtitle;
+                    if (counterEl) counterEl.textContent = `${heroIdx + 1} / ${slideEls.length}`;
+                }
+
+                function resetHeroAutoPlay() {
+                    if (heroTimer) clearInterval(heroTimer);
+                    heroTimer = setInterval(function() {
+                        showHeroSlide(heroIdx + 1);
+                    }, 5000);
+                }
+
+                if (heroPrev) {
+                    heroPrev.addEventListener('click', function() {
+                        showHeroSlide(heroIdx - 1);
+                        resetHeroAutoPlay();
+                    });
+                }
+                if (heroNext) {
+                    heroNext.addEventListener('click', function() {
+                        showHeroSlide(heroIdx + 1);
+                        resetHeroAutoPlay();
+                    });
+                }
+
+                resetHeroAutoPlay();
             })();
         });
     </script>

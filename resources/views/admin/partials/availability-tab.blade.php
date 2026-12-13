@@ -119,14 +119,14 @@
                     </div>
 
                     <div>
-                        <label for="avail-single-child-2-5" class="block text-xs font-semibold text-slate-600 mb-1">Child (2-5y) (₹)</label>
-                        <input type="number" step="1" min="0" id="avail-single-child-2-5" oninput="applySingleAvailEdit()" onchange="applySingleAvailEdit()" placeholder="{{ $availDefaults['child_2_5_price'] ?? 'Default' }}"
+                        <label for="avail-single-child-6-11" class="block text-xs font-semibold text-slate-600 mb-1">Child (6-11y) (₹)</label>
+                        <input type="number" step="1" min="0" id="avail-single-child-6-11" oninput="applySingleAvailEdit()" onchange="applySingleAvailEdit()" placeholder="{{ $availDefaults['child_6_11_price'] ?? 'Default' }}"
                             class="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition">
                     </div>
 
                     <div>
-                        <label for="avail-single-child-6-11" class="block text-xs font-semibold text-slate-600 mb-1">Child (6-11y) (₹)</label>
-                        <input type="number" step="1" min="0" id="avail-single-child-6-11" oninput="applySingleAvailEdit()" onchange="applySingleAvailEdit()" placeholder="{{ $availDefaults['child_6_11_price'] ?? 'Default' }}"
+                        <label for="avail-single-child-2-5" class="block text-xs font-semibold text-slate-600 mb-1">Child (2-5y) (₹)</label>
+                        <input type="number" step="1" min="0" id="avail-single-child-2-5" oninput="applySingleAvailEdit()" onchange="applySingleAvailEdit()" placeholder="{{ $availDefaults['child_2_5_price'] ?? 'Default' }}"
                             class="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition">
                     </div>
 
@@ -168,13 +168,13 @@
                             class="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition">
                     </div>
                     <div>
-                        <label for="avail-bulk-child-2-5" class="block text-xs font-semibold text-slate-600 mb-1">Child (2-5y) (₹)</label>
-                        <input type="number" step="1" min="0" id="avail-bulk-child-2-5" placeholder="{{ $availDefaults['child_2_5_price'] ?? 'Keep / Default' }}"
+                        <label for="avail-bulk-child-6-11" class="block text-xs font-semibold text-slate-600 mb-1">Child (6-11y) (₹)</label>
+                        <input type="number" step="1" min="0" id="avail-bulk-child-6-11" placeholder="{{ $availDefaults['child_6_11_price'] ?? 'Keep / Default' }}"
                             class="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition">
                     </div>
                     <div>
-                        <label for="avail-bulk-child-6-11" class="block text-xs font-semibold text-slate-600 mb-1">Child (6-11y) (₹)</label>
-                        <input type="number" step="1" min="0" id="avail-bulk-child-6-11" placeholder="{{ $availDefaults['child_6_11_price'] ?? 'Keep / Default' }}"
+                        <label for="avail-bulk-child-2-5" class="block text-xs font-semibold text-slate-600 mb-1">Child (2-5y) (₹)</label>
+                        <input type="number" step="1" min="0" id="avail-bulk-child-2-5" placeholder="{{ $availDefaults['child_2_5_price'] ?? 'Keep / Default' }}"
                             class="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition">
                     </div>
                     <div>
@@ -246,13 +246,13 @@
                             class="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition">
                     </div>
                     <div>
-                        <label for="avail-weekly-child-2-5" class="block text-xs font-semibold text-slate-600 mb-1">Child (2-5y) (₹)</label>
-                        <input type="number" step="1" min="0" id="avail-weekly-child-2-5" placeholder="{{ $availDefaults['child_2_5_price'] ?? 'Keep / Default' }}"
+                        <label for="avail-weekly-child-6-11" class="block text-xs font-semibold text-slate-600 mb-1">Child (6-11y) (₹)</label>
+                        <input type="number" step="1" min="0" id="avail-weekly-child-6-11" placeholder="{{ $availDefaults['child_6_11_price'] ?? 'Keep / Default' }}"
                             class="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition">
                     </div>
                     <div>
-                        <label for="avail-weekly-child-6-11" class="block text-xs font-semibold text-slate-600 mb-1">Child (6-11y) (₹)</label>
-                        <input type="number" step="1" min="0" id="avail-weekly-child-6-11" placeholder="{{ $availDefaults['child_6_11_price'] ?? 'Keep / Default' }}"
+                        <label for="avail-weekly-child-2-5" class="block text-xs font-semibold text-slate-600 mb-1">Child (2-5y) (₹)</label>
+                        <input type="number" step="1" min="0" id="avail-weekly-child-2-5" placeholder="{{ $availDefaults['child_2_5_price'] ?? 'Keep / Default' }}"
                             class="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition">
                     </div>
                     <div>
@@ -504,8 +504,8 @@
                 const isPastKey = dateKey < todayKey;
                 const priceBits = [
                     entry.adult_price !== null && entry.adult_price !== undefined ? `A: ${formatShortInr(entry.adult_price)}` : null,
-                    entry.child_2_5_price !== null && entry.child_2_5_price !== undefined ? `C(2-5y): ${formatShortInr(entry.child_2_5_price)}` : null,
                     entry.child_6_11_price !== null && entry.child_6_11_price !== undefined ? `C(6-11y): ${formatShortInr(entry.child_6_11_price)}` : null,
+                    entry.child_2_5_price !== null && entry.child_2_5_price !== undefined ? `C(2-5y): ${formatShortInr(entry.child_2_5_price)}` : null,
                     entry.infant_price !== null && entry.infant_price !== undefined ? `I: ${formatShortInr(entry.infant_price)}` : null,
                 ].filter(Boolean).join(' • ') || 'Default Prices';
 
@@ -563,15 +563,19 @@
             }
 
             function resolveDayAgePrices(entry) {
-                const effAdult = entry && entry.adult_price !== null && entry.adult_price !== undefined ? entry.adult_price : availDefaults.adult_price;
-                const effChild1 = entry && entry.child_2_5_price !== null && entry.child_2_5_price !== undefined ? entry.child_2_5_price : availDefaults.child_2_5_price;
-                const effChild2 = entry && entry.child_6_11_price !== null && entry.child_6_11_price !== undefined ? entry.child_6_11_price : availDefaults.child_6_11_price;
-                const effInfant = entry && entry.infant_price !== null && entry.infant_price !== undefined ? entry.infant_price : availDefaults.infant_price;
+                if (!entry) {
+                    return { hasAnyPrice: false, rows: [] };
+                }
+                const defs = [
+                    { label: 'Adult', val: formatShortInr(entry.adult_price), bold: true },
+                    { label: 'C(6-11y)', val: formatShortInr(entry.child_6_11_price), bold: false },
+                    { label: 'C(2-5y)', val: formatShortInr(entry.child_2_5_price), bold: false },
+                    { label: 'Infant', val: formatShortInr(entry.infant_price), bold: false },
+                ].filter(r => r.val !== null);
+
                 return {
-                    adult: formatShortInr(effAdult) || '—',
-                    child25: formatShortInr(effChild1) || '—',
-                    child611: formatShortInr(effChild2) || '—',
-                    infant: formatShortInr(effInfant) || '—',
+                    hasAnyPrice: defs.length > 0,
+                    rows: defs,
                 };
             }
 
@@ -594,6 +598,11 @@
                 const prices = resolveDayAgePrices(entry);
 
                 if (isPast) {
+                    const pastPriceRowsHtml = prices.hasAnyPrice
+                        ? `<div class="space-y-0.5 w-full text-[9px] text-slate-400 leading-tight">${prices.rows.map(r =>
+                            `<div class="flex items-center justify-between gap-1"><span>${r.label}</span><span class="font-semibold">${r.val}</span></div>`
+                          ).join('')}</div>`
+                        : '';
                     cellsHtml += `
                         <button type="button"
                             disabled
@@ -603,12 +612,7 @@
                                 <span class="text-xs font-semibold text-slate-400">${day}</span>
                                 <span class="text-[9px] font-medium text-slate-400">Past</span>
                             </div>
-                            <div class="space-y-0.5 w-full text-[9px] text-slate-400 leading-tight">
-                                <div class="flex items-center justify-between gap-1"><span>Adult</span><span class="font-semibold">${prices.adult}</span></div>
-                                <div class="flex items-center justify-between gap-1"><span>Child (2-5y)</span><span class="font-semibold">${prices.child25}</span></div>
-                                <div class="flex items-center justify-between gap-1"><span>Child (6-11y)</span><span class="font-semibold">${prices.child611}</span></div>
-                                <div class="flex items-center justify-between gap-1"><span>Infant</span><span class="font-semibold">${prices.infant}</span></div>
-                            </div>
+                            ${pastPriceRowsHtml}
                         </button>
                     `;
                     continue;
@@ -644,6 +648,14 @@
                 }
 
                 const priceColorClass = isUnavail ? 'text-rose-500 line-through' : 'text-slate-700';
+                const priceRowsHtml = prices.hasAnyPrice
+                    ? `<div class="space-y-0.5 w-full text-[9px] sm:text-[10px] leading-tight">${prices.rows.map(r =>
+                        `<div class="flex items-center justify-between gap-1">
+                            <span class="text-slate-400">${r.label}</span>
+                            <span class="${r.bold ? 'font-bold' : 'font-semibold'} ${priceColorClass} truncate">${r.val}</span>
+                        </div>`
+                      ).join('')}</div>`
+                    : '';
 
                 cellsHtml += `
                     <button type="button"
@@ -655,24 +667,7 @@
                             <span class="avail-day-num text-xs font-bold ${(isToday || isRangeStart || isRangeEnd) ? 'w-5 h-5 rounded-full bg-primary text-white inline-flex items-center justify-center' : 'text-slate-700'}">${day}</span>
                             ${statusPill}
                         </div>
-                        <div class="space-y-0.5 w-full text-[9px] sm:text-[10px] leading-tight">
-                            <div class="flex items-center justify-between gap-1">
-                                <span class="text-slate-400">Adult</span>
-                                <span class="font-bold ${priceColorClass} truncate">${prices.adult}</span>
-                            </div>
-                            <div class="flex items-center justify-between gap-1">
-                                <span class="text-slate-400">C(2-5y)</span>
-                                <span class="font-semibold ${priceColorClass} truncate">${prices.child25}</span>
-                            </div>
-                            <div class="flex items-center justify-between gap-1">
-                                <span class="text-slate-400">C(6-11y)</span>
-                                <span class="font-semibold ${priceColorClass} truncate">${prices.child611}</span>
-                            </div>
-                            <div class="flex items-center justify-between gap-1">
-                                <span class="text-slate-400">Infant</span>
-                                <span class="font-semibold ${priceColorClass} truncate">${prices.infant}</span>
-                            </div>
-                        </div>
+                        ${priceRowsHtml}
                     </button>
                 `;
             }

@@ -458,24 +458,12 @@
                                         </div>
                                         <div class="flex items-center gap-6">
                                             <button type="button" onclick="changeCount('adult', -1)" class="text-gray-400 hover:text-navy"><i class="fa-solid fa-minus text-xs"></i></button>
-                                            <span id="count-adult" class="text-[15px] text-navy font-semibold min-w-[12px] text-center">1</span>
+                                            <span id="count-adult" class="text-[15px] text-navy font-semibold min-w-[12px] text-center">2</span>
                                             <button type="button" onclick="changeCount('adult', 1)" class="text-gray-400 hover:text-navy"><i class="fa-solid fa-plus text-xs"></i></button>
                                         </div>
                                     </div>
                                     @endif
                                     @if(!$disableChildBooking)
-                                    {{-- Children (2-5y) --}}
-                                    <div class="flex justify-between items-center">
-                                        <div>
-                                            <p class="text-sm font-semibold text-gray-900">Children (2-5y)</p>
-                                            <p class="text-[11px] text-gray-400">2 - 5 years</p>
-                                        </div>
-                                        <div class="flex items-center gap-6">
-                                            <button type="button" onclick="changeCount('child-2-5', -1)" class="text-gray-400 hover:text-navy"><i class="fa-solid fa-minus text-xs"></i></button>
-                                            <span id="count-child-2-5" class="text-[15px] text-navy font-semibold min-w-[12px] text-center">0</span>
-                                            <button type="button" onclick="changeCount('child-2-5', 1)" class="text-gray-400 hover:text-navy"><i class="fa-solid fa-plus text-xs"></i></button>
-                                        </div>
-                                    </div>
                                     {{-- Children (6-11y) --}}
                                     <div class="flex justify-between items-center">
                                         <div>
@@ -486,6 +474,18 @@
                                             <button type="button" onclick="changeCount('child-6-11', -1)" class="text-gray-400 hover:text-navy"><i class="fa-solid fa-minus text-xs"></i></button>
                                             <span id="count-child-6-11" class="text-[15px] text-navy font-semibold min-w-[12px] text-center">0</span>
                                             <button type="button" onclick="changeCount('child-6-11', 1)" class="text-gray-400 hover:text-navy"><i class="fa-solid fa-plus text-xs"></i></button>
+                                        </div>
+                                    </div>
+                                    {{-- Children (2-5y) --}}
+                                    <div class="flex justify-between items-center">
+                                        <div>
+                                            <p class="text-sm font-semibold text-gray-900">Children (2-5y)</p>
+                                            <p class="text-[11px] text-gray-400">2 - 5 years</p>
+                                        </div>
+                                        <div class="flex items-center gap-6">
+                                            <button type="button" onclick="changeCount('child-2-5', -1)" class="text-gray-400 hover:text-navy"><i class="fa-solid fa-minus text-xs"></i></button>
+                                            <span id="count-child-2-5" class="text-[15px] text-navy font-semibold min-w-[12px] text-center">0</span>
+                                            <button type="button" onclick="changeCount('child-2-5', 1)" class="text-gray-400 hover:text-navy"><i class="fa-solid fa-plus text-xs"></i></button>
                                         </div>
                                     </div>
                                     @endif

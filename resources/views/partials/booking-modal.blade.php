@@ -147,13 +147,13 @@
                 const a = parseInt(p.adults, 10);
                 chips.push(`${a} ${a === 1 ? 'Adult' : 'Adults'}`);
             }
-            if (p.children_2_5 && parseInt(p.children_2_5, 10) > 0) {
-                const c1 = parseInt(p.children_2_5, 10);
-                chips.push(`${c1} ${c1 === 1 ? 'Child' : 'Children'} (2-5y)`);
-            }
             if (p.children_6_11 && parseInt(p.children_6_11, 10) > 0) {
                 const c2 = parseInt(p.children_6_11, 10);
                 chips.push(`${c2} ${c2 === 1 ? 'Child' : 'Children'} (6-11y)`);
+            }
+            if (p.children_2_5 && parseInt(p.children_2_5, 10) > 0) {
+                const c1 = parseInt(p.children_2_5, 10);
+                chips.push(`${c1} ${c1 === 1 ? 'Child' : 'Children'} (2-5y)`);
             }
             if (p.infants && parseInt(p.infants, 10) > 0) {
                 const inf = parseInt(p.infants, 10);

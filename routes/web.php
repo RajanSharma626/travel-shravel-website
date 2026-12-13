@@ -140,6 +140,9 @@ Route::prefix($adminPath)->middleware([AdminMiddleware::class])->name('admin.')-
     Route::post('/hotels/settings', [\App\Http\Controllers\Admin\AdminSettingController::class, 'updateModuleSettings'])->defaults('module', 'hotels')->name('hotels.settings.update');
     Route::resource('/hotels', AdminHotelController::class);
 
+    // Destinations Management Route (standalone section moved out of Master Data)
+    Route::get('/destinations', [\App\Http\Controllers\Admin\AdminMasterDataController::class, 'index'])->defaults('moduleScope', 'destinations')->name('destinations.index');
+
     // Master Data Management Routes
     Route::get('/master-data', [\App\Http\Controllers\Admin\AdminMasterDataController::class, 'index'])->name('master-data.index');
     Route::get('/master-data/cities', [\App\Http\Controllers\Admin\AdminMasterDataController::class, 'cities'])->name('master-data.cities');

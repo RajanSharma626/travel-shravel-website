@@ -1,33 +1,61 @@
 @extends('admin.layout')
 
-@section('title', isset($moduleScope) && $moduleScope ? ucfirst($moduleScope) . ' Master DB' : 'Master Data')
-@section('page_title', isset($moduleScope) && $moduleScope ? ucfirst($moduleScope) . ' — Master DB' : 'Master Data')
+@php
+    $resolvedPageTitle = match ($moduleScope ?? null) {
+        'destinations' => 'Destinations',
+        'hotels' => 'Hotels — Master DB',
+        'tours' => 'Tours — Master DB',
+        default => 'Master Data',
+    };
+@endphp
+@section('title', $resolvedPageTitle)
+@section('page_title', $resolvedPageTitle)
 
 @section('content')
 <div class="max-w-5xl mx-auto">
     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm">
-        {{-- Tabs Navigation --}}
-        <div class="border-b border-slate-200 px-5 sm:px-6 pt-4 overflow-x-auto overflow-y-hidden">
-            <div class="flex items-end gap-1 min-w-max" role="tablist" aria-label="Master Data categories">
-                @foreach ($categories as $catKey => $catMeta)
-                    @php
-                        $isActiveTab = $activeTab === $catKey;
-                        $count = isset($itemsByCategory[$catKey]) ? $itemsByCategory[$catKey]->count() : 0;
-                    @endphp
-                    <button type="button"
-                        role="tab"
-                        aria-selected="{{ $isActiveTab ? 'true' : 'false' }}"
-                        data-master-tab="{{ $catKey }}"
-                        onclick="switchMasterTab('{{ $catKey }}')"
-                        class="master-tab-btn px-4 py-2.5 text-xs rounded-t-lg -mb-px whitespace-nowrap transition-all flex items-center gap-2 border-b-2 cursor-pointer {{ $isActiveTab ? 'bg-white text-primary font-bold border-b-primary border-x border-t border-x-slate-200 border-t-slate-200 shadow-sm' : 'border-transparent text-slate-500 font-semibold hover:text-slate-700' }}">
-                        <span>{{ $catMeta['label'] }}</span>
-                        <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold {{ $isActiveTab ? 'bg-blue-50 text-primary' : 'bg-slate-100 text-slate-500' }}">
-                            {{ $count }}
-                        </span>
-                    </button>
-                @endforeach
+        @if(($moduleScope ?? null) === 'destinations')
+            @php
+                $destCount = isset($itemsByCategory['destinations']) ? $itemsByCategory['destinations']->count() : 0;
+            @endphp
+            <div class="border-b border-slate-200 px-5 sm:px-6 py-4 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-blue-50 text-primary border border-blue-100 flex items-center justify-center">
+                        <i class="fa-solid fa-location-dot text-xs"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                            <span>Destinations</span>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-primary">{{ $destCount }}</span>
+                        </h3>
+                        <p class="text-[11px] text-slate-400">Manage destination cities, countries, and sub-locations</p>
+                    </div>
+                </div>
             </div>
-        </div>
+        @else
+            {{-- Tabs Navigation --}}
+            <div class="border-b border-slate-200 px-5 sm:px-6 pt-4 overflow-x-auto overflow-y-hidden">
+                <div class="flex items-end gap-1 min-w-max" role="tablist" aria-label="Master Data categories">
+                    @foreach ($categories as $catKey => $catMeta)
+                        @php
+                            $isActiveTab = $activeTab === $catKey;
+                            $count = isset($itemsByCategory[$catKey]) ? $itemsByCategory[$catKey]->count() : 0;
+                        @endphp
+                        <button type="button"
+                            role="tab"
+                            aria-selected="{{ $isActiveTab ? 'true' : 'false' }}"
+                            data-master-tab="{{ $catKey }}"
+                            onclick="switchMasterTab('{{ $catKey }}')"
+                            class="master-tab-btn px-4 py-2.5 text-xs rounded-t-lg -mb-px whitespace-nowrap transition-all flex items-center gap-2 border-b-2 cursor-pointer {{ $isActiveTab ? 'bg-white text-primary font-bold border-b-primary border-x border-t border-x-slate-200 border-t-slate-200 shadow-sm' : 'border-transparent text-slate-500 font-semibold hover:text-slate-700' }}">
+                            <span>{{ $catMeta['label'] }}</span>
+                            <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold {{ $isActiveTab ? 'bg-blue-50 text-primary' : 'bg-slate-100 text-slate-500' }}">
+                                {{ $count }}
+                            </span>
+                        </button>
+                    @endforeach
+                </div>
+            </div>
+        @endif
 
         <div class="p-5 sm:p-6">
             @if ($errors->any())

@@ -185,6 +185,11 @@
                     <i class="fa-solid fa-handshake text-base {{ str_starts_with($route, 'admin.partners') ? '' : 'group-hover:scale-105 transition' }}"></i>
                     <span class="font-medium text-xs">Partners</span>
                 </a>
+                <a href="{{ route('admin.destinations.index') }}" 
+                   class="flex items-center gap-2.5 px-3 py-2 rounded-lg transition duration-200 group {{ str_starts_with($route, 'admin.destinations') ? 'bg-primary text-white shadow-md shadow-primary/20' : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
+                    <i class="fa-solid fa-location-dot text-base {{ str_starts_with($route, 'admin.destinations') ? '' : 'group-hover:scale-105 transition' }}"></i>
+                    <span class="font-medium text-xs">Destinations</span>
+                </a>
                 <a href="{{ route('admin.master-data.index') }}" 
                    class="flex items-center gap-2.5 px-3 py-2 rounded-lg transition duration-200 group {{ str_starts_with($route, 'admin.master-data') ? 'bg-primary text-white shadow-md shadow-primary/20' : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
                     <i class="fa-solid fa-database text-base {{ str_starts_with($route, 'admin.master-data') ? '' : 'group-hover:scale-105 transition' }}"></i>

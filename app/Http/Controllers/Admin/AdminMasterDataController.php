@@ -27,15 +27,17 @@ class AdminMasterDataController extends Controller
     {
         $this->seedDefaultsIfEmpty();
 
-        $moduleScope = in_array($moduleScope, ['hotels', 'tours'], true)
+        $allowedScopes = ['hotels', 'tours', 'destinations'];
+        $moduleScope = in_array($moduleScope, $allowedScopes, true)
             ? $moduleScope
-            : (in_array($request->query('module_scope'), ['hotels', 'tours'], true) ? $request->query('module_scope') : null);
+            : (in_array($request->query('module_scope'), $allowedScopes, true) ? $request->query('module_scope') : null);
 
         $categories = self::CATEGORIES;
-        if ($moduleScope === 'hotels') {
+        if ($moduleScope === 'destinations' || $moduleScope === 'hotels') {
             $categories = array_intersect_key($categories, array_flip(['destinations']));
-        } elseif ($moduleScope === 'tours') {
-            $categories = array_intersect_key($categories, array_flip(['tour_types', 'destinations']));
+        } else {
+            // Move Destinations out of Master Data (and Tours Master DB) into its own section
+            $categories = array_intersect_key($categories, array_flip(['tour_types']));
         }
 
         $firstCat = array_key_first($categories) ?? 'tour_types';
@@ -161,6 +163,9 @@ class AdminMasterDataController extends Controller
     private function redirectAfterMutation(Request $request, string $category)
     {
         $moduleScope = $request->input('module_scope');
+        if ($moduleScope === 'destinations') {
+            return redirect()->route('admin.destinations.index');
+        }
         if ($moduleScope === 'hotels') {
             return redirect()->route('admin.hotels.master-db', ['tab' => $category]);
         }

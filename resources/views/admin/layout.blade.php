@@ -38,6 +38,26 @@
         ::-webkit-scrollbar-thumb:hover {
             background: #94A3B8;
         }
+        @media (min-width: 768px) {
+            .admin-sidebar-flyout {
+                position: fixed;
+                z-index: 60;
+                min-width: 185px;
+                margin-left: 0 !important;
+                padding: 0.5rem !important;
+                border-radius: 0.75rem;
+                border: 1px solid rgba(51, 65, 85, 0.85);
+                box-shadow: 0 20px 35px -10px rgba(15, 23, 42, 0.55);
+            }
+            .admin-sidebar-flyout::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                bottom: 0;
+                left: -14px;
+                width: 14px;
+            }
+        }
     </style>
     @stack('styles')
 </head>
@@ -98,76 +118,76 @@
                         || str_starts_with($route, 'admin.tour-leads');
                 @endphp
 
-                {{-- Hotels Collapsible Submenu --}}
-                <div class="space-y-1"
+                {{-- Hotels Flyout Submenu --}}
+                <div class="space-y-1 relative"
                      data-submenu-container="hotels"
                      data-submenu-active="{{ $isHotelGroup ? '1' : '0' }}"
                      onmouseenter="hoverOpenAdminSubmenu('hotels')"
                      onmouseleave="hoverCloseAdminSubmenu('hotels')">
-                    <button type="button" onclick="toggleAdminSubmenu('hotels')"
+                    <button type="button" id="submenu-trigger-hotels" onclick="toggleAdminSubmenu('hotels')"
                         class="w-full flex items-center justify-between px-3 py-2 rounded-lg transition duration-200 group cursor-pointer {{ $isHotelGroup ? 'bg-primary text-white shadow-md shadow-primary/20' : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
                         <span class="flex items-center gap-2.5">
                             <i class="fa-solid fa-hotel text-base {{ $isHotelGroup ? '' : 'group-hover:scale-105 transition' }}"></i>
                             <span class="font-medium text-xs">Hotels</span>
                         </span>
-                        <i id="submenu-chevron-hotels" class="fa-solid fa-chevron-down text-[10px] transition-transform duration-200 {{ $isHotelGroup ? 'rotate-180' : '' }}"></i>
+                        <i id="submenu-chevron-hotels" class="fa-solid fa-chevron-right text-[10px] transition-transform duration-200"></i>
                     </button>
-                    <div id="submenu-list-hotels" class="{{ $isHotelGroup ? 'block' : 'hidden' }} pl-4 space-y-0.5 border-l border-slate-700/70 ml-4">
+                    <div id="submenu-list-hotels" class="hidden admin-sidebar-flyout bg-slateDark pl-4 md:pl-2 ml-4 md:ml-0 border-l md:border border-slate-700/70 space-y-0.5">
                         <a href="{{ route('admin.hotel-bookings.index') }}"
-                           class="flex items-center gap-2 px-2.5 py-1.5 rounded-md text-[11px] font-medium transition {{ str_starts_with($route, 'admin.hotel-bookings') ? 'bg-slate-800 text-white font-semibold' : 'text-slate-400 hover:text-white hover:bg-slate-800/60' }}">
+                           class="flex items-center gap-2 px-2.5 py-1.5 rounded-md text-[11px] font-medium transition {{ str_starts_with($route, 'admin.hotel-bookings') ? 'bg-slate-800 text-white font-semibold' : 'text-slate-300 hover:text-white hover:bg-slate-800/80' }}">
                             <i class="fa-solid fa-calendar-check text-[11px] w-3.5 text-center"></i>
                             <span>Bookings</span>
                         </a>
                         <a href="{{ route('admin.hotels.index') }}"
-                           class="flex items-center gap-2 px-2.5 py-1.5 rounded-md text-[11px] font-medium transition {{ in_array($route, ['admin.hotels.index', 'admin.hotels.create', 'admin.hotels.edit'], true) ? 'bg-slate-800 text-white font-semibold' : 'text-slate-400 hover:text-white hover:bg-slate-800/60' }}">
+                           class="flex items-center gap-2 px-2.5 py-1.5 rounded-md text-[11px] font-medium transition {{ in_array($route, ['admin.hotels.index', 'admin.hotels.create', 'admin.hotels.edit'], true) ? 'bg-slate-800 text-white font-semibold' : 'text-slate-300 hover:text-white hover:bg-slate-800/80' }}">
                             <i class="fa-solid fa-list-check text-[11px] w-3.5 text-center"></i>
                             <span>Manage</span>
                         </a>
                         <a href="{{ route('admin.hotels.master-db') }}"
-                           class="flex items-center gap-2 px-2.5 py-1.5 rounded-md text-[11px] font-medium transition {{ $route === 'admin.hotels.master-db' ? 'bg-slate-800 text-white font-semibold' : 'text-slate-400 hover:text-white hover:bg-slate-800/60' }}">
+                           class="flex items-center gap-2 px-2.5 py-1.5 rounded-md text-[11px] font-medium transition {{ $route === 'admin.hotels.master-db' ? 'bg-slate-800 text-white font-semibold' : 'text-slate-300 hover:text-white hover:bg-slate-800/80' }}">
                             <i class="fa-solid fa-database text-[11px] w-3.5 text-center"></i>
                             <span>Master DB</span>
                         </a>
                         <a href="{{ route('admin.hotels.settings') }}"
-                           class="flex items-center gap-2 px-2.5 py-1.5 rounded-md text-[11px] font-medium transition {{ $route === 'admin.hotels.settings' ? 'bg-slate-800 text-white font-semibold' : 'text-slate-400 hover:text-white hover:bg-slate-800/60' }}">
+                           class="flex items-center gap-2 px-2.5 py-1.5 rounded-md text-[11px] font-medium transition {{ $route === 'admin.hotels.settings' ? 'bg-slate-800 text-white font-semibold' : 'text-slate-300 hover:text-white hover:bg-slate-800/80' }}">
                             <i class="fa-solid fa-sliders text-[11px] w-3.5 text-center"></i>
                             <span>Setting</span>
                         </a>
                     </div>
                 </div>
 
-                {{-- Tours Collapsible Submenu --}}
-                <div class="space-y-1"
+                {{-- Tours Flyout Submenu --}}
+                <div class="space-y-1 relative"
                      data-submenu-container="tours"
                      data-submenu-active="{{ $isTourGroup ? '1' : '0' }}"
                      onmouseenter="hoverOpenAdminSubmenu('tours')"
                      onmouseleave="hoverCloseAdminSubmenu('tours')">
-                    <button type="button" onclick="toggleAdminSubmenu('tours')"
+                    <button type="button" id="submenu-trigger-tours" onclick="toggleAdminSubmenu('tours')"
                         class="w-full flex items-center justify-between px-3 py-2 rounded-lg transition duration-200 group cursor-pointer {{ $isTourGroup ? 'bg-primary text-white shadow-md shadow-primary/20' : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
                         <span class="flex items-center gap-2.5">
                             <i class="fa-solid fa-map-location-dot text-base {{ $isTourGroup ? '' : 'group-hover:scale-105 transition' }}"></i>
                             <span class="font-medium text-xs">Tours</span>
                         </span>
-                        <i id="submenu-chevron-tours" class="fa-solid fa-chevron-down text-[10px] transition-transform duration-200 {{ $isTourGroup ? 'rotate-180' : '' }}"></i>
+                        <i id="submenu-chevron-tours" class="fa-solid fa-chevron-right text-[10px] transition-transform duration-200"></i>
                     </button>
-                    <div id="submenu-list-tours" class="{{ $isTourGroup ? 'block' : 'hidden' }} pl-4 space-y-0.5 border-l border-slate-700/70 ml-4">
+                    <div id="submenu-list-tours" class="hidden admin-sidebar-flyout bg-slateDark pl-4 md:pl-2 ml-4 md:ml-0 border-l md:border border-slate-700/70 space-y-0.5">
                         <a href="{{ route('admin.tour-bookings.index') }}"
-                           class="flex items-center gap-2 px-2.5 py-1.5 rounded-md text-[11px] font-medium transition {{ str_starts_with($route, 'admin.tour-bookings') || str_starts_with($route, 'admin.tour-leads') ? 'bg-slate-800 text-white font-semibold' : 'text-slate-400 hover:text-white hover:bg-slate-800/60' }}">
+                           class="flex items-center gap-2 px-2.5 py-1.5 rounded-md text-[11px] font-medium transition {{ str_starts_with($route, 'admin.tour-bookings') || str_starts_with($route, 'admin.tour-leads') ? 'bg-slate-800 text-white font-semibold' : 'text-slate-300 hover:text-white hover:bg-slate-800/80' }}">
                             <i class="fa-solid fa-calendar-check text-[11px] w-3.5 text-center"></i>
                             <span>Bookings</span>
                         </a>
                         <a href="{{ route('admin.tours.index') }}"
-                           class="flex items-center gap-2 px-2.5 py-1.5 rounded-md text-[11px] font-medium transition {{ in_array($route, ['admin.tours.index', 'admin.tours.create', 'admin.tours.edit'], true) ? 'bg-slate-800 text-white font-semibold' : 'text-slate-400 hover:text-white hover:bg-slate-800/60' }}">
+                           class="flex items-center gap-2 px-2.5 py-1.5 rounded-md text-[11px] font-medium transition {{ in_array($route, ['admin.tours.index', 'admin.tours.create', 'admin.tours.edit'], true) ? 'bg-slate-800 text-white font-semibold' : 'text-slate-300 hover:text-white hover:bg-slate-800/80' }}">
                             <i class="fa-solid fa-list-check text-[11px] w-3.5 text-center"></i>
                             <span>Manage</span>
                         </a>
                         <a href="{{ route('admin.tours.master-db') }}"
-                           class="flex items-center gap-2 px-2.5 py-1.5 rounded-md text-[11px] font-medium transition {{ $route === 'admin.tours.master-db' ? 'bg-slate-800 text-white font-semibold' : 'text-slate-400 hover:text-white hover:bg-slate-800/60' }}">
+                           class="flex items-center gap-2 px-2.5 py-1.5 rounded-md text-[11px] font-medium transition {{ $route === 'admin.tours.master-db' ? 'bg-slate-800 text-white font-semibold' : 'text-slate-300 hover:text-white hover:bg-slate-800/80' }}">
                             <i class="fa-solid fa-database text-[11px] w-3.5 text-center"></i>
                             <span>Master DB</span>
                         </a>
                         <a href="{{ route('admin.tours.settings') }}"
-                           class="flex items-center gap-2 px-2.5 py-1.5 rounded-md text-[11px] font-medium transition {{ $route === 'admin.tours.settings' ? 'bg-slate-800 text-white font-semibold' : 'text-slate-400 hover:text-white hover:bg-slate-800/60' }}">
+                           class="flex items-center gap-2 px-2.5 py-1.5 rounded-md text-[11px] font-medium transition {{ $route === 'admin.tours.settings' ? 'bg-slate-800 text-white font-semibold' : 'text-slate-300 hover:text-white hover:bg-slate-800/80' }}">
                             <i class="fa-solid fa-sliders text-[11px] w-3.5 text-center"></i>
                             <span>Setting</span>
                         </a>
@@ -303,18 +323,10 @@
         (function() {
             const closeTimers = {};
             const openTimers = {};
-            const submenuStates = {};
+            const submenuOpen = {};
 
-            function getInitialState(group) {
-                const container = document.querySelector(`[data-submenu-container="${group}"]`);
-                return container && container.dataset.submenuActive === '1' ? 'pinned' : 'closed';
-            }
-
-            function getState(group) {
-                if (!submenuStates[group]) {
-                    submenuStates[group] = getInitialState(group);
-                }
-                return submenuStates[group];
+            function isDesktopViewport() {
+                return window.innerWidth >= 768;
             }
 
             function clearGroupTimers(group) {
@@ -328,63 +340,118 @@
                 }
             }
 
+            function closeAllOtherSubmenus(activeGroup) {
+                document.querySelectorAll('[data-submenu-container]').forEach(function(container) {
+                    const g = container.getAttribute('data-submenu-container');
+                    if (g && g !== activeGroup) {
+                        clearGroupTimers(g);
+                        submenuOpen[g] = false;
+                        renderAdminSubmenu(g, false);
+                    }
+                });
+            }
+
+            function positionFlyoutSubmenu(group) {
+                const list = document.getElementById('submenu-list-' + group);
+                const trigger = document.getElementById('submenu-trigger-' + group);
+                if (!list || !trigger) return;
+
+                if (!isDesktopViewport()) {
+                    list.style.left = '';
+                    list.style.top = '';
+                    return;
+                }
+
+                const triggerRect = trigger.getBoundingClientRect();
+                const aside = trigger.closest('aside');
+                const asideRect = aside ? aside.getBoundingClientRect() : triggerRect;
+                const flyoutHeight = list.offsetHeight || 160;
+                const maxTop = Math.max(8, window.innerHeight - flyoutHeight - 8);
+                const top = Math.min(Math.max(8, triggerRect.top), maxTop);
+
+                list.style.left = (asideRect.right + 6) + 'px';
+                list.style.top = top + 'px';
+            }
+
             function renderAdminSubmenu(group, isOpen) {
                 const list = document.getElementById('submenu-list-' + group);
                 const chevron = document.getElementById('submenu-chevron-' + group);
                 if (!list) return;
-                list.classList.toggle('hidden', !isOpen);
-                list.classList.toggle('block', isOpen);
-                if (chevron) chevron.classList.toggle('rotate-180', isOpen);
+
+                if (isOpen) {
+                    closeAllOtherSubmenus(group);
+                    list.style.visibility = 'hidden';
+                    list.classList.remove('hidden');
+                    list.classList.add('block');
+                    positionFlyoutSubmenu(group);
+                    list.style.visibility = '';
+                } else {
+                    list.classList.add('hidden');
+                    list.classList.remove('block');
+                }
+
+                if (chevron) chevron.classList.toggle('translate-x-0.5', isOpen);
             }
 
             window.hoverOpenAdminSubmenu = function(group) {
+                if (!isDesktopViewport()) return;
                 if (closeTimers[group]) {
                     clearTimeout(closeTimers[group]);
                     closeTimers[group] = null;
                 }
-                if (getState(group) !== 'closed') return;
+                if (submenuOpen[group]) return;
 
                 if (openTimers[group]) clearTimeout(openTimers[group]);
                 openTimers[group] = setTimeout(function() {
                     openTimers[group] = null;
-                    if (getState(group) === 'closed') {
-                        submenuStates[group] = 'hover';
-                        renderAdminSubmenu(group, true);
-                    }
-                }, 120);
+                    submenuOpen[group] = true;
+                    renderAdminSubmenu(group, true);
+                }, 80);
             };
 
             window.hoverCloseAdminSubmenu = function(group) {
+                if (!isDesktopViewport()) return;
                 if (openTimers[group]) {
                     clearTimeout(openTimers[group]);
                     openTimers[group] = null;
                 }
-                if (getState(group) !== 'hover') return;
+                if (!submenuOpen[group]) return;
 
                 if (closeTimers[group]) clearTimeout(closeTimers[group]);
                 closeTimers[group] = setTimeout(function() {
                     closeTimers[group] = null;
-                    if (submenuStates[group] === 'hover') {
-                        submenuStates[group] = 'closed';
-                        renderAdminSubmenu(group, false);
-                    }
-                }, 100);
+                    submenuOpen[group] = false;
+                    renderAdminSubmenu(group, false);
+                }, 130);
             };
 
             window.toggleAdminSubmenu = function(group) {
                 clearGroupTimers(group);
-                const state = getState(group);
-
-                if (state === 'pinned') {
-                    submenuStates[group] = 'closed';
-                    renderAdminSubmenu(group, false);
-                    return;
-                }
-
-                // Both 'closed' and hover-opened ('hover') lock open as 'pinned' on click
-                submenuStates[group] = 'pinned';
-                renderAdminSubmenu(group, true);
+                const next = !submenuOpen[group];
+                submenuOpen[group] = next;
+                renderAdminSubmenu(group, next);
             };
+
+            document.addEventListener('click', function(e) {
+                if (!e.target.closest('[data-submenu-container]')) {
+                    closeAllOtherSubmenus(null);
+                }
+            });
+
+            window.addEventListener('resize', function() {
+                Object.keys(submenuOpen).forEach(function(g) {
+                    if (submenuOpen[g]) positionFlyoutSubmenu(g);
+                });
+            });
+
+            const asideEl = document.querySelector('aside');
+            if (asideEl) {
+                asideEl.addEventListener('scroll', function() {
+                    Object.keys(submenuOpen).forEach(function(g) {
+                        if (submenuOpen[g]) positionFlyoutSubmenu(g);
+                    });
+                });
+            }
         })();
 
         window.syncAdminTabQueryParam = function(tabKey) {

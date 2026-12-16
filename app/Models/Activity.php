@@ -2,12 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasDisplayPrice;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 
 class Activity extends Model
 {
+    use HasDisplayPrice;
     use HasFactory;
 
     protected $fillable = [
@@ -34,6 +36,7 @@ class Activity extends Model
         'is_featured',
         'map_url',
         'seo',
+        'faqs',
     ];
 
     /**
@@ -86,6 +89,7 @@ class Activity extends Model
             'is_active' => 'boolean',
             'is_featured' => 'boolean',
             'seo' => 'array',
+            'faqs' => 'array',
             'pricing_settings' => 'array',
             'availability' => 'array',
             'price' => 'decimal:2',

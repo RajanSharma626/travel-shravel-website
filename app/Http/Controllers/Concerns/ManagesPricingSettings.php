@@ -22,19 +22,17 @@ trait ManagesPricingSettings
     protected function extractNormalizedPricingSettings(Request $request, ?array $existing = null): array
     {
         $raw = $request->input('pricing_settings', []);
+        $existingArr = is_array($existing) ? $existing : [];
         if (!is_array($raw) || empty($raw)) {
-            return is_array($existing) ? $existing : [];
+            return $existingArr;
         }
 
-        $priceType = ($raw['price_type'] ?? 'by_person') === 'fixed' ? 'fixed' : 'by_person';
+        $priceType = ($raw['price_type'] ?? ($existingArr['price_type'] ?? 'by_person')) === 'fixed'
+            ? 'fixed'
+            : 'by_person';
 
         return [
             'price_type' => $priceType,
-            'fixed_price' => isset($raw['fixed_price']) && $raw['fixed_price'] !== '' ? (float) $raw['fixed_price'] : null,
-            'adult_price' => isset($raw['adult_price']) && $raw['adult_price'] !== '' ? (float) $raw['adult_price'] : null,
-            'child_2_5_price' => isset($raw['child_2_5_price']) && $raw['child_2_5_price'] !== '' ? (float) $raw['child_2_5_price'] : null,
-            'child_6_11_price' => isset($raw['child_6_11_price']) && $raw['child_6_11_price'] !== '' ? (float) $raw['child_6_11_price'] : null,
-            'infant_price' => isset($raw['infant_price']) && $raw['infant_price'] !== '' ? (float) $raw['infant_price'] : null,
             'disable_adult_booking' => filter_var($raw['disable_adult_booking'] ?? false, FILTER_VALIDATE_BOOLEAN),
             'disable_child_booking' => filter_var($raw['disable_child_booking'] ?? false, FILTER_VALIDATE_BOOLEAN),
             'disable_infant_booking' => filter_var($raw['disable_infant_booking'] ?? false, FILTER_VALIDATE_BOOLEAN),
@@ -44,22 +42,54 @@ trait ManagesPricingSettings
         ];
     }
 
-    protected function deriveBasePriceFromPricing(array $pricingSettings, $explicitPrice = null, $existingPrice = 0, bool $resetWhenCleared = false): float
+    /**
+     * Derive the stored base price from the first available adult price in the calendar availability map.
+     */
+    protected function deriveBasePriceFromAvailability(array $availability, $existingPrice = 0, $explicitPrice = null): float
     {
-        $derived = ($pricingSettings['price_type'] ?? 'by_person') === 'fixed'
-            ? ($pricingSettings['fixed_price'] ?? null)
-            : ($pricingSettings['adult_price'] ?? null);
+        $resolveEffective = static function (array $entry): ?float {
+            foreach (['discount_adult_price', 'adult_price'] as $key) {
+                $val = $entry[$key] ?? null;
+                if ($val !== null && $val !== '' && is_numeric($val) && (float) $val > 0) {
+                    return (float) $val;
+                }
+            }
+            return null;
+        };
 
-        if ($derived !== null) {
-            return (float) $derived;
+        if (!empty($availability)) {
+            ksort($availability);
+            $today = date('Y-m-d');
+
+            foreach ($availability as $dateKey => $entry) {
+                if (!is_string($dateKey) || $dateKey < $today || !is_array($entry)) {
+                    continue;
+                }
+                if (($entry['is_available'] ?? true) === false) {
+                    continue;
+                }
+                $effective = $resolveEffective($entry);
+                if ($effective !== null) {
+                    return $effective;
+                }
+            }
+
+            foreach ($availability as $entry) {
+                if (!is_array($entry)) {
+                    continue;
+                }
+                if (($entry['is_available'] ?? true) === false) {
+                    continue;
+                }
+                $effective = $resolveEffective($entry);
+                if ($effective !== null) {
+                    return $effective;
+                }
+            }
         }
 
         if ($explicitPrice !== null && $explicitPrice !== '') {
             return (float) $explicitPrice;
-        }
-
-        if ($resetWhenCleared) {
-            return 0.0;
         }
 
         return (float) ($existingPrice ?? 0);

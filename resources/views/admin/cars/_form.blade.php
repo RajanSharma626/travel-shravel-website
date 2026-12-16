@@ -181,7 +181,7 @@
                     <div class="rounded-xl border border-slate-200 overflow-hidden bg-white focus-within:ring-2 focus-within:ring-primary focus-within:border-transparent transition">
                         <div class="flex flex-wrap items-center gap-1 px-2.5 py-2 bg-slate-50 border-b border-slate-200" role="toolbar" aria-label="Description formatting">
                             <select id="editor-heading-select" onchange="applyEditorHeading(this.value); this.value='';"
-                                class="px-2 py-1 text-[11px] font-semibold text-slate-700 bg-white border border-slate-200 rounded-md focus:outline-none cursor-pointer">
+                                class="pl-2.5 pr-7 py-1 text-[11px] font-semibold text-slate-700 bg-white border border-slate-200 rounded-md focus:outline-none cursor-pointer">
                                 <option value="">Format</option>
                                 <option value="P">Normal</option>
                                 <option value="H2">Heading 2</option>

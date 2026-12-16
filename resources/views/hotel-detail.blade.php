@@ -263,18 +263,19 @@
                             Available Rooms
                         </h2>
                         @php
+                            $hotelDisplayPrice = (float) ($hotel->display_price ?? 0);
                             $roomList = !empty($hotel->room_types) && is_array($hotel->room_types) && count($hotel->room_types) > 0
                                 ? $hotel->room_types
                                 : [
-                                    ['name' => 'Deluxe Room', 'price' => $hotel->price, 'capacity' => '2 Adults', 'description' => 'Comfortable and spacious room with modern amenities.'],
-                                    ['name' => 'Premium Suite', 'price' => round($hotel->price * 1.4), 'capacity' => '2 Adults, 1 Child', 'description' => 'Luxury suite featuring extra living space and premium views.']
+                                    ['name' => 'Deluxe Room', 'price' => $hotelDisplayPrice, 'capacity' => '2 Adults', 'description' => 'Comfortable and spacious room with modern amenities.'],
+                                    ['name' => 'Premium Suite', 'price' => round($hotelDisplayPrice * 1.4), 'capacity' => '2 Adults, 1 Child', 'description' => 'Luxury suite featuring extra living space and premium views.']
                                 ];
                         @endphp
                         <div class="space-y-6" id="available-rooms-list">
                             @foreach($roomList as $index => $room)
                             @php
                                 $rName = is_array($room) ? ($room['name'] ?? 'Deluxe Room') : (string)$room;
-                                $rPrice = is_array($room) && isset($room['price']) ? (float)$room['price'] : ($index === 0 ? (float)$hotel->price : round((float)$hotel->price * 1.35));
+                                $rPrice = is_array($room) && isset($room['price']) ? (float)$room['price'] : ($index === 0 ? $hotelDisplayPrice : round($hotelDisplayPrice * 1.35));
                                 $rCapacity = is_array($room) && isset($room['capacity']) ? $room['capacity'] : '2 Guests';
                                 $rDesc = is_array($room) && isset($room['description']) ? $room['description'] : 'Spacious room equipped with contemporary decor and high quality comfort.';
                                 $rImg = (!empty($room['image']))
@@ -404,7 +405,7 @@
                         <div class="bg-white rounded-xl border border-gray-100 overflow-hidden shadow-sm" id="booking-widget">
                             {{-- Price Header --}}
                             <div class="bg-navy p-6 text-white">
-                                <p class="text-[13px] opacity-80 mb-1">from <span class="text-2xl font-semibold ml-1" id="widget-rate-display">₹{{ number_format($hotel->price, 2) }}</span> {{ $hotelPriceType === 'by_person' ? '/person /night' : '/night' }}</p>
+                                <p class="text-[13px] opacity-80 mb-1">from <span class="text-2xl font-semibold ml-1" id="widget-rate-display">₹{{ number_format($hotelDisplayPrice, 2) }}</span> {{ $hotelPriceType === 'by_person' ? '/person /night' : '/night' }}</p>
                                 <p class="text-xs text-slate-300" id="selected-room-indicator">{{ $hotelPriceType === 'by_person' ? 'Per-Person Pricing' : 'Standard Room Rate' }}</p>
                             </div>
 
@@ -508,16 +509,16 @@
                                 {{-- Summary & Total --}}
                                 <div class="p-6 bg-gray-50/50">
                                     <div class="flex justify-between text-sm text-gray-600 mb-2">
-                                        <span id="calc-breakdown">₹{{ number_format($hotel->price, 2) }} x 1 night x 1 room</span>
-                                        <span id="calc-subtotal">₹{{ number_format($hotel->price, 2) }}</span>
+                                        <span id="calc-breakdown">₹{{ number_format($hotelDisplayPrice, 2) }} x 1 night x 1 room</span>
+                                        <span id="calc-subtotal">₹{{ number_format($hotelDisplayPrice, 2) }}</span>
                                     </div>
                                     <div class="flex justify-between text-sm text-gray-600 mb-4 pb-4 border-b border-gray-200">
                                         <span>Taxes &amp; GST ({{ rtrim(rtrim(number_format($hotelTaxPercent, 2), '0'), '.') }}%)</span>
-                                        <span id="calc-taxes">₹{{ number_format($hotel->price * ($hotelTaxPercent / 100), 2) }}</span>
+                                        <span id="calc-taxes">₹{{ number_format($hotelDisplayPrice * ($hotelTaxPercent / 100), 2) }}</span>
                                     </div>
                                     <div class="flex justify-between font-bold text-navy text-lg">
                                         <span>Total</span>
-                                        <span id="calc-total">₹{{ number_format($hotel->price * (1 + ($hotelTaxPercent / 100)), 2) }}</span>
+                                        <span id="calc-total">₹{{ number_format($hotelDisplayPrice * (1 + ($hotelTaxPercent / 100)), 2) }}</span>
                                     </div>
                                 </div>
 
@@ -598,20 +599,26 @@
             <h2 class="text-2xl font-semibold text-navy mb-8">Frequently Asked Questions</h2>
             <div class="space-y-4">
                 @php
-                    $faqs = [
-                        [
-                            'What are the check-in and check-out times at ' . $hotel->name . '?',
-                            'Check-in starts from ' . ($hotel->check_in_time ?: '12:00 PM') . ', and check-out is until ' . ($hotel->check_out_time ?: '11:00 AM') . '. Early check-in or late check-out is subject to availability upon arrival.'
-                        ],
-                        [
-                            'Does ' . $hotel->name . ' offer internet and dining facilities?',
-                            'Yes, guests enjoy ' . strtolower($hotel->internet_display) . ' along with ' . strtolower($hotel->dining_display) . ' throughout their stay.'
-                        ],
-                        [
-                            'Where is the hotel situated?',
-                            $hotel->name . ' is located at ' . $hotel->location . ($hotel->address ? ' (' . $hotel->address . ', ' . $hotel->city . ', ' . $hotel->state . ')' : '') . '.'
-                        ]
-                    ];
+                    $customFaqs = is_array($hotel->faqs ?? null)
+                        ? array_values(array_filter($hotel->faqs, fn ($f) => is_array($f) && trim((string) ($f['question'] ?? '')) !== '' && trim((string) ($f['answer'] ?? '')) !== ''))
+                        : [];
+
+                    $faqs = !empty($customFaqs)
+                        ? array_map(fn ($f) => [$f['question'], $f['answer']], $customFaqs)
+                        : [
+                            [
+                                'What are the check-in and check-out times at ' . $hotel->name . '?',
+                                'Check-in starts from ' . ($hotel->check_in_time ?: '12:00 PM') . ', and check-out is until ' . ($hotel->check_out_time ?: '11:00 AM') . '. Early check-in or late check-out is subject to availability upon arrival.'
+                            ],
+                            [
+                                'Does ' . $hotel->name . ' offer internet and dining facilities?',
+                                'Yes, guests enjoy ' . strtolower($hotel->internet_display) . ' along with ' . strtolower($hotel->dining_display) . ' throughout their stay.'
+                            ],
+                            [
+                                'Where is the hotel situated?',
+                                $hotel->name . ' is located at ' . $hotel->location . ($hotel->address ? ' (' . $hotel->address . ', ' . $hotel->city . ($hotel->state ? ', ' . $hotel->state : '') . ')' : '') . '.'
+                            ]
+                        ];
                 @endphp
                 @foreach($faqs as $idx => $faq)
                     <div class="border border-gray-100 rounded-lg overflow-hidden transition-all duration-300">
@@ -623,8 +630,19 @@
                             <i id="faq-icon-{{ $idx }}" class="fa-solid fa-chevron-down text-navy text-xs transition-transform duration-300"></i>
                         </button>
                         <div id="faq-content-{{ $idx }}" class="max-h-0 overflow-hidden transition-all duration-500 ease-in-out bg-gray-50/30">
-                            <div class="p-6 pt-0 text-sm text-gray-500 leading-relaxed">
-                                {{ $faq[1] }}
+                            <div class="p-6 pt-0 text-sm text-gray-500 leading-relaxed [&_h2]:text-base [&_h2]:font-bold [&_h2]:text-navy [&_h2]:mb-2 [&_h3]:text-sm [&_h3]:font-bold [&_h3]:text-navy [&_h3]:mb-1.5 [&_p]:mb-2 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:mb-2 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:mb-2 [&_a]:text-[#0A4C95] [&_a]:underline [&_blockquote]:border-l-4 [&_blockquote]:border-[#0A4C95] [&_blockquote]:pl-3 [&_blockquote]:italic">
+                                @php
+                                    $rawFaqAns = (string) $faq[1];
+                                    $hasFaqHtml = $rawFaqAns !== strip_tags($rawFaqAns);
+                                    $safeFaqAns = strip_tags($rawFaqAns, '<p><br><b><strong><i><em><u><ul><ol><li><h2><h3><h4><a><blockquote>');
+                                    $safeFaqAns = preg_replace('/\son[a-z]+\s*=\s*(["\']).*?\1/i', '', $safeFaqAns);
+                                    $safeFaqAns = preg_replace('/href\s*=\s*(["\'])\s*javascript:.*?\1/i', 'href="#"', $safeFaqAns);
+                                @endphp
+                                @if ($hasFaqHtml)
+                                    {!! $safeFaqAns !!}
+                                @else
+                                    <p>{!! nl2br(e($rawFaqAns)) !!}</p>
+                                @endif
                             </div>
                         </div>
                     </div>
@@ -726,7 +744,7 @@
                         ratingValue="{{ $sHotel->stars }} / 5"
                         ratingLabel="{{ $sHotel->stars >= 4 ? 'Excellent' : 'Very Good' }}"
                         reviewCount="0"
-                        price="₹{{ number_format($sHotel->price, 2) }}"
+                        price="₹{{ number_format($sHotel->display_price, 2) }}"
                         :featured="$sHotel->is_featured ?? false"
                         link="{{ url('/hotel/' . $sHotel->slug) }}"
                     />
@@ -739,7 +757,7 @@
     <script>
         let currentSlide = 0;
         let slideInterval = null;
-        let activeRoomRate = {{ (float) $hotel->price }};
+        let activeRoomRate = {{ $hotelDisplayPrice }};
         let activeRoomTitle = 'Standard Room';
 
         function getSliderData() {
@@ -863,12 +881,14 @@
                 };
             }
 
-            const adultOverride = entry.adult_price !== null && entry.adult_price !== undefined && entry.adult_price !== '' ? parseFloat(entry.adult_price) : null;
+            const discountAdultOverride = entry.discount_adult_price !== null && entry.discount_adult_price !== undefined && entry.discount_adult_price !== '' && parseFloat(entry.discount_adult_price) > 0 ? parseFloat(entry.discount_adult_price) : null;
+            const regularAdultOverride = entry.adult_price !== null && entry.adult_price !== undefined && entry.adult_price !== '' && parseFloat(entry.adult_price) > 0 ? parseFloat(entry.adult_price) : null;
+            const adultOverride = discountAdultOverride !== null ? discountAdultOverride : regularAdultOverride;
             const c25OverrideRaw = entry.child_2_5_price ?? entry.child_price ?? null;
             const c25Override = c25OverrideRaw !== null && c25OverrideRaw !== undefined && c25OverrideRaw !== '' ? parseFloat(c25OverrideRaw) : null;
             const c611Override = entry.child_6_11_price !== null && entry.child_6_11_price !== undefined && entry.child_6_11_price !== '' ? parseFloat(entry.child_6_11_price) : null;
             const infantOverride = entry.infant_price !== null && entry.infant_price !== undefined && entry.infant_price !== '' ? parseFloat(entry.infant_price) : null;
-            const hasEnteredAmount = [adultOverride, c25Override, c611Override, infantOverride].some((v) => v !== null && v > 0);
+            const hasEnteredAmount = [discountAdultOverride, regularAdultOverride, c25Override, c611Override, infantOverride].some((v) => v !== null && v > 0);
 
             return {
                 available: entry.is_available !== false && hasEnteredAmount,

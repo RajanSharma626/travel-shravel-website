@@ -44,10 +44,9 @@
         ['key' => 'pricing', 'label' => 'Pricing'],
         ['key' => 'amenities', 'label' => 'Amenities & Policies'],
         ['key' => 'rooms', 'label' => 'Rooms'],
-        ['key' => 'availability', 'label' => 'Availability'],
         ['key' => 'gallery', 'label' => 'Gallery'],
+        ['key' => 'faq', 'label' => 'FAQ'],
         ['key' => 'seo', 'label' => 'SEO'],
-        ['key' => 'preview', 'label' => 'Preview & Publish'],
     ];
 
     $errorTab = null;
@@ -55,16 +54,16 @@
         $errorTab = 'general';
     } elseif ($errors->hasAny(['country', 'city', 'location', 'state', 'address', 'map_url'])) {
         $errorTab = 'location';
-    } elseif ($errors->hasAny(['price', 'pricing_settings', 'pricing_settings.*'])) {
+    } elseif ($errors->hasAny(['price', 'pricing_settings', 'pricing_settings.*', 'availability_json'])) {
         $errorTab = 'pricing';
     } elseif ($errors->hasAny(['amenities', 'amenities.*', 'hotel_rules', 'hotel_rules.*.title', 'hotel_rules.*.description'])) {
         $errorTab = 'amenities';
     } elseif ($errors->hasAny(['room_types', 'room_types.*', 'room_type_images', 'room_type_images.*'])) {
         $errorTab = 'rooms';
-    } elseif ($errors->hasAny(['availability_json'])) {
-        $errorTab = 'availability';
     } elseif ($errors->hasAny(['existing_images', 'existing_images.*', 'image_files', 'image_files.*', 'primary_image'])) {
         $errorTab = 'gallery';
+    } elseif ($errors->hasAny(['faqs', 'faqs.*'])) {
+        $errorTab = 'faq';
     } elseif ($errors->hasAny(['seo', 'seo.*'])) {
         $errorTab = 'seo';
     }
@@ -232,7 +231,7 @@
                     <div class="rounded-xl border border-slate-200 overflow-hidden bg-white focus-within:ring-2 focus-within:ring-primary focus-within:border-transparent transition">
                         <div class="flex flex-wrap items-center gap-1 px-2.5 py-2 bg-slate-50 border-b border-slate-200" role="toolbar" aria-label="Description formatting">
                             <select id="editor-heading-select" onchange="applyEditorHeading(this.value); this.value='';"
-                                class="px-2 py-1 text-[11px] font-semibold text-slate-700 bg-white border border-slate-200 rounded-md focus:outline-none cursor-pointer">
+                                class="pl-2.5 pr-7 py-1 text-[11px] font-semibold text-slate-700 bg-white border border-slate-200 rounded-md focus:outline-none cursor-pointer">
                                 <option value="">Format</option>
                                 <option value="P">Normal</option>
                                 <option value="H2">Heading 2</option>
@@ -297,146 +296,22 @@
             </div>
 
             {{-- TAB 2: LOCATION DETAILS --}}
-            @php
-                $selectedLocation = trim((string) old('location', $hotel->location ?? ''));
-                $selectedCity = trim((string) old('city', $hotel->city ?? ''));
-                $selectedCountry = trim((string) old('country', $hotel->country ?? ''));
-
-                $masterDestinations = [];
-                try {
-                    $masterRows = \App\Models\MasterDataItem::where('category', 'destinations')
-                        ->where('is_active', true)
-                        ->orderBy('sort_order')
-                        ->orderBy('name')
-                        ->get();
-
-                    foreach ($masterRows as $row) {
-                        $meta = is_array($row->meta) ? $row->meta : [];
-                        $cName = trim((string) ($meta['country'] ?? $row->code ?? ''));
-                        $cityName = trim((string) $row->name);
-                        $locs = is_array($meta['locations'] ?? null)
-                            ? array_values(array_filter(array_map(fn ($v) => trim((string) $v), $meta['locations'])))
-                            : [];
-                        if ($cityName !== '') {
-                            $masterDestinations[] = [
-                                'country' => $cName ?: 'India',
-                                'city' => $cityName,
-                                'locations' => $locs,
-                            ];
-                        }
-                    }
-                } catch (\Throwable $e) {
-                    $masterDestinations = [];
-                }
-
-                if (empty($masterDestinations)) {
-                    $masterDestinations = [
-                        ['country' => 'India', 'city' => 'Srinagar', 'locations' => ['Dal Lake', 'Mughal Gardens', 'Gulmarg', 'Pahalgam', 'Sonamarg']],
-                        ['country' => 'India', 'city' => 'Manali', 'locations' => ['Near Mall Road', 'Old Manali', 'Solang Valley']],
-                        ['country' => 'India', 'city' => 'Leh', 'locations' => ['Main Bazaar', 'Nubra Valley', 'Pangong Lake']],
-                    ];
-                }
-
-                $masterCountries = array_values(array_unique(array_filter(array_map(fn ($d) => $d['country'], $masterDestinations))));
-                sort($masterCountries, SORT_NATURAL | SORT_FLAG_CASE);
-                if ($selectedCountry === '' && count($masterCountries) === 1) {
-                    $selectedCountry = $masterCountries[0];
-                }
-                $hasSelectedCountry = $selectedCountry !== '' && collect($masterCountries)->contains(
-                    fn ($c) => mb_strtolower($c) === mb_strtolower($selectedCountry)
-                );
-            @endphp
             <div data-hotel-panel="location" class="hotel-tab-panel space-y-5 {{ $initialTab === 'location' ? '' : 'hidden' }}">
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                        <label for="country" class="block text-xs font-semibold text-slate-600 mb-1">Country <span class="text-rose-500">*</span></label>
-                        <select name="country" id="country" required
-                            class="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs bg-white focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition cursor-pointer">
-                            <option value="">Select Country</option>
-                            @foreach ($masterCountries as $countryOpt)
-                                @php
-                                    $isCountrySelected = $selectedCountry !== '' && mb_strtolower($countryOpt) === mb_strtolower($selectedCountry);
-                                @endphp
-                                <option value="{{ $countryOpt }}" {{ $isCountrySelected ? 'selected' : '' }}>{{ $countryOpt }}</option>
-                            @endforeach
-                            @if ($selectedCountry !== '' && !$hasSelectedCountry)
-                                <option value="{{ $selectedCountry }}" selected>{{ $selectedCountry }}</option>
-                            @endif
-                        </select>
-                        @error('country') <p class="text-rose-500 text-[10px] mt-1">{{ $message }}</p> @enderror
-                    </div>
-
-                    <div>
-                        <label for="city" class="block text-xs font-semibold text-slate-600 mb-1">City <span class="text-rose-500">*</span></label>
-                        <select name="city" id="city" required
-                            class="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs bg-white focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition cursor-pointer">
-                            <option value="">Select City</option>
-                            @if ($selectedCity !== '')
-                                <option value="{{ $selectedCity }}" selected>{{ $selectedCity }}</option>
-                            @endif
-                        </select>
-                        @error('city') <p class="text-rose-500 text-[10px] mt-1">{{ $message }}</p> @enderror
-                    </div>
-
-                    <div>
-                        <label for="location" class="block text-xs font-semibold text-slate-600 mb-1">Location Area / Landmark <span class="text-rose-500">*</span></label>
-                        <select name="location" id="location" required
-                            class="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs bg-white focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition cursor-pointer">
-                            <option value="">Select Location</option>
-                            @if ($selectedLocation !== '')
-                                <option value="{{ $selectedLocation }}" selected>{{ $selectedLocation }}</option>
-                            @endif
-                        </select>
-                        @error('location') <p class="text-rose-500 text-[10px] mt-1">{{ $message }}</p> @enderror
-                    </div>
-
-                    <div>
-                        <label for="state" class="block text-xs font-semibold text-slate-600 mb-1">State / Province <span class="text-rose-500">*</span></label>
-                        <input type="text" name="state" id="state" value="{{ old('state', $hotel->state ?? '') }}" required placeholder="e.g. Jammu & Kashmir"
-                            class="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition">
-                        @error('state') <p class="text-rose-500 text-[10px] mt-1">{{ $message }}</p> @enderror
-                    </div>
-
-                    <div class="md:col-span-2">
-                        <label for="address" class="block text-xs font-semibold text-slate-600 mb-1">Full Street Address <span class="text-rose-500">*</span></label>
-                        <input type="text" name="address" id="address" value="{{ old('address', $hotel->address ?? '') }}" required placeholder="e.g. 123 Boulevard Road, Dal Lake"
-                            class="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition">
-                        @error('address') <p class="text-rose-500 text-[10px] mt-1">{{ $message }}</p> @enderror
-                    </div>
-
-                    <div class="md:col-span-2">
-                        <label for="map_url" class="block text-xs font-semibold text-slate-600 mb-1">Google Maps Embed URL</label>
-                        <textarea name="map_url" id="map_url" rows="2" placeholder="Paste Google Maps embed URL (https://www.google.com/maps/embed?...) or Google Maps share link"
-                            class="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition">{{ old('map_url', $hotel->map_url ?? '') }}</textarea>
-                        @error('map_url') <p class="text-rose-500 text-[10px] mt-1">{{ $message }}</p> @enderror
-                    </div>
-
-                    <div class="md:col-span-2">
-                        <span class="block text-xs font-semibold text-slate-600 mb-2">Map Preview</span>
-                        <div id="location-map-preview-wrap" class="w-full h-64 rounded-xl overflow-hidden border border-slate-200 bg-slate-50 relative">
-                            <iframe id="location-map-iframe"
-                                src="about:blank"
-                                width="100%"
-                                height="100%"
-                                style="border:0;"
-                                allowfullscreen=""
-                                loading="lazy"
-                                referrerpolicy="no-referrer-when-downgrade"
-                                class="hidden w-full h-full"></iframe>
-                            <div id="location-map-empty" class="absolute inset-0 flex flex-col items-center justify-center text-slate-400 text-xs p-4 text-center">
-                                <i class="fa-solid fa-map-location-dot text-2xl text-slate-300 mb-2"></i>
-                                <span>Select a Location / City or paste a Google Maps Embed URL above to preview the map.</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                @include('admin.partials.location-fields', [
+                    'model' => $hotel ?? null,
+                    'cityRequired' => true,
+                    'includeAddress' => true,
+                    'mapUrlPlaceholder' => 'Paste Google Maps embed URL (https://www.google.com/maps/embed?...) or Google Maps share link',
+                    'mapEmptyText' => 'Select a Location / Destination or paste a Google Maps Embed URL above to preview the map.',
+                ])
             </div>
 
-            {{-- TAB 3: PRICING SETTINGS --}}
+            {{-- TAB 3: PRICING & AVAILABILITY --}}
             <div data-hotel-panel="pricing" class="hotel-tab-panel space-y-5 {{ $initialTab === 'pricing' ? '' : 'hidden' }}">
-                @include('admin.partials.pricing-tab', [
+                @include('admin.partials.availability-tab', [
                     'model' => $hotel ?? null,
                     'pricing' => $hotelPricing,
+                    'defaultUnavailable' => true,
                 ])
             </div>
 
@@ -649,20 +524,6 @@
                 </div>
             </div>
 
-            {{-- TAB 6: AVAILABILITY CALENDAR & DATE PRICING --}}
-            <div data-hotel-panel="availability" class="hotel-tab-panel space-y-5 {{ $initialTab === 'availability' ? '' : 'hidden' }}">
-                @include('admin.partials.availability-tab', [
-                    'model' => $hotel ?? null,
-                    'defaultUnavailable' => true,
-                    'defaultAdultPrice' => ($hotelPricing['price_type'] ?? 'by_person') === 'fixed'
-                        ? ($hotelPricing['fixed_price'] ?? ($hotel->price ?? ''))
-                        : ($hotelPricing['adult_price'] ?? ($hotel->price ?? '')),
-                    'defaultChild2to5Price' => $hotelPricing['child_2_5_price'] ?? '',
-                    'defaultChild6to11Price' => $hotelPricing['child_6_11_price'] ?? '',
-                    'defaultInfantPrice' => $hotelPricing['infant_price'] ?? '',
-                ])
-            </div>
-
             {{-- TAB 6: PHOTO GALLERY --}}
             <div data-hotel-panel="gallery" class="hotel-tab-panel space-y-5 {{ $initialTab === 'gallery' ? '' : 'hidden' }}">
                 <div class="space-y-4">
@@ -723,7 +584,15 @@
                 </div>
             </div>
 
-            {{-- TAB 6: SEO META TAGS --}}
+            {{-- TAB 8: FAQs --}}
+            <div data-hotel-panel="faq" class="hotel-tab-panel space-y-5 {{ $initialTab === 'faq' ? '' : 'hidden' }}">
+                @include('admin.partials.faq-tab', [
+                    'model' => $hotel ?? null,
+                    'toastCallback' => 'showHotelToast',
+                ])
+            </div>
+
+            {{-- TAB 9: SEO META TAGS --}}
             <div data-hotel-panel="seo" class="hotel-tab-panel space-y-5 {{ $initialTab === 'seo' ? '' : 'hidden' }}">
                 @include('admin.partials.seo-tab', [
                     'model' => $hotel ?? null,
@@ -733,143 +602,6 @@
                 ])
             </div>
 
-            {{-- TAB 7: PREVIEW & PUBLISH --}}
-            <div data-hotel-panel="preview" class="hotel-tab-panel space-y-5 {{ $initialTab === 'preview' ? '' : 'hidden' }}">
-                <div class="pb-4 border-b border-slate-100">
-                    <div class="flex flex-wrap items-center gap-2 mb-2.5">
-                        <span id="preview-status-badge" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200">Active</span>
-                        <span id="preview-featured-badge" class="hidden px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-50 text-amber-700 border border-amber-200">Featured</span>
-                        <span id="preview-stars-badge" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-blue-50 text-primary border border-blue-100">★★★ 3 Stars</span>
-                    </div>
-
-                    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
-                        <div>
-                            <h2 id="preview-title" class="text-xl sm:text-2xl font-extrabold text-slate-900 leading-tight">Untitled Hotel</h2>
-                            <p class="text-xs text-slate-500 mt-1 flex items-center gap-1.5">
-                                <i class="fa-solid fa-location-dot text-primary"></i>
-                                <span id="preview-location-full">Location not specified</span>
-                            </p>
-                        </div>
-                        <div class="bg-blue-50/70 border border-blue-100 rounded-xl px-4 py-2.5 text-left md:text-right shrink-0">
-                            <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Base Price / Night</span>
-                            <span id="preview-price" class="text-xl font-extrabold text-primary">₹0.00</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="relative rounded-2xl overflow-hidden h-56 sm:h-72 bg-slate-100 border border-slate-200">
-                    <img id="preview-cover-img" src="https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1200&q=80" alt="Hotel Cover Preview" class="w-full h-full object-cover">
-                    <div id="preview-cover-badge" class="absolute top-3 left-3 bg-slate-900/70 backdrop-blur-sm text-white text-[10px] font-semibold px-3 py-1 rounded-full">
-                        Primary Cover Preview
-                    </div>
-                </div>
-
-                <div id="preview-thumbs" class="hidden grid grid-cols-4 sm:grid-cols-6 gap-2"></div>
-
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                    <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200/70">
-                        <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Check-in</span>
-                        <span id="preview-checkin" class="text-xs font-bold text-slate-800 mt-0.5 block">12:00 PM</span>
-                    </div>
-                    <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200/70">
-                        <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Check-out</span>
-                        <span id="preview-checkout" class="text-xs font-bold text-slate-800 mt-0.5 block">11:00 AM</span>
-                    </div>
-                    <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200/70">
-                        <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Internet</span>
-                        <span id="preview-internet" class="text-xs font-bold text-slate-800 mt-0.5 block">Free Wi-Fi</span>
-                    </div>
-                    <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200/70">
-                        <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Dining</span>
-                        <span id="preview-dining" class="text-xs font-bold text-slate-800 mt-0.5 block">Available</span>
-                    </div>
-                </div>
-
-                {{-- Pricing Summary (from Pricing Tab) --}}
-                <div class="pt-4 border-t border-slate-100">
-                    <div class="flex items-center justify-between mb-2">
-                        <h5 class="text-xs font-bold uppercase tracking-wider text-slate-800">Pricing Summary</h5>
-                        <button type="button" onclick="goToHotelTab('pricing')" class="text-[11px] font-semibold text-primary hover:underline cursor-pointer">Edit Pricing</button>
-                    </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/70">
-                            <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Pricing Mode</span>
-                            <span id="preview-pricing-mode" class="text-xs font-bold text-slate-800 mt-0.5 block">Price by person</span>
-                        </div>
-                        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/70">
-                            <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Adult / Child (2-5y) / Child (6-11y) / Infant</span>
-                            <span id="preview-pricing-rates" class="text-xs font-bold text-slate-800 mt-0.5 block">-</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="pt-4 border-t border-slate-100">
-                    <div class="flex items-center justify-between mb-2">
-                        <h5 class="text-xs font-bold uppercase tracking-wider text-slate-800">Overview</h5>
-                        <button type="button" onclick="goToHotelTab('general')" class="text-[11px] font-semibold text-primary hover:underline cursor-pointer">Edit Info</button>
-                    </div>
-                    <div id="preview-description" class="text-xs text-slate-600 leading-relaxed [&_h2]:text-base [&_h2]:font-bold [&_h2]:text-slate-900 [&_h2]:mb-2 [&_h3]:text-sm [&_h3]:font-bold [&_h3]:text-slate-800 [&_h3]:mb-1.5 [&_p]:mb-2 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:mb-2 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:mb-2 [&_a]:text-primary [&_a]:underline">No description entered yet.</div>
-                </div>
-
-                <div class="pt-4 border-t border-slate-100">
-                    <div class="bg-slate-50/70 p-4 rounded-xl border border-slate-200/70">
-                        <div class="flex items-center justify-between mb-2.5">
-                            <h5 class="text-xs font-bold text-primary uppercase tracking-wider flex items-center gap-1.5">
-                                <i class="fa-solid fa-bell-concierge"></i> Amenities
-                            </h5>
-                            <button type="button" onclick="goToHotelTab('amenities')" class="text-[10px] font-semibold text-primary hover:underline cursor-pointer">Edit</button>
-                        </div>
-                        <ul id="preview-amenities" class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5 text-xs text-slate-600"></ul>
-                    </div>
-                </div>
-
-                <div class="pt-4 border-t border-slate-100">
-                    <div class="flex items-center justify-between mb-3">
-                        <h5 class="text-xs font-bold uppercase tracking-wider text-slate-800">Room Categories</h5>
-                        <button type="button" onclick="goToHotelTab('rooms')" class="text-[11px] font-semibold text-primary hover:underline cursor-pointer">Edit Rooms</button>
-                    </div>
-                    <div id="preview-rooms" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
-                </div>
-
-                <div class="pt-4 border-t border-slate-100">
-                    <div class="flex items-center justify-between mb-2">
-                        <h5 class="text-xs font-bold uppercase tracking-wider text-slate-800">Calendar Availability</h5>
-                        <button type="button" onclick="goToHotelTab('availability')" class="text-[11px] font-semibold text-primary hover:underline cursor-pointer">Edit Availability</button>
-                    </div>
-                    <div id="preview-availability-summary" class="text-xs text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-200/70">Unavailable by default until per-date amounts are entered.</div>
-                </div>
-
-                <div class="pt-4 border-t border-slate-100">
-                    <div class="flex items-center justify-between mb-3">
-                        <h5 class="text-xs font-bold uppercase tracking-wider text-slate-800">Hotel Rules &amp; Policies</h5>
-                        <button type="button" onclick="goToHotelTab('amenities')" class="text-[11px] font-semibold text-primary hover:underline cursor-pointer">Edit Rules</button>
-                    </div>
-                    <div id="preview-rules" class="space-y-2"></div>
-                </div>
-
-                <div class="pt-4 border-t border-slate-100">
-                    <div class="flex items-center justify-between mb-3">
-                        <h5 class="text-xs font-bold uppercase tracking-wider text-slate-800">Hotel Location Map</h5>
-                        <button type="button" onclick="goToHotelTab('location')" class="text-[11px] font-semibold text-primary hover:underline cursor-pointer">Edit Location</button>
-                    </div>
-                    <div class="w-full h-64 rounded-xl overflow-hidden border border-slate-200 bg-slate-50 relative">
-                        <iframe id="preview-map-iframe"
-                            src="about:blank"
-                            width="100%"
-                            height="100%"
-                            style="border:0;"
-                            allowfullscreen=""
-                            loading="lazy"
-                            referrerpolicy="no-referrer-when-downgrade"
-                            class="hidden w-full h-full"></iframe>
-                        <div id="preview-map-empty" class="absolute inset-0 flex flex-col items-center justify-center text-slate-400 text-xs p-4 text-center">
-                            <i class="fa-solid fa-map-location-dot text-2xl text-slate-300 mb-2"></i>
-                            <span>No location or map embed URL entered yet.</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
             <!-- Form Action -->
             <div class="border-t border-slate-100 pt-5 mt-6 flex items-center justify-between gap-3">
                 <a href="{{ route('admin.hotels.index') }}" class="py-2 px-4 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-lg text-xs font-semibold transition text-center">
@@ -877,7 +609,7 @@
                 </a>
 
                 <button type="submit" id="hotel-save-btn"
-                    class="py-2.5 px-7 bg-primary hover:bg-blue-700 active:scale-95 text-white rounded-lg text-xs font-semibold shadow-md transition inline-flex items-center justify-center gap-2 cursor-pointer">
+                    class="{{ $initialTab === 'faq' ? 'hidden ' : '' }}py-2.5 px-7 bg-primary hover:bg-blue-700 active:scale-95 text-white rounded-lg text-xs font-semibold shadow-md transition inline-flex items-center justify-center gap-2 cursor-pointer">
                     <i id="hotel-save-icon" class="fa-solid fa-check text-[11px]"></i>
                     <span id="hotel-save-label">Save</span>
                 </button>
@@ -942,7 +674,7 @@
 
 @push('scripts')
 <script>
-    const hotelTabsOrder = ['general', 'location', 'pricing', 'amenities', 'rooms', 'availability', 'gallery', 'seo', 'preview'];
+    const hotelTabsOrder = ['general', 'location', 'pricing', 'amenities', 'rooms', 'gallery', 'faq', 'seo'];
     let currentHotelTab = @json($initialTab);
     const savedHotelPrice = {{ (float) ($hotel->price ?? 0) }};
 
@@ -984,9 +716,8 @@
 
         if (tabKey === 'location') {
             updateMapPreviews();
-        } else if (tabKey === 'preview') {
-            renderHotelPreview();
         }
+        document.getElementById('hotel-save-btn')?.classList.toggle('hidden', tabKey === 'faq');
         window.syncAdminTabQueryParam?.(tabKey);
     }
 
@@ -1086,7 +817,6 @@
     function applyMapEmbedUrl(embedUrl) {
         const pairs = [
             { iframeId: 'location-map-iframe', emptyId: 'location-map-empty' },
-            { iframeId: 'preview-map-iframe', emptyId: 'preview-map-empty' },
         ];
 
         pairs.forEach(function(pair) {
@@ -1112,9 +842,8 @@
         const rawMapUrl = document.getElementById('map_url')?.value.trim() || '';
         const fallbackQuery = [
             document.getElementById('name')?.value.trim() || '',
-            document.getElementById('location')?.value.trim() || '',
+            typeof window.getSelectedLocations === 'function' ? window.getSelectedLocations().join(', ') : '',
             document.getElementById('city')?.value.trim() || '',
-            document.getElementById('state')?.value.trim() || '',
             document.getElementById('country')?.value.trim() || '',
         ].filter(Boolean).join(', ');
 
@@ -1194,16 +923,22 @@
                 return false;
             }
         }
+        if (tabKey === 'location' && typeof window.validateLocationSelection === 'function' && !window.validateLocationSelection()) {
+            goToHotelTab('location');
+            document.getElementById('location-multi-trigger')?.focus();
+            showHotelToast('Please select at least one location.', 'error', 'Location Required');
+            return false;
+        }
         return true;
     }
 
     function resolveErrorTab(fieldName) {
-        if (['country', 'city', 'location', 'state', 'address', 'map_url'].includes(fieldName)) return 'location';
-        if (fieldName === 'price' || fieldName.startsWith('pricing_settings')) return 'pricing';
+        if (['country', 'city', 'location', 'state', 'address', 'map_url'].includes(fieldName) || fieldName.startsWith('location.')) return 'location';
+        if (fieldName === 'price' || fieldName.startsWith('pricing_settings') || fieldName === 'availability_json' || fieldName.startsWith('availability')) return 'pricing';
         if (fieldName.startsWith('amenities') || fieldName.startsWith('hotel_rules')) return 'amenities';
         if (fieldName.startsWith('room_types') || fieldName.startsWith('room_type_images')) return 'rooms';
-        if (fieldName === 'availability_json' || fieldName.startsWith('availability')) return 'availability';
         if (fieldName.startsWith('existing_images') || fieldName.startsWith('image_files') || fieldName === 'primary_image') return 'gallery';
+        if (fieldName === 'faqs' || fieldName.startsWith('faqs.')) return 'faq';
         if (fieldName.startsWith('seo')) return 'seo';
         return 'general';
     }
@@ -1239,211 +974,6 @@
             }
             if (fileInput) fileInput.value = '';
         });
-    }
-
-    function renderHotelPreview() {
-        const name = document.getElementById('name')?.value.trim() || '';
-        const stars = parseInt(document.getElementById('stars')?.value || '3', 10) || 3;
-        const pricingMode = document.getElementById('pricing_price_type')?.value || 'by_person';
-        const fixedPriceVal = document.getElementById('pricing_fixed_price')?.value || '';
-        const adultPriceVal = document.getElementById('pricing_adult_price')?.value || '';
-        const child2to5Val = document.getElementById('pricing_child_2_5_price')?.value || '';
-        const child6to11Val = document.getElementById('pricing_child_6_11_price')?.value || '';
-        const infantPriceVal = document.getElementById('pricing_infant_price')?.value || '';
-        const derivedRaw = pricingMode === 'fixed' ? fixedPriceVal : adultPriceVal;
-        const priceVal = derivedRaw !== '' ? (parseFloat(derivedRaw) || 0) : savedHotelPrice;
-        const checkIn = document.getElementById('check_in_time')?.value.trim() || '12:00 PM';
-        const checkOut = document.getElementById('check_out_time')?.value.trim() || '11:00 AM';
-        const internet = document.getElementById('internet')?.value === '1' ? 'Free Wi-Fi' : 'No Wi-Fi';
-        const dining = document.getElementById('dining')?.value === '1' ? 'Available' : 'Not Available';
-        const isActive = document.getElementById('is_active')?.checked ?? true;
-        const isFeatured = document.getElementById('is_featured')?.checked ?? false;
-        const description = document.getElementById('description')?.value.trim() || '';
-
-        const loc = document.getElementById('location')?.value.trim() || '';
-        const address = document.getElementById('address')?.value.trim() || '';
-        const city = document.getElementById('city')?.value.trim() || '';
-        const state = document.getElementById('state')?.value.trim() || '';
-        const country = document.getElementById('country')?.value.trim() || '';
-
-        const statusBadge = document.getElementById('preview-status-badge');
-        if (statusBadge) {
-            statusBadge.textContent = isActive ? 'Active' : 'Draft (Inactive)';
-            statusBadge.className = isActive
-                ? 'px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200'
-                : 'px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-slate-600 border border-slate-200';
-        }
-
-        document.getElementById('preview-featured-badge').classList.toggle('hidden', !isFeatured);
-        document.getElementById('preview-stars-badge').textContent = `${'★'.repeat(stars)} ${stars} ${stars === 1 ? 'Star' : 'Stars'}`;
-        document.getElementById('preview-title').textContent = name || 'Untitled Hotel';
-        document.getElementById('preview-price').textContent = '₹' + priceVal.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-
-        const locationParts = [address, loc, city, state, country].filter(Boolean);
-        document.getElementById('preview-location-full').textContent = locationParts.length ? locationParts.join(' • ') : 'Location not specified';
-
-        document.getElementById('preview-checkin').textContent = checkIn;
-        document.getElementById('preview-checkout').textContent = checkOut;
-        document.getElementById('preview-internet').textContent = internet;
-        document.getElementById('preview-dining').textContent = dining;
-
-        const modeEl = document.getElementById('preview-pricing-mode');
-        const ratesEl = document.getElementById('preview-pricing-rates');
-        if (modeEl) modeEl.textContent = pricingMode === 'fixed' ? 'Fixed' : 'Price by person';
-        if (ratesEl) {
-            if (pricingMode === 'fixed') {
-                ratesEl.textContent = fixedPriceVal ? `Fixed ₹${Number(fixedPriceVal).toLocaleString('en-IN')}` : `₹${priceVal.toLocaleString('en-IN')}`;
-            } else {
-                const a = adultPriceVal !== '' ? `A: ₹${Number(adultPriceVal).toLocaleString('en-IN')}` : null;
-                const c1 = child2to5Val !== '' ? `C(2-5y): ₹${Number(child2to5Val).toLocaleString('en-IN')}` : null;
-                const c2 = child6to11Val !== '' ? `C(6-11y): ₹${Number(child6to11Val).toLocaleString('en-IN')}` : null;
-                const i = infantPriceVal !== '' ? `I: ₹${Number(infantPriceVal).toLocaleString('en-IN')}` : null;
-                ratesEl.textContent = [a, c1, c2, i].filter(Boolean).join(' • ') || 'Not specified';
-            }
-        }
-
-        const descEl = document.getElementById('preview-description');
-        if (descEl) {
-            if (!description) {
-                descEl.innerHTML = '<span class="text-slate-400 italic">No description entered yet.</span>';
-            } else {
-                const hasHtml = /<[a-z][\s\S]*>/i.test(description);
-                descEl.innerHTML = hasHtml ? sanitizeEditorHtml(description) : escapeHtml(description).replace(/\n/g, '<br>');
-            }
-        }
-
-        // Amenities
-        const amenityValues = Array.from(document.querySelectorAll('#amenities-hidden-inputs input'))
-            .map(el => el.value.trim())
-            .filter(Boolean);
-        const amenitiesTarget = document.getElementById('preview-amenities');
-        if (!amenityValues.length) {
-            amenitiesTarget.innerHTML = '<li class="text-slate-400 italic">No amenities added yet.</li>';
-        } else {
-            amenitiesTarget.innerHTML = amenityValues.map(v => `<li class="flex items-start gap-2"><i class="fa-solid fa-check text-primary mt-0.5 text-[10px]"></i><span>${sanitizeInlineHtml(v)}</span></li>`).join('');
-        }
-
-        // Rooms
-        const roomCards = Array.from(document.querySelectorAll('#room-types-container .room-type-card'));
-        const roomsTarget = document.getElementById('preview-rooms');
-        const filledRooms = roomCards.map(function(card) {
-            const previewImg = card.querySelector('[id^="room-preview-box-"] img')?.src || '';
-            return {
-                name: card.querySelector('.room-name-input')?.value.trim() || '',
-                price: card.querySelector('.room-price-input')?.value.trim() || '',
-                capacity: card.querySelector('.room-capacity-input')?.value.trim() || '2 Adults',
-                description: card.querySelector('.room-desc-input')?.value.trim() || '',
-                image: previewImg,
-            };
-        }).filter(r => r.name || r.price);
-
-        if (!filledRooms.length) {
-            roomsTarget.innerHTML = '<p class="text-xs text-slate-400 italic col-span-full">No room categories added yet.</p>';
-        } else {
-            roomsTarget.innerHTML = filledRooms.map(function(r) {
-                const formattedPrice = '₹' + (parseFloat(r.price || '0') || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-                return `
-                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-start gap-3">
-                        ${r.image ? `<img src="${escapeHtml(r.image)}" class="w-16 h-14 rounded-lg object-cover shrink-0 border border-slate-200">` : ''}
-                        <div class="flex-1 min-w-0">
-                            <div class="flex items-center justify-between gap-2">
-                                <h6 class="text-xs font-bold text-slate-800 truncate">${escapeHtml(r.name || 'Room')}</h6>
-                                <span class="text-xs font-extrabold text-primary shrink-0">${formattedPrice}</span>
-                            </div>
-                            <p class="text-[10px] text-slate-500 mt-0.5">${escapeHtml(r.capacity)}</p>
-                            ${r.description ? `<p class="text-[11px] text-slate-600 mt-1 line-clamp-2">${escapeHtml(r.description)}</p>` : ''}
-                        </div>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        // Availability Summary in Preview tab
-        const availPreviewEl = document.getElementById('preview-availability-summary');
-        if (availPreviewEl && typeof window.getAvailabilitySummary === 'function') {
-            const s = window.getAvailabilitySummary();
-            availPreviewEl.textContent = s.total > 0
-                ? `${s.total} custom date(s) configured (${s.open} available, ${s.closed} unavailable).`
-                : 'Unavailable by default until per-date amounts are entered.';
-        }
-
-        // Collapsible Hotel Rules & Policies
-        const rulesList = [
-            { title: 'Check-in', desc: document.getElementById('core-rule-checkin')?.value.trim() || '' },
-            { title: 'Check-out', desc: document.getElementById('core-rule-checkout')?.value.trim() || '' },
-        ];
-        document.querySelectorAll('#custom-rules-container .custom-rule-card').forEach(function(card) {
-            const t = card.querySelector('.custom-rule-title-input')?.value.trim() || '';
-            const d = card.querySelector('.custom-rule-desc-input')?.value.trim() || '';
-            if (t || d) rulesList.push({ title: t || 'Policy', desc: d });
-        });
-        const rulesTarget = document.getElementById('preview-rules');
-        const filledRules = rulesList.filter(r => r.title && r.desc);
-        if (!filledRules.length) {
-            rulesTarget.innerHTML = '<p class="text-xs text-slate-400 italic">No rules configured yet.</p>';
-        } else {
-            rulesTarget.innerHTML = filledRules.map(function(rule, idx) {
-                return `
-                    <div class="rounded-xl bg-slate-50 border border-slate-200/80 overflow-hidden">
-                        <button type="button"
-                            onclick="togglePreviewRule(${idx})"
-                            aria-expanded="false"
-                            aria-controls="preview-rule-body-${idx}"
-                            id="preview-rule-btn-${idx}"
-                            class="w-full px-3.5 py-3 flex items-center justify-between gap-3 text-left hover:bg-slate-100/70 transition cursor-pointer">
-                            <h6 class="text-xs font-bold text-slate-900 truncate min-w-0">${escapeHtml(rule.title)}</h6>
-                            <i id="preview-rule-chevron-${idx}" class="fa-solid fa-chevron-down text-[11px] text-slate-400 transition-transform duration-200 shrink-0"></i>
-                        </button>
-                        <div id="preview-rule-body-${idx}" class="hidden px-3.5 pb-3.5 pt-2 border-t border-slate-200/70 bg-white">
-                            <p class="text-xs text-slate-600 leading-relaxed whitespace-pre-line">${escapeHtml(rule.desc)}</p>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        // Gallery & Cover Image
-        const previewCards = Array.from(document.querySelectorAll('#gallery-preview-grid .gallery-preview-card'));
-        const primaryKey = document.getElementById('primary-image-input')?.value || '';
-        const coverImgEl = document.getElementById('preview-cover-img');
-        const coverBadgeEl = document.getElementById('preview-cover-badge');
-        const thumbsEl = document.getElementById('preview-thumbs');
-
-        if (previewCards.length > 0) {
-            const primaryCard = previewCards.find(c => c.dataset.primaryKey === primaryKey) || previewCards[0];
-            coverImgEl.src = primaryCard.dataset.imageSrc;
-            coverBadgeEl.textContent = primaryCard.dataset.primaryKey === primaryKey ? 'Primary Cover Image' : 'Cover Image (Auto First)';
-
-            if (previewCards.length > 1) {
-                thumbsEl.classList.remove('hidden');
-                thumbsEl.innerHTML = previewCards.map(function(c) {
-                    const activeRing = c === primaryCard ? 'ring-2 ring-primary' : 'border border-slate-200';
-                    return `<div class="rounded-lg overflow-hidden aspect-video bg-white ${activeRing}"><img src="${escapeHtml(c.dataset.imageSrc)}" class="w-full h-full object-cover"></div>`;
-                }).join('');
-            } else {
-                thumbsEl.classList.add('hidden');
-                thumbsEl.innerHTML = '';
-            }
-        } else {
-            coverImgEl.src = 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1200&q=80';
-            coverBadgeEl.textContent = 'Default Placeholder (No Photos Added Yet)';
-            thumbsEl.classList.add('hidden');
-            thumbsEl.innerHTML = '';
-        }
-
-        updateMapPreviews();
-    }
-
-    function togglePreviewRule(idx) {
-        const body = document.getElementById(`preview-rule-body-${idx}`);
-        const chevron = document.getElementById(`preview-rule-chevron-${idx}`);
-        const btn = document.getElementById(`preview-rule-btn-${idx}`);
-        if (!body) return;
-
-        const isHidden = body.classList.contains('hidden');
-        body.classList.toggle('hidden', !isHidden);
-        if (chevron) chevron.classList.toggle('rotate-180', isHidden);
-        if (btn) btn.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
     }
 
     // Rules management
@@ -2250,126 +1780,9 @@
         syncAmenitiesEditor();
     }
 
-    // Master Data Cascading Location Dropdowns
-    const masterDestinationsData = @json($masterDestinations);
-    const initialHotelCity = @json($selectedCity);
-    const initialHotelLocation = @json($selectedLocation);
-
-    function populateSelectWithList(selectEl, placeholder, items, preferredValue) {
-        if (!selectEl) return;
-        const target = (preferredValue || '').trim();
-        const targetLower = target.toLowerCase();
-
-        selectEl.innerHTML = '';
-        const placeholderOpt = document.createElement('option');
-        placeholderOpt.value = '';
-        placeholderOpt.textContent = placeholder;
-        selectEl.appendChild(placeholderOpt);
-
-        let matched = false;
-        items.forEach(function(item) {
-            const opt = document.createElement('option');
-            opt.value = item;
-            opt.textContent = item;
-            if (target && item.toLowerCase() === targetLower) {
-                opt.selected = true;
-                matched = true;
-            }
-            selectEl.appendChild(opt);
-        });
-
-        if (target && !matched) {
-            const customOpt = document.createElement('option');
-            customOpt.value = target;
-            customOpt.textContent = target;
-            customOpt.selected = true;
-            selectEl.appendChild(customOpt);
-        }
-    }
-
-    function refreshCityAndLocationOptions(preferredCity, preferredLocation) {
-        const countrySelect = document.getElementById('country');
-        const citySelect = document.getElementById('city');
-        const locationSelect = document.getElementById('location');
-        if (!countrySelect || !citySelect || !locationSelect) return;
-
-        const selectedCountry = countrySelect.value.trim().toLowerCase();
-        const matchingDestinations = masterDestinationsData.filter(function(d) {
-            return !selectedCountry || (d.country || '').trim().toLowerCase() === selectedCountry;
-        });
-
-        const uniqueCities = [];
-        const citySeen = new Set();
-        matchingDestinations.forEach(function(d) {
-            const c = (d.city || '').trim();
-            if (c && !citySeen.has(c.toLowerCase())) {
-                citySeen.add(c.toLowerCase());
-                uniqueCities.push(c);
-            }
-        });
-        uniqueCities.sort((a, b) => a.localeCompare(b));
-
-        const targetCity = preferredCity !== undefined ? preferredCity : citySelect.value;
-        populateSelectWithList(citySelect, 'Select City', uniqueCities, targetCity);
-
-        refreshLocationOptions(preferredLocation);
-    }
-
-    function refreshLocationOptions(preferredLocation) {
-        const countrySelect = document.getElementById('country');
-        const citySelect = document.getElementById('city');
-        const locationSelect = document.getElementById('location');
-        if (!countrySelect || !citySelect || !locationSelect) return;
-
-        const selectedCountry = countrySelect.value.trim().toLowerCase();
-        const selectedCity = citySelect.value.trim().toLowerCase();
-
-        const scopedDestinations = masterDestinationsData.filter(function(d) {
-            const matchCountry = !selectedCountry || (d.country || '').trim().toLowerCase() === selectedCountry;
-            const matchCity = !selectedCity || (d.city || '').trim().toLowerCase() === selectedCity;
-            return matchCountry && matchCity;
-        });
-
-        const uniqueLocs = [];
-        const locSeen = new Set();
-        scopedDestinations.forEach(function(d) {
-            (d.locations || []).forEach(function(loc) {
-                const cleaned = (loc || '').trim();
-                if (cleaned && !locSeen.has(cleaned.toLowerCase())) {
-                    locSeen.add(cleaned.toLowerCase());
-                    uniqueLocs.push(cleaned);
-                }
-            });
-        });
-
-        if (uniqueLocs.length === 0 && citySelect.value.trim()) {
-            uniqueLocs.push(citySelect.value.trim());
-        }
-
-        const targetLoc = preferredLocation !== undefined ? preferredLocation : locationSelect.value;
-        populateSelectWithList(locationSelect, 'Select Location', uniqueLocs, targetLoc);
-    }
-
-    function initMasterLocationDropdowns() {
-        const countrySelect = document.getElementById('country');
-        const citySelect = document.getElementById('city');
-        if (!countrySelect || !citySelect) return;
-
-        refreshCityAndLocationOptions(initialHotelCity, initialHotelLocation);
-
-        countrySelect.addEventListener('change', function() {
-            refreshCityAndLocationOptions('', '');
-        });
-
-        citySelect.addEventListener('change', function() {
-            refreshLocationOptions('');
-        });
-    }
-
     document.addEventListener('DOMContentLoaded', function() {
         initDescriptionEditor();
         initAmenitiesEditor();
-        initMasterLocationDropdowns();
 
         const tabButtons = Array.from(document.querySelectorAll('.hotel-tab-btn'));
         tabButtons.forEach(function(btn, idx) {
@@ -2392,7 +1805,7 @@
         });
 
         let mapPreviewDebounce = null;
-        ['map_url', 'location', 'city', 'state', 'country', 'name'].forEach(function(fieldId) {
+        ['map_url', 'city', 'country', 'name'].forEach(function(fieldId) {
             const el = document.getElementById(fieldId);
             if (!el) return;
             ['input', 'change'].forEach(function(evtName) {
@@ -2415,9 +1828,7 @@
                 syncDescriptionFromEditor();
                 syncAmenitiesEditor();
 
-                const tabsToValidate = currentHotelTab === 'preview'
-                    ? ['general', 'location', 'rooms']
-                    : [currentHotelTab];
+                const tabsToValidate = [currentHotelTab];
 
                 for (const tabKey of tabsToValidate) {
                     if (!validateTabPanel(tabKey)) {
@@ -2490,7 +1901,7 @@
 
                     showHotelToast(data.message || 'Changes saved successfully.', 'success');
 
-                    if (data.hotel && data.hotel.edit_url && currentHotelTab !== 'preview') {
+                    if (data.hotel && data.hotel.edit_url) {
                         window.history.replaceState({}, '', `${data.hotel.edit_url}?tab=${encodeURIComponent(currentHotelTab)}`);
                     }
 

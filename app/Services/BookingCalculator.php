@@ -11,13 +11,27 @@ class BookingCalculator
 {
     private static function entryHasEnteredPrice(array $entry): bool
     {
-        foreach (['adult_price', 'child_2_5_price', 'child_6_11_price', 'infant_price', 'child_price'] as $key) {
+        foreach (['discount_adult_price', 'adult_price', 'child_2_5_price', 'child_6_11_price', 'infant_price', 'child_price'] as $key) {
             if (isset($entry[$key]) && $entry[$key] !== '' && is_numeric($entry[$key]) && (float) $entry[$key] > 0) {
                 return true;
             }
         }
 
         return false;
+    }
+
+    private static function resolveAdultOverride(array $entry): ?float
+    {
+        $disc = $entry['discount_adult_price'] ?? null;
+        if ($disc !== null && $disc !== '' && is_numeric($disc) && (float) $disc > 0) {
+            return (float) $disc;
+        }
+        $adult = $entry['adult_price'] ?? null;
+        if ($adult !== null && $adult !== '' && is_numeric($adult)) {
+            return (float) $adult;
+        }
+
+        return null;
     }
 
     private static function isEntryAvailable(array $entry): bool
@@ -92,7 +106,7 @@ class BookingCalculator
                 $unavailable = true;
             }
 
-            $adultOverride = isset($entry['adult_price']) && $entry['adult_price'] !== '' ? (float) $entry['adult_price'] : null;
+            $adultOverride = self::resolveAdultOverride($entry);
             $c25Raw = $entry['child_2_5_price'] ?? $entry['child_price'] ?? null;
             $c25Override = $c25Raw !== null && $c25Raw !== '' ? (float) $c25Raw : null;
             $c611Override = isset($entry['child_6_11_price']) && $entry['child_6_11_price'] !== '' ? (float) $entry['child_6_11_price'] : null;
@@ -139,7 +153,7 @@ class BookingCalculator
         $entry = ($travelYmd && isset($availability[$travelYmd]) && is_array($availability[$travelYmd])) ? $availability[$travelYmd] : [];
 
         if ($priceType === 'fixed') {
-            $overrideFixed = isset($entry['adult_price']) && $entry['adult_price'] !== '' ? (float) $entry['adult_price'] : null;
+            $overrideFixed = self::resolveAdultOverride($entry);
             $fixedPrice = isset($pricing['fixed_price']) && $pricing['fixed_price'] !== '' ? (float) $pricing['fixed_price'] : $fallbackPrice;
             $subtotal = $overrideFixed ?? $fixedPrice;
         } else {
@@ -149,7 +163,7 @@ class BookingCalculator
             $defC611 = isset($pricing['child_6_11_price']) && $pricing['child_6_11_price'] !== '' ? (float) $pricing['child_6_11_price'] : $legacyChild;
             $defInfant = isset($pricing['infant_price']) && $pricing['infant_price'] !== '' ? (float) $pricing['infant_price'] : 0.0;
 
-            $aRate = isset($entry['adult_price']) && $entry['adult_price'] !== '' ? (float) $entry['adult_price'] : $defAdult;
+            $aRate = self::resolveAdultOverride($entry) ?? $defAdult;
             $c1Raw = $entry['child_2_5_price'] ?? $entry['child_price'] ?? null;
             $c1Rate = $c1Raw !== null && $c1Raw !== '' ? (float) $c1Raw : $defC25;
             $c2Rate = isset($entry['child_6_11_price']) && $entry['child_6_11_price'] !== '' ? (float) $entry['child_6_11_price'] : $defC611;

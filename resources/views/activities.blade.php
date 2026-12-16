@@ -544,7 +544,7 @@
                                 :title="$activity->title"
                                 :image="$activity->primary_image ?: (!empty($activity->images) && is_array($activity->images) ? $activity->images[0] : 'https://images.unsplash.com/photo-1598305072040-590fb86444fd?auto=format&fit=crop&q=80&w=800')"
                                 :location="$activity->location"
-                                :price="'₹' . number_format($activity->price, 0)"
+                                :price="'₹' . number_format($activity->display_price, 0)"
                                 :duration="$activity->duration"
                                 :rating="0"
                                 :featured="$activity->is_featured"

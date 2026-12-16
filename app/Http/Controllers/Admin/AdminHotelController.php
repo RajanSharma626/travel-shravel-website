@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Concerns\ManagesAvailability;
 use App\Http\Controllers\Concerns\ManagesPricingSettings;
+use App\Http\Controllers\Concerns\NormalizesFaqData;
+use App\Http\Controllers\Concerns\NormalizesLocationData;
 use App\Http\Controllers\Concerns\NormalizesSeoData;
 use App\Http\Controllers\Concerns\ResolvesGoogleMaps;
 use App\Http\Controllers\Controller;
@@ -14,6 +16,8 @@ class AdminHotelController extends Controller
 {
     use ManagesAvailability;
     use ManagesPricingSettings;
+    use NormalizesFaqData;
+    use NormalizesLocationData;
     use NormalizesSeoData;
     use ResolvesGoogleMaps;
 
@@ -57,7 +61,7 @@ class AdminHotelController extends Controller
 
         if ($request->expectsJson()) {
             $activeTab = $request->input('active_tab', 'general');
-            $isFinal = $activeTab === 'preview';
+            $isFinal = !$request->boolean('step_save');
 
             return response()->json([
                 'success' => true,
@@ -93,7 +97,7 @@ class AdminHotelController extends Controller
 
         if ($request->expectsJson()) {
             $activeTab = $request->input('active_tab', 'general');
-            $isFinal = $activeTab === 'preview';
+            $isFinal = !$request->boolean('step_save');
 
             return response()->json([
                 'success' => true,
@@ -114,8 +118,8 @@ class AdminHotelController extends Controller
     private function prepareHotelData(Request $request, ?Hotel $existingHotel = null): array
     {
         $isStepSave = $request->boolean('step_save');
-        $activeTab = $request->input('active_tab', 'preview');
-        $isPartialStep = $isStepSave && $activeTab !== 'preview';
+        $activeTab = $request->input('active_tab', 'general');
+        $isPartialStep = $isStepSave;
 
         $requireGeneral = !$isPartialStep || $activeTab === 'general';
         $requireLocation = !$isPartialStep || $activeTab === 'location';
@@ -124,11 +128,7 @@ class AdminHotelController extends Controller
             'name' => ($requireGeneral ? 'required' : 'nullable') . '|string|max:255',
             'stars' => ($requireGeneral ? 'required' : 'nullable') . '|integer|min:1|max:5',
             'price' => 'nullable|numeric|min:0',
-            'location' => ($requireLocation ? 'required' : 'nullable') . '|string|max:255',
             'address' => ($requireLocation ? 'required' : 'nullable') . '|string|max:255',
-            'city' => ($requireLocation ? 'required' : 'nullable') . '|string|max:255',
-            'state' => ($requireLocation ? 'required' : 'nullable') . '|string|max:255',
-            'country' => ($requireLocation ? 'required' : 'nullable') . '|string|max:255',
             'description' => 'nullable|string',
             'check_in_time' => ($requireGeneral ? 'required' : 'nullable') . '|string|max:255',
             'check_out_time' => ($requireGeneral ? 'required' : 'nullable') . '|string|max:255',
@@ -145,21 +145,21 @@ class AdminHotelController extends Controller
             'existing_images.*' => 'nullable|string',
             'primary_image' => 'nullable|string',
             'map_url' => 'nullable|string',
-        ], $this->pricingSettingsValidationRules(), $this->seoValidationRules(), $this->availabilityValidationRules()));
+        ], $this->locationValidationRules($requireLocation, $requireLocation, false), $this->pricingSettingsValidationRules(), $this->faqValidationRules(), $this->seoValidationRules(), $this->availabilityValidationRules()));
 
         // Ensure non-null column defaults during partial step saves
         $validated['name'] = $validated['name'] ?? $existingHotel?->name ?? 'Untitled Hotel';
         $validated['stars'] = $validated['stars'] ?? $existingHotel?->stars ?? 3;
         $validated['pricing_settings'] = $this->extractNormalizedPricingSettings($request, $existingHotel?->pricing_settings);
-        $validated['price'] = $this->deriveBasePriceFromPricing(
-            $validated['pricing_settings'],
-            $validated['price'] ?? null,
+        $validated['availability'] = $this->extractNormalizedAvailability($request, $existingHotel?->availability);
+        $validated['price'] = $this->deriveBasePriceFromAvailability(
+            $validated['availability'],
             $existingHotel?->price ?? 0,
-            $request->has('pricing_settings')
+            $validated['price'] ?? null
         );
         $validated['check_in_time'] = $validated['check_in_time'] ?? $existingHotel?->check_in_time ?? '12:00 PM';
         $validated['check_out_time'] = $validated['check_out_time'] ?? $existingHotel?->check_out_time ?? '11:00 AM';
-        $validated['location'] = $validated['location'] ?? $existingHotel?->location ?? '';
+        $validated['location'] = $this->extractNormalizedLocation($request, $existingHotel?->location);
         $validated['address'] = $validated['address'] ?? $existingHotel?->address ?? '';
         $validated['city'] = $validated['city'] ?? $existingHotel?->city ?? '';
         $validated['state'] = $validated['state'] ?? $existingHotel?->state ?? '';
@@ -175,7 +175,7 @@ class AdminHotelController extends Controller
         $validated['is_active'] = $request->has('is_active');
         $validated['is_featured'] = $request->has('is_featured');
         $validated['seo'] = $this->extractNormalizedSeo($request, 'hotels/seo');
-        $validated['availability'] = $this->extractNormalizedAvailability($request, $existingHotel?->availability);
+        $validated['faqs'] = $this->extractNormalizedFaqs($request, $existingHotel?->faqs);
 
         // Clean amenities
         $validated['amenities'] = array_values(array_filter($request->input('amenities', [])));
@@ -285,6 +285,7 @@ class AdminHotelController extends Controller
             'room_types' => $hotel->room_types ?? [],
             'pricing_settings' => $hotel->pricing_settings ?? [],
             'availability' => $hotel->availability ?? [],
+            'faqs' => $hotel->faqs ?? [],
             'seo' => $hotel->seo ?? [],
         ];
     }
@@ -294,11 +295,11 @@ class AdminHotelController extends Controller
         return match ($tabKey) {
             'general' => 'General information saved successfully.',
             'location' => 'Location details saved successfully.',
-            'pricing' => 'Pricing settings saved successfully.',
+            'pricing' => 'Pricing & availability settings saved successfully.',
             'amenities' => 'Amenities & policies saved successfully.',
             'rooms' => 'Room categories saved successfully.',
-            'availability' => 'Availability settings saved successfully.',
             'gallery' => 'Photo gallery saved successfully.',
+            'faq' => 'FAQs saved successfully.',
             'seo' => 'SEO meta tags saved successfully.',
             default => 'Hotel saved successfully.',
         };

@@ -62,6 +62,7 @@ trait ManagesAvailability
                     ? filter_var($entry['is_available'], FILTER_VALIDATE_BOOLEAN)
                     : true,
                 'adult_price' => $normalizePrice($entry['adult_price'] ?? null),
+                'discount_adult_price' => $normalizePrice($entry['discount_adult_price'] ?? null),
                 'child_2_5_price' => $normalizePrice($entry['child_2_5_price'] ?? null),
                 'child_6_11_price' => $normalizePrice($entry['child_6_11_price'] ?? null),
                 'infant_price' => $normalizePrice($entry['infant_price'] ?? null),

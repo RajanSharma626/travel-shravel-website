@@ -101,7 +101,7 @@
         let calMonth = initDate.getMonth();
         let hotelSelectStep = 'checkin'; // 'checkin' | 'checkout'
 
-        const priceFieldKeys = ['adult_price', 'child_6_11_price', 'child_2_5_price', 'infant_price', 'child_price'];
+        const priceFieldKeys = ['discount_adult_price', 'adult_price', 'child_6_11_price', 'child_2_5_price', 'infant_price', 'child_price'];
 
         function getEntryDisplayPrice(entry) {
             if (!entry || typeof entry !== 'object') return null;

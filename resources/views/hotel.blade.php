@@ -607,7 +607,7 @@
                                     ? $hotel->images[0]
                                     : 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&q=80&w=800')" :stars="$hotel->stars" :location="$hotel->location"
                                 ratingValue="5 / 5" ratingLabel="Excellent" :reviewCount="1"
-                                price="₹{{ number_format($hotel->price, 0) }}" :featured="$hotel->featured ?? false"
+                                price="₹{{ number_format($hotel->display_price, 0) }}" :featured="$hotel->featured ?? false"
                                 link="{{ url('/hotel/' . $hotel->slug) }}" />
                         @empty
                             <div class="col-span-full py-16 sm:py-20 flex flex-col items-center justify-center text-center bg-gray-50/50 rounded-3xl border border-gray-100">

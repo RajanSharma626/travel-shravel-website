@@ -17,6 +17,20 @@
         'child_6_11_price' => isset($defaultChild6to11Price) && $defaultChild6to11Price !== '' ? (float) $defaultChild6to11Price : null,
         'infant_price' => isset($defaultInfantPrice) && $defaultInfantPrice !== '' ? (float) $defaultInfantPrice : null,
     ];
+
+    $pricing = is_array($pricing ?? null) ? $pricing : ($model->pricing_settings ?? []);
+    if (!is_array($pricing)) {
+        $pricing = [];
+    }
+
+    $toggleItems = [
+        ['key' => 'disable_adult_booking', 'label' => 'Disable adult booking'],
+        ['key' => 'disable_child_booking', 'label' => 'Disable child booking'],
+        ['key' => 'disable_infant_booking', 'label' => 'Disable infant booking'],
+        ['key' => 'disable_adult_name_required', 'label' => 'Disable "Adult Name Required"'],
+        ['key' => 'disable_children_name_required', 'label' => 'Disable "Children Name Required"'],
+        ['key' => 'disable_infant_name_required', 'label' => 'Disable "Infant Name Required"'],
+    ];
 @endphp
 
 <style>
@@ -56,28 +70,6 @@
 <input type="hidden" name="availability_json" id="availability-json-input" value="{{ json_encode($savedAvailability, JSON_UNESCAPED_UNICODE) }}">
 
 <div class="space-y-5" id="availability-manager">
-    {{-- Top Summary & Status Legend --}}
-    <div class="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-        <div class="flex flex-wrap items-center gap-3 text-[11px]">
-            @if (!$defaultUnavailable)
-            <span class="inline-flex items-center gap-1.5 font-semibold text-slate-600">
-                <span class="w-2.5 h-2.5 rounded-sm bg-white border border-slate-300 inline-block"></span> Default
-            </span>
-            @endif
-            <span class="inline-flex items-center gap-1.5 font-semibold text-emerald-700">
-                <span class="w-2.5 h-2.5 rounded-sm bg-emerald-500 inline-block"></span> Available (<span id="avail-count-open">0</span>)
-            </span>
-            <span class="inline-flex items-center gap-1.5 font-semibold text-rose-700">
-                <span class="w-2.5 h-2.5 rounded-sm bg-rose-500 inline-block"></span> Unavailable (<span id="avail-count-closed">0</span>)
-            </span>
-        </div>
-
-        <button type="button" onclick="clearAllAvailabilityOverrides()"
-            class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 text-slate-600 text-[11px] font-semibold transition cursor-pointer inline-flex items-center gap-1.5">
-            <i class="fa-solid fa-rotate-left text-[10px]"></i> Reset All Overrides
-        </button>
-    </div>
-
     <div class="space-y-5">
         {{-- Top: Single Date, Bulk Edit & Weekly Edit Form --}}
         <div class="w-full bg-white border border-slate-200 rounded-xl overflow-hidden">
@@ -107,17 +99,14 @@
                     </div>
 
                     <div>
-                        <label for="avail-single-status" class="block text-xs font-semibold text-slate-600 mb-1">Availability</label>
-                        <select id="avail-single-status" onchange="applySingleAvailEdit(false)"
-                            class="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs bg-white focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition cursor-pointer">
-                            <option value="1">Available</option>
-                            <option value="0">Unavailable</option>
-                        </select>
+                        <label for="avail-single-adult" class="block text-xs font-semibold text-slate-600 mb-1">Adult price (₹)</label>
+                        <input type="number" step="1" min="0" id="avail-single-adult" oninput="applySingleAvailEdit(true)" onchange="applySingleAvailEdit(true)" placeholder="{{ $availDefaults['adult_price'] ?? 'Default' }}"
+                            class="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition">
                     </div>
 
                     <div>
-                        <label for="avail-single-adult" class="block text-xs font-semibold text-slate-600 mb-1">Adult price (₹)</label>
-                        <input type="number" step="1" min="0" id="avail-single-adult" oninput="applySingleAvailEdit(true)" onchange="applySingleAvailEdit(true)" placeholder="{{ $availDefaults['adult_price'] ?? 'Default' }}"
+                        <label for="avail-single-discount-adult" class="block text-xs font-semibold text-slate-600 mb-1">Discount adult price (₹)</label>
+                        <input type="number" step="1" min="0" id="avail-single-discount-adult" oninput="applySingleAvailEdit(true)" onchange="applySingleAvailEdit(true)" placeholder="Optional"
                             class="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition">
                     </div>
 
@@ -143,7 +132,7 @@
 
             {{-- Mode 2: Bulk Edit --}}
             <div data-avail-panel="bulk" class="avail-mode-panel hidden p-4 space-y-4">
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label for="avail-bulk-from" class="block text-xs font-semibold text-slate-600 mb-1">From Date</label>
                         <input type="date" id="avail-bulk-from" min="{{ date('Y-m-d') }}" oninput="syncCalendarFromRangeInputs('bulk')" onchange="syncCalendarFromRangeInputs('bulk')"
@@ -154,20 +143,17 @@
                         <input type="date" id="avail-bulk-to" min="{{ date('Y-m-d') }}" oninput="syncCalendarFromRangeInputs('bulk')" onchange="syncCalendarFromRangeInputs('bulk')"
                             class="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition">
                     </div>
-                    <div>
-                        <label for="avail-bulk-status" class="block text-xs font-semibold text-slate-600 mb-1">Availability</label>
-                        <select id="avail-bulk-status"
-                            class="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs bg-white focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition cursor-pointer">
-                            <option value="1">Available</option>
-                            <option value="0">Unavailable</option>
-                        </select>
-                    </div>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
                     <div>
                         <label for="avail-bulk-adult" class="block text-xs font-semibold text-slate-600 mb-1">Adult price (₹)</label>
                         <input type="number" step="1" min="0" id="avail-bulk-adult" placeholder="{{ $availDefaults['adult_price'] ?? 'Keep / Default' }}"
+                            class="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition">
+                    </div>
+                    <div>
+                        <label for="avail-bulk-discount-adult" class="block text-xs font-semibold text-slate-600 mb-1">Discount adult price (₹)</label>
+                        <input type="number" step="1" min="0" id="avail-bulk-discount-adult" placeholder="Optional"
                             class="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition">
                     </div>
                     <div>
@@ -212,15 +198,7 @@
                         <input type="date" id="avail-weekly-to" min="{{ date('Y-m-d') }}" oninput="syncCalendarFromRangeInputs('weekly')" onchange="syncCalendarFromRangeInputs('weekly')"
                             class="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition">
                     </div>
-                    <div class="lg:col-span-2">
-                        <label for="avail-weekly-status" class="block text-xs font-semibold text-slate-600 mb-1">Availability</label>
-                        <select id="avail-weekly-status"
-                            class="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs bg-white focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition cursor-pointer">
-                            <option value="1">Available</option>
-                            <option value="0">Unavailable</option>
-                        </select>
-                    </div>
-                    <div class="lg:col-span-4">
+                    <div class="lg:col-span-6">
                         <div class="flex items-center justify-between mb-1">
                             <span class="block text-xs font-semibold text-slate-600">Days of Week</span>
                             <div class="flex items-center gap-1.5 text-[10px]">
@@ -242,10 +220,15 @@
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
                     <div>
                         <label for="avail-weekly-adult" class="block text-xs font-semibold text-slate-600 mb-1">Adult price (₹)</label>
                         <input type="number" step="1" min="0" id="avail-weekly-adult" placeholder="{{ $availDefaults['adult_price'] ?? 'Keep / Default' }}"
+                            class="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition">
+                    </div>
+                    <div>
+                        <label for="avail-weekly-discount-adult" class="block text-xs font-semibold text-slate-600 mb-1">Discount adult price (₹)</label>
+                        <input type="number" step="1" min="0" id="avail-weekly-discount-adult" placeholder="Optional"
                             class="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition">
                     </div>
                     <div>
@@ -347,6 +330,29 @@
         </div>
         <div id="avail-overrides-list" class="max-h-48 overflow-y-auto divide-y divide-slate-100"></div>
     </div>
+
+    {{-- Booking & Guest Name Requirement Toggles --}}
+    <div class="pt-4 border-t border-slate-100 space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            @foreach ($toggleItems as $toggleItem)
+                @php
+                    $oldToggle = old('pricing_settings.' . $toggleItem['key']);
+                    $toggleChecked = $oldToggle !== null
+                        ? filter_var($oldToggle, FILTER_VALIDATE_BOOLEAN)
+                        : !empty($pricing[$toggleItem['key']]);
+                @endphp
+                <label class="flex items-center justify-between gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50/60 hover:bg-slate-50 cursor-pointer transition">
+                    <span class="text-xs font-bold text-slate-700 leading-snug">{{ $toggleItem['label'] }}</span>
+                    <div class="relative inline-flex items-center shrink-0">
+                        <input type="hidden" name="pricing_settings[{{ $toggleItem['key'] }}]" value="0">
+                        <input type="checkbox" name="pricing_settings[{{ $toggleItem['key'] }}]" id="pricing_{{ $toggleItem['key'] }}" value="1"
+                            {{ $toggleChecked ? 'checked' : '' }} class="sr-only peer">
+                        <div class="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary"></div>
+                    </div>
+                </label>
+            @endforeach
+        </div>
+    </div>
 </div>
 
 @push('scripts')
@@ -362,7 +368,7 @@
 
         function hasAvailEntryAmount(entry) {
             if (!entry || typeof entry !== 'object') return false;
-            return ['adult_price', 'child_2_5_price', 'child_6_11_price', 'infant_price'].some((key) => {
+            return ['adult_price', 'discount_adult_price', 'child_2_5_price', 'child_6_11_price', 'infant_price'].some((key) => {
                 const raw = entry[key];
                 return raw !== null && raw !== undefined && raw !== '' && Number(raw) > 0;
             });
@@ -522,6 +528,7 @@
                 const isPastKey = dateKey < todayKey;
                 const priceBits = [
                     entry.adult_price !== null && entry.adult_price !== undefined ? `A: ${formatShortInr(entry.adult_price)}` : null,
+                    entry.discount_adult_price !== null && entry.discount_adult_price !== undefined ? `Disc. A: ${formatShortInr(entry.discount_adult_price)}` : null,
                     entry.child_6_11_price !== null && entry.child_6_11_price !== undefined ? `C(6-11y): ${formatShortInr(entry.child_6_11_price)}` : null,
                     entry.child_2_5_price !== null && entry.child_2_5_price !== undefined ? `C(2-5y): ${formatShortInr(entry.child_2_5_price)}` : null,
                     entry.infant_price !== null && entry.infant_price !== undefined ? `I: ${formatShortInr(entry.infant_price)}` : null,
@@ -584,8 +591,10 @@
                 if (!entry) {
                     return { hasAnyPrice: false, rows: [] };
                 }
+                const hasDiscountAdult = entry.discount_adult_price !== null && entry.discount_adult_price !== undefined && entry.discount_adult_price !== '' && Number(entry.discount_adult_price) > 0;
                 const defs = [
-                    { label: 'Adult', val: formatShortInr(entry.adult_price), bold: true },
+                    { label: 'Adult', val: formatShortInr(entry.adult_price), bold: !hasDiscountAdult },
+                    { label: 'Disc. A', val: formatShortInr(entry.discount_adult_price), bold: true },
                     { label: 'C(6-11y)', val: formatShortInr(entry.child_6_11_price), bold: false },
                     { label: 'C(2-5y)', val: formatShortInr(entry.child_2_5_price), bold: false },
                     { label: 'Infant', val: formatShortInr(entry.infant_price), bold: false },
@@ -923,13 +932,8 @@
             if (dateInput && dateInput.value !== dateKey) dateInput.value = dateKey;
 
             const entry = availabilityMap[dateKey] || null;
-            const statusEl = document.getElementById('avail-single-status');
-            if (statusEl) {
-                statusEl.value = defaultUnavailableMode
-                    ? (isAvailEntryOpen(entry) ? '1' : '0')
-                    : (entry && entry.is_available === false ? '0' : '1');
-            }
             document.getElementById('avail-single-adult').value = entry?.adult_price ?? '';
+            document.getElementById('avail-single-discount-adult').value = entry?.discount_adult_price ?? '';
             document.getElementById('avail-single-child-2-5').value = entry?.child_2_5_price ?? '';
             document.getElementById('avail-single-child-6-11').value = entry?.child_6_11_price ?? '';
             document.getElementById('avail-single-infant').value = entry?.infant_price ?? '';
@@ -948,30 +952,21 @@
                 return;
             }
 
-            const statusEl = document.getElementById('avail-single-status');
             const adultPrice = parseNullablePrice(document.getElementById('avail-single-adult')?.value);
+            const discountAdultPrice = parseNullablePrice(document.getElementById('avail-single-discount-adult')?.value);
             const child2to5 = parseNullablePrice(document.getElementById('avail-single-child-2-5')?.value);
             const child6to11 = parseNullablePrice(document.getElementById('avail-single-child-6-11')?.value);
             const infantPrice = parseNullablePrice(document.getElementById('avail-single-infant')?.value);
-            const hasEnteredPositive = [adultPrice, child2to5, child6to11, infantPrice].some(v => v !== null && v > 0);
-            const allPricesCleared = adultPrice === null && child2to5 === null && child6to11 === null && infantPrice === null;
+            const hasEnteredPositive = [adultPrice, discountAdultPrice, child2to5, child6to11, infantPrice].some(v => v !== null && v > 0);
+            const allPricesCleared = adultPrice === null && discountAdultPrice === null && child2to5 === null && child6to11 === null && infantPrice === null;
 
-            if (defaultUnavailableMode && statusEl) {
-                if (fromPriceInput && hasEnteredPositive && statusEl.value === '0') {
-                    statusEl.value = '1';
-                } else if (allPricesCleared && statusEl.value === '1') {
-                    statusEl.value = '0';
-                }
-            }
-
-            const isAvailable = statusEl?.value !== '0';
-
-            if (allPricesCleared && (defaultUnavailableMode || isAvailable)) {
+            if (allPricesCleared) {
                 delete availabilityMap[dateKey];
             } else {
                 availabilityMap[dateKey] = {
-                    is_available: isAvailable,
+                    is_available: hasEnteredPositive,
                     adult_price: adultPrice,
+                    discount_adult_price: discountAdultPrice,
                     child_2_5_price: child2to5,
                     child_6_11_price: child6to11,
                     infant_price: infantPrice,
@@ -1018,8 +1013,8 @@
                 return;
             }
 
-            const isAvailable = document.getElementById('avail-bulk-status')?.value !== '0';
             const adultPrice = parseNullablePrice(document.getElementById('avail-bulk-adult')?.value);
+            const discountAdultPrice = parseNullablePrice(document.getElementById('avail-bulk-discount-adult')?.value);
             const child2to5 = parseNullablePrice(document.getElementById('avail-bulk-child-2-5')?.value);
             const child6to11 = parseNullablePrice(document.getElementById('avail-bulk-child-6-11')?.value);
             const infantPrice = parseNullablePrice(document.getElementById('avail-bulk-infant')?.value);
@@ -1028,14 +1023,26 @@
             for (let cursor = new Date(fromDate); cursor <= toDate && appliedCount < 1100; cursor.setDate(cursor.getDate() + 1)) {
                 const key = formatYmd(cursor);
                 const prev = availabilityMap[key] || {};
-                availabilityMap[key] = {
-                    is_available: isAvailable,
-                    adult_price: adultPrice !== null ? adultPrice : (prev.adult_price ?? null),
-                    child_2_5_price: child2to5 !== null ? child2to5 : (prev.child_2_5_price ?? null),
-                    child_6_11_price: child6to11 !== null ? child6to11 : (prev.child_6_11_price ?? null),
-                    infant_price: infantPrice !== null ? infantPrice : (prev.infant_price ?? null),
-                };
-                appliedCount++;
+                const nextAdult = adultPrice !== null ? adultPrice : (prev.adult_price ?? null);
+                const nextDiscountAdult = discountAdultPrice !== null ? discountAdultPrice : (prev.discount_adult_price ?? null);
+                const nextChild2to5 = child2to5 !== null ? child2to5 : (prev.child_2_5_price ?? null);
+                const nextChild6to11 = child6to11 !== null ? child6to11 : (prev.child_6_11_price ?? null);
+                const nextInfant = infantPrice !== null ? infantPrice : (prev.infant_price ?? null);
+                const hasPositive = [nextAdult, nextDiscountAdult, nextChild2to5, nextChild6to11, nextInfant].some(v => v !== null && v > 0);
+
+                if (nextAdult === null && nextDiscountAdult === null && nextChild2to5 === null && nextChild6to11 === null && nextInfant === null) {
+                    delete availabilityMap[key];
+                } else {
+                    availabilityMap[key] = {
+                        is_available: hasPositive,
+                        adult_price: nextAdult,
+                        discount_adult_price: nextDiscountAdult,
+                        child_2_5_price: nextChild2to5,
+                        child_6_11_price: nextChild6to11,
+                        infant_price: nextInfant,
+                    };
+                    appliedCount++;
+                }
             }
 
             syncAvailabilityHiddenInput();
@@ -1101,8 +1108,8 @@
                 return;
             }
 
-            const isAvailable = document.getElementById('avail-weekly-status')?.value !== '0';
             const adultPrice = parseNullablePrice(document.getElementById('avail-weekly-adult')?.value);
+            const discountAdultPrice = parseNullablePrice(document.getElementById('avail-weekly-discount-adult')?.value);
             const child2to5 = parseNullablePrice(document.getElementById('avail-weekly-child-2-5')?.value);
             const child6to11 = parseNullablePrice(document.getElementById('avail-weekly-child-6-11')?.value);
             const infantPrice = parseNullablePrice(document.getElementById('avail-weekly-infant')?.value);
@@ -1113,14 +1120,26 @@
                 if (!selectedDays.includes(cursor.getDay())) continue;
                 const key = formatYmd(cursor);
                 const prev = availabilityMap[key] || {};
-                availabilityMap[key] = {
-                    is_available: isAvailable,
-                    adult_price: adultPrice !== null ? adultPrice : (prev.adult_price ?? null),
-                    child_2_5_price: child2to5 !== null ? child2to5 : (prev.child_2_5_price ?? null),
-                    child_6_11_price: child6to11 !== null ? child6to11 : (prev.child_6_11_price ?? null),
-                    infant_price: infantPrice !== null ? infantPrice : (prev.infant_price ?? null),
-                };
-                appliedCount++;
+                const nextAdult = adultPrice !== null ? adultPrice : (prev.adult_price ?? null);
+                const nextDiscountAdult = discountAdultPrice !== null ? discountAdultPrice : (prev.discount_adult_price ?? null);
+                const nextChild2to5 = child2to5 !== null ? child2to5 : (prev.child_2_5_price ?? null);
+                const nextChild6to11 = child6to11 !== null ? child6to11 : (prev.child_6_11_price ?? null);
+                const nextInfant = infantPrice !== null ? infantPrice : (prev.infant_price ?? null);
+                const hasPositive = [nextAdult, nextDiscountAdult, nextChild2to5, nextChild6to11, nextInfant].some(v => v !== null && v > 0);
+
+                if (nextAdult === null && nextDiscountAdult === null && nextChild2to5 === null && nextChild6to11 === null && nextInfant === null) {
+                    delete availabilityMap[key];
+                } else {
+                    availabilityMap[key] = {
+                        is_available: hasPositive,
+                        adult_price: nextAdult,
+                        discount_adult_price: nextDiscountAdult,
+                        child_2_5_price: nextChild2to5,
+                        child_6_11_price: nextChild6to11,
+                        infant_price: nextInfant,
+                    };
+                    appliedCount++;
+                }
             }
 
             syncAvailabilityHiddenInput();

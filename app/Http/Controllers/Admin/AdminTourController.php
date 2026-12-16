@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Concerns\ManagesAvailability;
 use App\Http\Controllers\Concerns\ManagesPricingSettings;
+use App\Http\Controllers\Concerns\NormalizesFaqData;
+use App\Http\Controllers\Concerns\NormalizesLocationData;
 use App\Http\Controllers\Concerns\NormalizesSeoData;
 use App\Http\Controllers\Concerns\ResolvesGoogleMaps;
 use App\Http\Controllers\Controller;
@@ -16,6 +18,8 @@ class AdminTourController extends Controller
 {
     use ManagesAvailability;
     use ManagesPricingSettings;
+    use NormalizesFaqData;
+    use NormalizesLocationData;
     use NormalizesSeoData;
     use ResolvesGoogleMaps;
     /**
@@ -58,7 +62,7 @@ class AdminTourController extends Controller
 
         if ($request->expectsJson()) {
             $activeTab = $request->input('active_tab', 'general');
-            $isFinal = $activeTab === 'preview';
+            $isFinal = !$request->boolean('step_save');
 
             return response()->json([
                 'success' => true,
@@ -94,7 +98,7 @@ class AdminTourController extends Controller
 
         if ($request->expectsJson()) {
             $activeTab = $request->input('active_tab', 'general');
-            $isFinal = $activeTab === 'preview';
+            $isFinal = !$request->boolean('step_save');
 
             return response()->json([
                 'success' => true,
@@ -115,8 +119,8 @@ class AdminTourController extends Controller
     private function prepareTourData(Request $request, ?Tour $existingTour = null): array
     {
         $isStepSave = $request->boolean('step_save');
-        $activeTab = $request->input('active_tab', 'preview');
-        $isPartialStep = $isStepSave && $activeTab !== 'preview';
+        $activeTab = $request->input('active_tab', 'general');
+        $isPartialStep = $isStepSave;
 
         // Strip completely empty itinerary rows before validation
         $rawItinerary = $request->input('itinerary', []);
@@ -141,10 +145,6 @@ class AdminTourController extends Controller
         $validated = $request->validate(array_merge([
             'title' => ($requireGeneral ? 'required' : 'nullable') . '|string|max:255',
             'price' => 'nullable|numeric|min:0',
-            'location' => ($requireLocation ? 'required' : 'nullable') . '|string|max:255',
-            'city' => 'nullable|string|max:255',
-            'state' => 'nullable|string|max:255',
-            'country' => ($requireLocation ? 'required' : 'nullable') . '|string|max:255',
             'duration_days' => 'nullable|integer|min:0',
             'duration_nights' => 'nullable|integer|min:0',
             'tour_type' => 'nullable',
@@ -178,7 +178,7 @@ class AdminTourController extends Controller
             'map_url' => 'nullable|string',
             'is_active' => 'nullable|boolean',
             'is_featured' => 'nullable|boolean',
-        ], $this->pricingSettingsValidationRules(), $this->seoValidationRules(), $this->availabilityValidationRules()));
+        ], $this->locationValidationRules($requireLocation, $requireLocation), $this->pricingSettingsValidationRules(), $this->faqValidationRules(), $this->seoValidationRules(), $this->availabilityValidationRules()));
 
         // Ensure non-null column defaults during partial step saves
         $validated['title'] = $validated['title'] ?? $existingTour?->title ?? 'Untitled Tour Package';
@@ -189,13 +189,14 @@ class AdminTourController extends Controller
             $validated['tour_type'] = $existingTour?->tour_type;
         }
         $validated['pricing_settings'] = $this->extractNormalizedPricingSettings($request, $existingTour?->pricing_settings);
-        $validated['price'] = $this->deriveBasePriceFromPricing(
-            $validated['pricing_settings'],
-            $validated['price'] ?? null,
+        $validated['availability'] = $this->extractNormalizedAvailability($request, $existingTour?->availability);
+        $validated['price'] = $this->deriveBasePriceFromAvailability(
+            $validated['availability'],
             $existingTour?->price ?? 0,
-            $request->has('pricing_settings')
+            $validated['price'] ?? null
         );
-        $validated['location'] = $validated['location'] ?? $existingTour?->location ?? '';
+        $validated['location'] = $this->extractNormalizedLocation($request, $existingTour?->location);
+        $validated['city'] = $validated['city'] ?? $existingTour?->city;
         $validated['country'] = $validated['country'] ?? $existingTour?->country ?? 'India';
         $validated['duration_days'] = $request->has('duration_days')
             ? (int) ($validated['duration_days'] ?? 0)
@@ -232,7 +233,7 @@ class AdminTourController extends Controller
         $importantNote = trim((string) ($validated['important_note'] ?? ''));
         $validated['important_note'] = $importantNote !== '' ? $importantNote : null;
         $validated['seo'] = $this->extractNormalizedSeo($request, 'tours/seo');
-        $validated['availability'] = $this->extractNormalizedAvailability($request, $existingTour?->availability);
+        $validated['faqs'] = $this->extractNormalizedFaqs($request, $existingTour?->faqs);
 
         $primaryInputValue = $request->input('primary_image');
         if (!empty($primaryInputValue) && in_array($primaryInputValue, $validated['images'])) {
@@ -343,6 +344,7 @@ class AdminTourController extends Controller
             'brochure_pdf' => $tour->brochure_pdf,
             'brochure_pdf_name' => $tour->brochure_pdf ? basename($tour->brochure_pdf) : null,
             'brochure_pdf_url' => $tour->brochure_pdf ? asset('storage/' . ltrim($tour->brochure_pdf, '/')) : null,
+            'faqs' => $tour->faqs ?? [],
             'seo' => $tour->seo ?? [],
         ];
     }
@@ -352,11 +354,11 @@ class AdminTourController extends Controller
         return match ($tabKey) {
             'general' => 'General information saved successfully.',
             'location' => 'Location details saved successfully.',
-            'pricing' => 'Pricing settings saved successfully.',
-            'availability' => 'Availability settings saved successfully.',
+            'pricing' => 'Pricing & availability settings saved successfully.',
             'features' => 'Highlights, inclusions & exclusions saved successfully.',
             'itinerary' => 'Day-by-day itinerary saved successfully.',
             'gallery' => 'Photo gallery saved successfully.',
+            'faq' => 'FAQs saved successfully.',
             'seo' => 'SEO meta tags saved successfully.',
             default => 'Tour package saved successfully.',
         };

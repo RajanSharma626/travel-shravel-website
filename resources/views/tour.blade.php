@@ -553,7 +553,7 @@
                                 :title="$tour->title"
                                 :image="$tour->primary_image ?: (!empty($tour->images) && is_array($tour->images) ? $tour->images[0] : 'https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?auto=format&fit=crop&q=80&w=800')"
                                 :location="$tour->location"
-                                :price="'₹' . number_format($tour->price, 0)"
+                                :price="'₹' . number_format($tour->display_price, 0)"
                                 :duration="$tour->duration_nights"
                                 :rating="0"
                                 :featured="$tour->is_featured"

@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Concerns\ManagesAvailability;
 use App\Http\Controllers\Concerns\ManagesPricingSettings;
+use App\Http\Controllers\Concerns\NormalizesFaqData;
+use App\Http\Controllers\Concerns\NormalizesLocationData;
 use App\Http\Controllers\Concerns\NormalizesSeoData;
 use App\Http\Controllers\Concerns\ResolvesGoogleMaps;
 use App\Http\Controllers\Controller;
@@ -14,6 +16,8 @@ class AdminActivityController extends Controller
 {
     use ManagesAvailability;
     use ManagesPricingSettings;
+    use NormalizesFaqData;
+    use NormalizesLocationData;
     use NormalizesSeoData;
     use ResolvesGoogleMaps;
 
@@ -57,7 +61,7 @@ class AdminActivityController extends Controller
 
         if ($request->expectsJson()) {
             $activeTab = $request->input('active_tab', 'general');
-            $isFinal = $activeTab === 'preview';
+            $isFinal = !$request->boolean('step_save');
 
             return response()->json([
                 'success' => true,
@@ -93,7 +97,7 @@ class AdminActivityController extends Controller
 
         if ($request->expectsJson()) {
             $activeTab = $request->input('active_tab', 'general');
-            $isFinal = $activeTab === 'preview';
+            $isFinal = !$request->boolean('step_save');
 
             return response()->json([
                 'success' => true,
@@ -114,8 +118,8 @@ class AdminActivityController extends Controller
     private function prepareActivityData(Request $request, ?Activity $existingActivity = null): array
     {
         $isStepSave = $request->boolean('step_save');
-        $activeTab = $request->input('active_tab', 'preview');
-        $isPartialStep = $isStepSave && $activeTab !== 'preview';
+        $activeTab = $request->input('active_tab', 'general');
+        $isPartialStep = $isStepSave;
 
         $requireGeneral = !$isPartialStep || $activeTab === 'general';
         $requireLocation = !$isPartialStep || $activeTab === 'location';
@@ -124,10 +128,6 @@ class AdminActivityController extends Controller
             'title' => ($requireGeneral ? 'required' : 'nullable') . '|string|max:255',
             'price' => 'nullable|numeric|min:0',
             'duration' => ($requireGeneral ? 'required' : 'nullable') . '|string|max:255',
-            'location' => ($requireLocation ? 'required' : 'nullable') . '|string|max:255',
-            'city' => 'nullable|string|max:255',
-            'state' => 'nullable|string|max:255',
-            'country' => ($requireLocation ? 'required' : 'nullable') . '|string|max:255',
             'cancellation_policy' => 'nullable|string|max:255',
             'group_size' => 'nullable|integer|min:1',
             'languages' => 'nullable|string|max:255',
@@ -141,18 +141,20 @@ class AdminActivityController extends Controller
             'map_url' => 'nullable|string',
             'is_active' => 'nullable|boolean',
             'is_featured' => 'nullable|boolean',
-        ], $this->pricingSettingsValidationRules(), $this->seoValidationRules(), $this->availabilityValidationRules()));
+        ], $this->locationValidationRules($requireLocation, $requireLocation), $this->pricingSettingsValidationRules(), $this->faqValidationRules(), $this->seoValidationRules(), $this->availabilityValidationRules()));
 
         // Ensure non-null column defaults during partial step saves
         $validated['title'] = $validated['title'] ?? $existingActivity?->title ?? 'Untitled Activity';
         $validated['pricing_settings'] = $this->extractNormalizedPricingSettings($request, $existingActivity?->pricing_settings);
-        $validated['price'] = $this->deriveBasePriceFromPricing(
-            $validated['pricing_settings'],
-            $validated['price'] ?? null,
-            $existingActivity?->price ?? 0
+        $validated['availability'] = $this->extractNormalizedAvailability($request, $existingActivity?->availability);
+        $validated['price'] = $this->deriveBasePriceFromAvailability(
+            $validated['availability'],
+            $existingActivity?->price ?? 0,
+            $validated['price'] ?? null
         );
         $validated['duration'] = $validated['duration'] ?? $existingActivity?->duration ?? '1 Hour';
-        $validated['location'] = $validated['location'] ?? $existingActivity?->location ?? '';
+        $validated['location'] = $this->extractNormalizedLocation($request, $existingActivity?->location);
+        $validated['city'] = $validated['city'] ?? $existingActivity?->city;
         $validated['country'] = $validated['country'] ?? $existingActivity?->country ?? 'India';
 
         if (!empty($validated['map_url'])) {
@@ -170,7 +172,7 @@ class AdminActivityController extends Controller
         $validated['exclusions'] = array_values(array_filter($request->input('exclusions', [])));
         $validated['images'] = array_values(array_filter($request->input('images', [])));
         $validated['seo'] = $this->extractNormalizedSeo($request, 'activities/seo');
-        $validated['availability'] = $this->extractNormalizedAvailability($request, $existingActivity?->availability);
+        $validated['faqs'] = $this->extractNormalizedFaqs($request, $existingActivity?->faqs);
 
         $primaryInputValue = $request->input('primary_image');
         if (!empty($primaryInputValue) && in_array($primaryInputValue, $validated['images'], true)) {
@@ -212,6 +214,7 @@ class AdminActivityController extends Controller
             'primary_image' => $activity->primary_image,
             'pricing_settings' => $activity->pricing_settings ?? [],
             'availability' => $activity->availability ?? [],
+            'faqs' => $activity->faqs ?? [],
             'seo' => $activity->seo ?? [],
         ];
     }
@@ -221,10 +224,10 @@ class AdminActivityController extends Controller
         return match ($tabKey) {
             'general' => 'General information saved successfully.',
             'location' => 'Location details saved successfully.',
-            'pricing' => 'Pricing settings saved successfully.',
-            'availability' => 'Availability settings saved successfully.',
+            'pricing' => 'Pricing & availability settings saved successfully.',
             'features' => 'Highlights, inclusions & exclusions saved successfully.',
             'gallery' => 'Photo gallery saved successfully.',
+            'faq' => 'FAQs saved successfully.',
             'seo' => 'SEO meta tags saved successfully.',
             default => 'Activity saved successfully.',
         };

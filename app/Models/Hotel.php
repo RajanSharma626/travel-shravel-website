@@ -2,12 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasDisplayPrice;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 
 class Hotel extends Model
 {
+    use HasDisplayPrice;
     use HasFactory;
 
     protected $fillable = [
@@ -35,6 +37,7 @@ class Hotel extends Model
         'is_featured',
         'map_url',
         'seo',
+        'faqs',
         'availability',
     ];
 
@@ -225,6 +228,7 @@ class Hotel extends Model
             'is_active' => 'boolean',
             'is_featured' => 'boolean',
             'seo' => 'array',
+            'faqs' => 'array',
             'availability' => 'array',
             'price' => 'decimal:2',
             'pricing_settings' => 'array',

@@ -23,11 +23,10 @@
         ['key' => 'general', 'label' => 'General Info'],
         ['key' => 'location', 'label' => 'Location'],
         ['key' => 'pricing', 'label' => 'Pricing'],
-        ['key' => 'availability', 'label' => 'Availability'],
         ['key' => 'features', 'label' => 'Features'],
         ['key' => 'gallery', 'label' => 'Gallery'],
+        ['key' => 'faq', 'label' => 'FAQ'],
         ['key' => 'seo', 'label' => 'SEO'],
-        ['key' => 'preview', 'label' => 'Preview & Publish'],
     ];
 
     $errorTab = null;
@@ -35,14 +34,14 @@
         $errorTab = 'general';
     } elseif ($errors->hasAny(['country', 'city', 'location', 'state', 'map_url'])) {
         $errorTab = 'location';
-    } elseif ($errors->hasAny(['price', 'pricing_settings', 'pricing_settings.*'])) {
+    } elseif ($errors->hasAny(['price', 'pricing_settings', 'pricing_settings.*', 'availability_json'])) {
         $errorTab = 'pricing';
-    } elseif ($errors->hasAny(['availability_json'])) {
-        $errorTab = 'availability';
     } elseif ($errors->hasAny(['highlights', 'highlights.*', 'inclusions', 'inclusions.*', 'exclusions', 'exclusions.*'])) {
         $errorTab = 'features';
     } elseif ($errors->hasAny(['images', 'images.*', 'image_files', 'image_files.*', 'primary_image'])) {
         $errorTab = 'gallery';
+    } elseif ($errors->hasAny(['faqs', 'faqs.*'])) {
+        $errorTab = 'faq';
     } elseif ($errors->hasAny(['seo', 'seo.*'])) {
         $errorTab = 'seo';
     }
@@ -189,7 +188,7 @@
                     <div class="rounded-xl border border-slate-200 overflow-hidden bg-white focus-within:ring-2 focus-within:ring-primary focus-within:border-transparent transition">
                         <div class="flex flex-wrap items-center gap-1 px-2.5 py-2 bg-slate-50 border-b border-slate-200" role="toolbar" aria-label="Description formatting">
                             <select id="editor-heading-select" onchange="applyEditorHeading(this.value); this.value='';"
-                                class="px-2 py-1 text-[11px] font-semibold text-slate-700 bg-white border border-slate-200 rounded-md focus:outline-none cursor-pointer">
+                                class="pl-2.5 pr-7 py-1 text-[11px] font-semibold text-slate-700 bg-white border border-slate-200 rounded-md focus:outline-none cursor-pointer">
                                 <option value="">Format</option>
                                 <option value="P">Normal</option>
                                 <option value="H2">Heading 2</option>
@@ -227,147 +226,25 @@
             </div>
 
             {{-- TAB 2: LOCATION DETAILS --}}
-            @php
-                $selectedLocation = trim((string) old('location', $activity->location ?? ''));
-                $selectedCity = trim((string) old('city', $activity->city ?? ''));
-                $selectedCountry = trim((string) old('country', $activity->country ?? ''));
-
-                $masterDestinations = [];
-                try {
-                    $masterRows = \App\Models\MasterDataItem::where('category', 'destinations')
-                        ->where('is_active', true)
-                        ->orderBy('sort_order')
-                        ->orderBy('name')
-                        ->get();
-
-                    foreach ($masterRows as $row) {
-                        $meta = is_array($row->meta) ? $row->meta : [];
-                        $cName = trim((string) ($meta['country'] ?? $row->code ?? ''));
-                        $cityName = trim((string) $row->name);
-                        $locs = is_array($meta['locations'] ?? null)
-                            ? array_values(array_filter(array_map(fn ($v) => trim((string) $v), $meta['locations'])))
-                            : [];
-                        if ($cityName !== '') {
-                            $masterDestinations[] = [
-                                'country' => $cName ?: 'India',
-                                'city' => $cityName,
-                                'locations' => $locs,
-                            ];
-                        }
-                    }
-                } catch (\Throwable $e) {
-                    $masterDestinations = [];
-                }
-
-                if (empty($masterDestinations)) {
-                    $masterDestinations = [
-                        ['country' => 'India', 'city' => 'Srinagar', 'locations' => ['Dal Lake', 'Mughal Gardens', 'Gulmarg', 'Pahalgam', 'Sonamarg']],
-                        ['country' => 'India', 'city' => 'Manali', 'locations' => ['Solang Valley', 'Rohtang Pass', 'Old Manali']],
-                    ];
-                }
-
-                $masterCountries = array_values(array_unique(array_filter(array_map(fn ($d) => $d['country'], $masterDestinations))));
-                sort($masterCountries, SORT_NATURAL | SORT_FLAG_CASE);
-                if ($selectedCountry === '' && count($masterCountries) === 1) {
-                    $selectedCountry = $masterCountries[0];
-                }
-                $hasSelectedCountry = $selectedCountry !== '' && collect($masterCountries)->contains(
-                    fn ($c) => mb_strtolower($c) === mb_strtolower($selectedCountry)
-                );
-            @endphp
             <div data-activity-panel="location" class="activity-tab-panel space-y-5 {{ $initialTab === 'location' ? '' : 'hidden' }}">
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                        <label for="country" class="block text-xs font-semibold text-slate-600 mb-1">Country <span class="text-rose-500">*</span></label>
-                        <select name="country" id="country" required
-                            class="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs bg-white focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition cursor-pointer">
-                            <option value="">Select Country</option>
-                            @foreach ($masterCountries as $countryOpt)
-                                @php
-                                    $isCountrySelected = $selectedCountry !== '' && mb_strtolower($countryOpt) === mb_strtolower($selectedCountry);
-                                @endphp
-                                <option value="{{ $countryOpt }}" {{ $isCountrySelected ? 'selected' : '' }}>{{ $countryOpt }}</option>
-                            @endforeach
-                            @if ($selectedCountry !== '' && !$hasSelectedCountry)
-                                <option value="{{ $selectedCountry }}" selected>{{ $selectedCountry }}</option>
-                            @endif
-                        </select>
-                        @error('country') <p class="text-rose-500 text-[10px] mt-1">{{ $message }}</p> @enderror
-                    </div>
-
-                    <div>
-                        <label for="city" class="block text-xs font-semibold text-slate-600 mb-1">City</label>
-                        <select name="city" id="city"
-                            class="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs bg-white focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition cursor-pointer">
-                            <option value="">Select City</option>
-                            @if ($selectedCity !== '')
-                                <option value="{{ $selectedCity }}" selected>{{ $selectedCity }}</option>
-                            @endif
-                        </select>
-                        @error('city') <p class="text-rose-500 text-[10px] mt-1">{{ $message }}</p> @enderror
-                    </div>
-
-                    <div>
-                        <label for="location" class="block text-xs font-semibold text-slate-600 mb-1">Location Area / Label <span class="text-rose-500">*</span></label>
-                        <select name="location" id="location" required
-                            class="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs bg-white focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition cursor-pointer">
-                            <option value="">Select Location</option>
-                            @if ($selectedLocation !== '')
-                                <option value="{{ $selectedLocation }}" selected>{{ $selectedLocation }}</option>
-                            @endif
-                        </select>
-                        @error('location') <p class="text-rose-500 text-[10px] mt-1">{{ $message }}</p> @enderror
-                    </div>
-
-                    <div>
-                        <label for="state" class="block text-xs font-semibold text-slate-600 mb-1">State / Province</label>
-                        <input type="text" name="state" id="state" value="{{ old('state', $activity->state ?? '') }}" placeholder="e.g. Himachal Pradesh"
-                            class="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition">
-                        @error('state') <p class="text-rose-500 text-[10px] mt-1">{{ $message }}</p> @enderror
-                    </div>
-
-                    <div class="md:col-span-2">
-                        <label for="map_url" class="block text-xs font-semibold text-slate-600 mb-1">Google Maps Embed URL</label>
-                        <textarea name="map_url" id="map_url" rows="2" placeholder="Paste Google Maps embed URL (https://www.google.com/maps/embed?...) or Google Maps share link"
-                            class="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition">{{ old('map_url', $activity->map_url ?? '') }}</textarea>
-                        @error('map_url') <p class="text-rose-500 text-[10px] mt-1">{{ $message }}</p> @enderror
-                    </div>
-
-                    <div class="md:col-span-2">
-                        <span class="block text-xs font-semibold text-slate-600 mb-2">Map Preview</span>
-                        <div id="location-map-preview-wrap" class="w-full h-64 rounded-xl overflow-hidden border border-slate-200 bg-slate-50 relative">
-                            <iframe id="location-map-iframe" src="about:blank" width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade" class="hidden w-full h-full"></iframe>
-                            <div id="location-map-empty" class="absolute inset-0 flex flex-col items-center justify-center text-slate-400 text-xs p-4 text-center">
-                                <i class="fa-solid fa-map-location-dot text-2xl text-slate-300 mb-2"></i>
-                                <span>Select a Location / City or paste a Google Maps Embed URL above to preview the map.</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                @include('admin.partials.location-fields', [
+                    'model' => $activity ?? null,
+                    'cityRequired' => true,
+                    'includeAddress' => false,
+                    'mapUrlPlaceholder' => 'Paste Google Maps embed URL (https://www.google.com/maps/embed?...) or Google Maps share link',
+                    'mapEmptyText' => 'Select a Location / Destination or paste a Google Maps Embed URL above to preview the map.',
+                ])
             </div>
 
-            {{-- TAB 3: PRICING SETTINGS --}}
+            {{-- TAB 3: PRICING & AVAILABILITY --}}
             <div data-activity-panel="pricing" class="activity-tab-panel space-y-5 {{ $initialTab === 'pricing' ? '' : 'hidden' }}">
-                @include('admin.partials.pricing-tab', [
+                @include('admin.partials.availability-tab', [
                     'model' => $activity ?? null,
                     'pricing' => $activityPricing,
                 ])
             </div>
 
-            {{-- TAB 4: AVAILABILITY CALENDAR & DATE PRICING --}}
-            <div data-activity-panel="availability" class="activity-tab-panel space-y-5 {{ $initialTab === 'availability' ? '' : 'hidden' }}">
-                @include('admin.partials.availability-tab', [
-                    'model' => $activity ?? null,
-                    'defaultAdultPrice' => ($activityPricing['price_type'] ?? 'by_person') === 'fixed'
-                        ? ($activityPricing['fixed_price'] ?? ($activity->price ?? ''))
-                        : ($activityPricing['adult_price'] ?? ($activity->price ?? '')),
-                    'defaultChild2to5Price' => $activityPricing['child_2_5_price'] ?? '',
-                    'defaultChild6to11Price' => $activityPricing['child_6_11_price'] ?? '',
-                    'defaultInfantPrice' => $activityPricing['infant_price'] ?? '',
-                ])
-            </div>
-
-            {{-- TAB 5: HIGHLIGHTS, INCLUSIONS & EXCLUSIONS --}}
+            {{-- TAB 4: HIGHLIGHTS, INCLUSIONS & EXCLUSIONS --}}
             @php
                 $featureEditors = [
                     [
@@ -496,7 +373,15 @@
                 </div>
             </div>
 
-            {{-- TAB 5: SEO META TAGS --}}
+            {{-- TAB 7: FAQs --}}
+            <div data-activity-panel="faq" class="activity-tab-panel space-y-5 {{ $initialTab === 'faq' ? '' : 'hidden' }}">
+                @include('admin.partials.faq-tab', [
+                    'model' => $activity ?? null,
+                    'toastCallback' => 'showActivityToast',
+                ])
+            </div>
+
+            {{-- TAB 8: SEO META TAGS --}}
             <div data-activity-panel="seo" class="activity-tab-panel space-y-5 {{ $initialTab === 'seo' ? '' : 'hidden' }}">
                 @include('admin.partials.seo-tab', [
                     'model' => $activity ?? null,
@@ -506,141 +391,6 @@
                 ])
             </div>
 
-            {{-- TAB 6: PREVIEW & PUBLISH --}}
-            <div data-activity-panel="preview" class="activity-tab-panel space-y-5 {{ $initialTab === 'preview' ? '' : 'hidden' }}">
-                <div class="pb-4 border-b border-slate-100">
-                    <div class="flex flex-wrap items-center gap-2 mb-2.5">
-                        <span id="preview-status-badge" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200">Active</span>
-                        <span id="preview-featured-badge" class="hidden px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-50 text-amber-700 border border-amber-200">Featured</span>
-                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-blue-50 text-primary border border-blue-100">Activity</span>
-                    </div>
-
-                    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
-                        <div>
-                            <h2 id="preview-title" class="text-xl sm:text-2xl font-extrabold text-slate-900 leading-tight">Untitled Activity</h2>
-                            <p class="text-xs text-slate-500 mt-1 flex items-center gap-1.5">
-                                <i class="fa-solid fa-location-dot text-primary"></i>
-                                <span id="preview-location-full">Location not specified</span>
-                            </p>
-                        </div>
-                        <div class="bg-blue-50/70 border border-blue-100 rounded-xl px-4 py-2.5 text-left md:text-right shrink-0">
-                            <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Price / Person</span>
-                            <span id="preview-price" class="text-xl font-extrabold text-primary">₹0.00</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="relative rounded-2xl overflow-hidden h-56 sm:h-72 bg-slate-100 border border-slate-200">
-                    <img id="preview-cover-img" src="https://images.unsplash.com/photo-1533130061792-64b345e4a833?auto=format&fit=crop&w=1200&q=80" alt="Activity Cover Preview" class="w-full h-full object-cover">
-                    <div id="preview-cover-badge" class="absolute top-3 left-3 bg-slate-900/70 backdrop-blur-sm text-white text-[10px] font-semibold px-3 py-1 rounded-full">
-                        Primary Cover Preview
-                    </div>
-                </div>
-
-                <div id="preview-thumbs" class="hidden grid grid-cols-4 sm:grid-cols-6 gap-2"></div>
-
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                    <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200/70">
-                        <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Duration</span>
-                        <span id="preview-duration" class="text-xs font-bold text-slate-800 mt-0.5 block">1 Hour</span>
-                    </div>
-                    <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200/70">
-                        <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Group Size</span>
-                        <span id="preview-group-size" class="text-xs font-bold text-slate-800 mt-0.5 block">Custom Group</span>
-                    </div>
-                    <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200/70">
-                        <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Languages</span>
-                        <span id="preview-languages" class="text-xs font-bold text-slate-800 mt-0.5 block">English, Hindi</span>
-                    </div>
-                    <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200/70">
-                        <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Cancellation</span>
-                        <span id="preview-cancellation" class="text-xs font-bold text-slate-800 mt-0.5 block truncate">Flexible</span>
-                    </div>
-                </div>
-
-                {{-- Pricing Summary --}}
-                <div class="pt-4 border-t border-slate-100">
-                    <div class="flex items-center justify-between mb-2">
-                        <h5 class="text-xs font-bold uppercase tracking-wider text-slate-800">Pricing Summary</h5>
-                        <button type="button" onclick="goToActivityTab('pricing')" class="text-[11px] font-semibold text-primary hover:underline cursor-pointer">Edit Pricing</button>
-                    </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/70">
-                            <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Pricing Mode</span>
-                            <span id="preview-pricing-mode" class="text-xs font-bold text-slate-800 mt-0.5 block">Price by person</span>
-                        </div>
-                        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/70">
-                            <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Adult / Child (2-5y) / Child (6-11y) / Infant</span>
-                            <span id="preview-pricing-rates" class="text-xs font-bold text-slate-800 mt-0.5 block">-</span>
-                        </div>
-                    </div>
-                </div>
-
-                {{-- Calendar Availability Summary --}}
-                <div class="pt-4 border-t border-slate-100">
-                    <div class="flex items-center justify-between mb-2">
-                        <h5 class="text-xs font-bold uppercase tracking-wider text-slate-800">Calendar Availability</h5>
-                        <button type="button" onclick="goToActivityTab('availability')" class="text-[11px] font-semibold text-primary hover:underline cursor-pointer">Edit Availability</button>
-                    </div>
-                    <div id="preview-availability-summary" class="text-xs text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-200/70">Default availability across all dates.</div>
-                </div>
-
-                <div class="pt-4 border-t border-slate-100">
-                    <div class="flex items-center justify-between mb-2">
-                        <h5 class="text-xs font-bold uppercase tracking-wider text-slate-800">Overview</h5>
-                        <button type="button" onclick="goToActivityTab('general')" class="text-[11px] font-semibold text-primary hover:underline cursor-pointer">Edit Info</button>
-                    </div>
-                    <div id="preview-description" class="text-xs text-slate-600 leading-relaxed [&_h2]:text-base [&_h2]:font-bold [&_h2]:text-slate-900 [&_h2]:mb-2 [&_h3]:text-sm [&_h3]:font-bold [&_h3]:text-slate-800 [&_h3]:mb-1.5 [&_p]:mb-2 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:mb-2 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:mb-2 [&_a]:text-primary [&_a]:underline">No description entered yet.</div>
-                </div>
-
-                <div class="space-y-4 pt-4 border-t border-slate-100">
-                    <div class="bg-slate-50/70 p-4 rounded-xl border border-slate-200/70">
-                        <div class="flex items-center justify-between mb-2.5">
-                            <h5 class="text-xs font-bold text-primary uppercase tracking-wider flex items-center gap-1.5">
-                                <i class="fa-solid fa-sparkles"></i> Highlights
-                            </h5>
-                            <button type="button" onclick="goToActivityTab('features')" class="text-[10px] font-semibold text-primary hover:underline cursor-pointer">Edit</button>
-                        </div>
-                        <ul id="preview-highlights" class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5 text-xs text-slate-600"></ul>
-                    </div>
-
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div class="bg-slate-50/70 p-4 rounded-xl border border-slate-200/70">
-                            <div class="flex items-center justify-between mb-2.5">
-                                <h5 class="text-xs font-bold text-emerald-600 uppercase tracking-wider flex items-center gap-1.5">
-                                    <i class="fa-solid fa-circle-check"></i> Inclusions
-                                </h5>
-                                <button type="button" onclick="goToActivityTab('features')" class="text-[10px] font-semibold text-primary hover:underline cursor-pointer">Edit</button>
-                            </div>
-                            <ul id="preview-inclusions" class="space-y-1.5 text-xs text-slate-600"></ul>
-                        </div>
-                        <div class="bg-slate-50/70 p-4 rounded-xl border border-slate-200/70">
-                            <div class="flex items-center justify-between mb-2.5">
-                                <h5 class="text-xs font-bold text-rose-600 uppercase tracking-wider flex items-center gap-1.5">
-                                    <i class="fa-solid fa-circle-xmark"></i> Exclusions
-                                </h5>
-                                <button type="button" onclick="goToActivityTab('features')" class="text-[10px] font-semibold text-primary hover:underline cursor-pointer">Edit</button>
-                            </div>
-                            <ul id="preview-exclusions" class="space-y-1.5 text-xs text-slate-600"></ul>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="pt-4 border-t border-slate-100">
-                    <div class="flex items-center justify-between mb-3">
-                        <h5 class="text-xs font-bold uppercase tracking-wider text-slate-800">Activity Location Map</h5>
-                        <button type="button" onclick="goToActivityTab('location')" class="text-[11px] font-semibold text-primary hover:underline cursor-pointer">Edit Location</button>
-                    </div>
-                    <div class="w-full h-64 rounded-xl overflow-hidden border border-slate-200 bg-slate-50 relative">
-                        <iframe id="preview-map-iframe" src="about:blank" width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade" class="hidden w-full h-full"></iframe>
-                        <div id="preview-map-empty" class="absolute inset-0 flex flex-col items-center justify-center text-slate-400 text-xs p-4 text-center">
-                            <i class="fa-solid fa-map-location-dot text-2xl text-slate-300 mb-2"></i>
-                            <span>No location or map embed URL entered yet.</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
             <!-- Form Action -->
             <div class="border-t border-slate-100 pt-5 mt-6 flex items-center justify-between gap-3">
                 <a href="{{ route('admin.activities.index') }}" class="py-2 px-4 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-lg text-xs font-semibold transition text-center">
@@ -648,7 +398,7 @@
                 </a>
 
                 <button type="submit" id="activity-save-btn"
-                    class="py-2.5 px-7 bg-primary hover:bg-blue-700 active:scale-95 text-white rounded-lg text-xs font-semibold shadow-md transition inline-flex items-center justify-center gap-2 cursor-pointer">
+                    class="{{ $initialTab === 'faq' ? 'hidden ' : '' }}py-2.5 px-7 bg-primary hover:bg-blue-700 active:scale-95 text-white rounded-lg text-xs font-semibold shadow-md transition inline-flex items-center justify-center gap-2 cursor-pointer">
                     <i id="activity-save-icon" class="fa-solid fa-check text-[11px]"></i>
                     <span id="activity-save-label">Save</span>
                 </button>
@@ -711,7 +461,7 @@
 
 @push('scripts')
 <script>
-    const activityTabsOrder = ['general', 'location', 'pricing', 'availability', 'features', 'gallery', 'seo', 'preview'];
+    const activityTabsOrder = ['general', 'location', 'pricing', 'features', 'gallery', 'faq', 'seo'];
     let currentActivityTab = @json($initialTab);
     const savedActivityPrice = {{ (float) ($activity->price ?? 0) }};
 
@@ -750,9 +500,8 @@
 
         if (tabKey === 'location') {
             updateMapPreviews();
-        } else if (tabKey === 'preview') {
-            renderActivityPreview();
         }
+        document.getElementById('activity-save-btn')?.classList.toggle('hidden', tabKey === 'faq');
         window.syncAdminTabQueryParam?.(tabKey);
     }
 
@@ -833,7 +582,6 @@
     function applyMapEmbedUrl(embedUrl) {
         [
             { iframeId: 'location-map-iframe', emptyId: 'location-map-empty' },
-            { iframeId: 'preview-map-iframe', emptyId: 'preview-map-empty' },
         ].forEach(function(pair) {
             const iframe = document.getElementById(pair.iframeId);
             const empty = document.getElementById(pair.emptyId);
@@ -853,9 +601,8 @@
     async function updateMapPreviews() {
         const rawMapUrl = document.getElementById('map_url')?.value.trim() || '';
         const fallbackQuery = [
-            document.getElementById('location')?.value.trim() || '',
+            typeof window.getSelectedLocations === 'function' ? window.getSelectedLocations().join(', ') : '',
             document.getElementById('city')?.value.trim() || '',
-            document.getElementById('state')?.value.trim() || '',
             document.getElementById('country')?.value.trim() || '',
         ].filter(Boolean).join(', ');
 
@@ -909,15 +656,21 @@
                 return false;
             }
         }
+        if (tabKey === 'location' && typeof window.validateLocationSelection === 'function' && !window.validateLocationSelection()) {
+            goToActivityTab('location');
+            document.getElementById('location-multi-trigger')?.focus();
+            showActivityToast('Please select at least one location.', 'error', 'Location Required');
+            return false;
+        }
         return true;
     }
 
     function resolveErrorTab(fieldName) {
-        if (['country', 'city', 'location', 'state', 'map_url'].includes(fieldName)) return 'location';
-        if (fieldName === 'price' || fieldName.startsWith('pricing_settings')) return 'pricing';
-        if (fieldName === 'availability_json' || fieldName.startsWith('availability')) return 'availability';
+        if (['country', 'city', 'location', 'state', 'map_url'].includes(fieldName) || fieldName.startsWith('location.')) return 'location';
+        if (fieldName === 'price' || fieldName.startsWith('pricing_settings') || fieldName === 'availability_json' || fieldName.startsWith('availability')) return 'pricing';
         if (fieldName.startsWith('highlights') || fieldName.startsWith('inclusions') || fieldName.startsWith('exclusions')) return 'features';
         if (fieldName.startsWith('images') || fieldName.startsWith('image_files') || fieldName === 'primary_image') return 'gallery';
+        if (fieldName === 'faqs' || fieldName.startsWith('faqs.')) return 'faq';
         if (fieldName.startsWith('seo')) return 'seo';
         return 'general';
     }
@@ -938,124 +691,6 @@
         (images || []).forEach(url => appendSavedGalleryCard(url));
         checkEmptyGallery();
         if (primaryImage) setAsPrimary(primaryImage);
-    }
-
-    function renderActivityPreview() {
-        syncAllFeatureEditors();
-        const title = document.getElementById('title')?.value.trim() || '';
-        const pricingMode = document.getElementById('pricing_price_type')?.value || 'by_person';
-        const fixedPriceVal = document.getElementById('pricing_fixed_price')?.value || '';
-        const adultPriceVal = document.getElementById('pricing_adult_price')?.value || '';
-        const child2to5Val = document.getElementById('pricing_child_2_5_price')?.value || '';
-        const child6to11Val = document.getElementById('pricing_child_6_11_price')?.value || '';
-        const infantPriceVal = document.getElementById('pricing_infant_price')?.value || '';
-        const derivedRaw = pricingMode === 'fixed' ? fixedPriceVal : adultPriceVal;
-        const priceVal = derivedRaw !== '' ? (parseFloat(derivedRaw) || 0) : savedActivityPrice;
-        const duration = document.getElementById('duration')?.value.trim() || '1 Hour';
-        const groupSize = document.getElementById('group_size')?.value.trim() || '';
-        const languages = document.getElementById('languages')?.value.trim() || 'English, Hindi';
-        const cancellation = document.getElementById('cancellation_policy')?.value.trim() || 'Flexible';
-        const isActive = document.getElementById('is_active')?.checked ?? true;
-        const isFeatured = document.getElementById('is_featured')?.checked ?? false;
-        const description = document.getElementById('description')?.value.trim() || '';
-
-        const loc = document.getElementById('location')?.value.trim() || '';
-        const city = document.getElementById('city')?.value.trim() || '';
-        const state = document.getElementById('state')?.value.trim() || '';
-        const country = document.getElementById('country')?.value.trim() || '';
-
-        const statusBadge = document.getElementById('preview-status-badge');
-        if (statusBadge) {
-            statusBadge.textContent = isActive ? 'Active' : 'Draft (Inactive)';
-            statusBadge.className = isActive
-                ? 'px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200'
-                : 'px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-slate-600 border border-slate-200';
-        }
-
-        document.getElementById('preview-featured-badge').classList.toggle('hidden', !isFeatured);
-        document.getElementById('preview-title').textContent = title || 'Untitled Activity';
-        document.getElementById('preview-price').textContent = '₹' + priceVal.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-
-        const locationParts = [loc, city, state, country].filter(Boolean);
-        document.getElementById('preview-location-full').textContent = locationParts.length ? locationParts.join(' • ') : 'Location not specified';
-
-        document.getElementById('preview-duration').textContent = duration;
-        document.getElementById('preview-group-size').textContent = groupSize ? `Max ${groupSize} People` : 'Custom Group';
-        document.getElementById('preview-languages').textContent = languages;
-        document.getElementById('preview-cancellation').textContent = cancellation;
-
-        const modeEl = document.getElementById('preview-pricing-mode');
-        const ratesEl = document.getElementById('preview-pricing-rates');
-        if (modeEl) modeEl.textContent = pricingMode === 'fixed' ? 'Fixed' : 'Price by person';
-        if (ratesEl) {
-            if (pricingMode === 'fixed') {
-                ratesEl.textContent = fixedPriceVal ? `Fixed ₹${Number(fixedPriceVal).toLocaleString('en-IN')}` : `₹${priceVal.toLocaleString('en-IN')}`;
-            } else {
-                const a = adultPriceVal !== '' ? `A: ₹${Number(adultPriceVal).toLocaleString('en-IN')}` : null;
-                const c1 = child2to5Val !== '' ? `C(2-5y): ₹${Number(child2to5Val).toLocaleString('en-IN')}` : null;
-                const c2 = child6to11Val !== '' ? `C(6-11y): ₹${Number(child6to11Val).toLocaleString('en-IN')}` : null;
-                const i = infantPriceVal !== '' ? `I: ₹${Number(infantPriceVal).toLocaleString('en-IN')}` : null;
-                ratesEl.textContent = [a, c1, c2, i].filter(Boolean).join(' • ') || 'Not specified';
-            }
-        }
-
-        const availPreviewEl = document.getElementById('preview-availability-summary');
-        if (availPreviewEl && typeof window.getAvailabilitySummary === 'function') {
-            const s = window.getAvailabilitySummary();
-            availPreviewEl.textContent = s.total > 0
-                ? `${s.total} custom date(s) configured (${s.open} available, ${s.closed} unavailable).`
-                : 'Default availability across all dates.';
-        }
-
-        const descEl = document.getElementById('preview-description');
-        if (descEl) {
-            if (!description) {
-                descEl.innerHTML = '<span class="text-slate-400 italic">No description entered yet.</span>';
-            } else {
-                const hasHtml = /<[a-z][\s\S]*>/i.test(description);
-                descEl.innerHTML = hasHtml ? sanitizeEditorHtml(description) : escapeHtml(description).replace(/\n/g, '<br>');
-            }
-        }
-
-        function fillList(selector, targetId, iconHtml, emptyMsg) {
-            const values = Array.from(document.querySelectorAll(selector)).map(el => el.value.trim()).filter(Boolean);
-            const target = document.getElementById(targetId);
-            if (!target) return;
-            target.innerHTML = values.length
-                ? values.map(v => `<li class="flex items-start gap-2">${iconHtml}<span>${sanitizeInlineHtml(v)}</span></li>`).join('')
-                : `<li class="text-slate-400 italic">${emptyMsg}</li>`;
-        }
-
-        fillList('#highlights-hidden-inputs input', 'preview-highlights', '<i class="fa-solid fa-check text-primary mt-0.5 text-[10px]"></i>', 'No highlights added.');
-        fillList('#inclusions-hidden-inputs input', 'preview-inclusions', '<i class="fa-solid fa-plus text-emerald-500 mt-0.5 text-[10px]"></i>', 'No inclusions added.');
-        fillList('#exclusions-hidden-inputs input', 'preview-exclusions', '<i class="fa-solid fa-minus text-rose-500 mt-0.5 text-[10px]"></i>', 'No exclusions added.');
-
-        const previewCards = Array.from(document.querySelectorAll('#gallery-preview-grid .gallery-preview-card'));
-        const primaryKey = document.getElementById('primary-image-input')?.value || '';
-        const coverImgEl = document.getElementById('preview-cover-img');
-        const coverBadgeEl = document.getElementById('preview-cover-badge');
-        const thumbsEl = document.getElementById('preview-thumbs');
-
-        if (previewCards.length > 0) {
-            const primaryCard = previewCards.find(c => c.dataset.primaryKey === primaryKey) || previewCards[0];
-            coverImgEl.src = primaryCard.dataset.imageSrc;
-            coverBadgeEl.textContent = primaryCard.dataset.primaryKey === primaryKey ? 'Primary Cover Image' : 'Cover Image (Auto First)';
-
-            if (previewCards.length > 1) {
-                thumbsEl.classList.remove('hidden');
-                thumbsEl.innerHTML = previewCards.map(c => `<div class="rounded-lg overflow-hidden aspect-video bg-white ${c === primaryCard ? 'ring-2 ring-primary' : 'border border-slate-200'}"><img src="${escapeHtml(c.dataset.imageSrc)}" class="w-full h-full object-cover"></div>`).join('');
-            } else {
-                thumbsEl.classList.add('hidden');
-                thumbsEl.innerHTML = '';
-            }
-        } else {
-            coverImgEl.src = 'https://images.unsplash.com/photo-1533130061792-64b345e4a833?auto=format&fit=crop&w=1200&q=80';
-            coverBadgeEl.textContent = 'Default Placeholder (No Photos Added Yet)';
-            thumbsEl.classList.add('hidden');
-            thumbsEl.innerHTML = '';
-        }
-
-        updateMapPreviews();
     }
 
     // Gallery + Server Media Picker helpers
@@ -1575,82 +1210,9 @@
         });
     }
 
-    // Master Data Location Dropdowns
-    const masterDestinationsData = @json($masterDestinations);
-    const initialActivityCity = @json($selectedCity);
-    const initialActivityLocation = @json($selectedLocation);
-
-    function populateSelectWithList(selectEl, placeholder, items, preferredValue) {
-        if (!selectEl) return;
-        const target = (preferredValue || '').trim();
-        const targetLower = target.toLowerCase();
-        selectEl.innerHTML = '';
-        const ph = document.createElement('option'); ph.value = ''; ph.textContent = placeholder; selectEl.appendChild(ph);
-
-        let matched = false;
-        items.forEach(function(item) {
-            const opt = document.createElement('option'); opt.value = item; opt.textContent = item;
-            if (target && item.toLowerCase() === targetLower) { opt.selected = true; matched = true; }
-            selectEl.appendChild(opt);
-        });
-        if (target && !matched) {
-            const customOpt = document.createElement('option'); customOpt.value = target; customOpt.textContent = target; customOpt.selected = true;
-            selectEl.appendChild(customOpt);
-        }
-    }
-
-    function refreshCityAndLocationOptions(preferredCity, preferredLocation) {
-        const countrySelect = document.getElementById('country');
-        const citySelect = document.getElementById('city');
-        if (!countrySelect || !citySelect) return;
-
-        const selectedCountry = countrySelect.value.trim().toLowerCase();
-        const matchingDestinations = masterDestinationsData.filter(d => !selectedCountry || (d.country || '').trim().toLowerCase() === selectedCountry);
-        const uniqueCities = [];
-        const citySeen = new Set();
-        matchingDestinations.forEach(function(d) {
-            const c = (d.city || '').trim();
-            if (c && !citySeen.has(c.toLowerCase())) { citySeen.add(c.toLowerCase()); uniqueCities.push(c); }
-        });
-        uniqueCities.sort((a, b) => a.localeCompare(b));
-        populateSelectWithList(citySelect, 'Select City', uniqueCities, preferredCity !== undefined ? preferredCity : citySelect.value);
-        refreshLocationOptions(preferredLocation);
-    }
-
-    function refreshLocationOptions(preferredLocation) {
-        const countrySelect = document.getElementById('country');
-        const citySelect = document.getElementById('city');
-        const locationSelect = document.getElementById('location');
-        if (!countrySelect || !citySelect || !locationSelect) return;
-
-        const selectedCountry = countrySelect.value.trim().toLowerCase();
-        const selectedCity = citySelect.value.trim().toLowerCase();
-        const scoped = masterDestinationsData.filter(d => (!selectedCountry || (d.country || '').trim().toLowerCase() === selectedCountry) && (!selectedCity || (d.city || '').trim().toLowerCase() === selectedCity));
-
-        const uniqueLocs = [];
-        const locSeen = new Set();
-        scoped.forEach(d => (d.locations || []).forEach(function(loc) {
-            const cleaned = (loc || '').trim();
-            if (cleaned && !locSeen.has(cleaned.toLowerCase())) { locSeen.add(cleaned.toLowerCase()); uniqueLocs.push(cleaned); }
-        }));
-        if (uniqueLocs.length === 0 && citySelect.value.trim()) uniqueLocs.push(citySelect.value.trim());
-
-        populateSelectWithList(locationSelect, 'Select Location', uniqueLocs, preferredLocation !== undefined ? preferredLocation : locationSelect.value);
-    }
-
-    function initMasterLocationDropdowns() {
-        const countrySelect = document.getElementById('country');
-        const citySelect = document.getElementById('city');
-        if (!countrySelect || !citySelect) return;
-        refreshCityAndLocationOptions(initialActivityCity, initialActivityLocation);
-        countrySelect.addEventListener('change', () => refreshCityAndLocationOptions('', ''));
-        citySelect.addEventListener('change', () => refreshLocationOptions(''));
-    }
-
     document.addEventListener('DOMContentLoaded', function() {
         initDescriptionEditor();
         initFeatureListEditors();
-        initMasterLocationDropdowns();
 
         const tabButtons = Array.from(document.querySelectorAll('.activity-tab-btn'));
         tabButtons.forEach(function(btn, idx) {
@@ -1662,7 +1224,7 @@
         });
 
         let mapPreviewDebounce = null;
-        ['map_url', 'location', 'city', 'state', 'country'].forEach(function(fieldId) {
+        ['map_url', 'city', 'country'].forEach(function(fieldId) {
             const el = document.getElementById(fieldId);
             if (!el) return;
             ['input', 'change'].forEach(evt => el.addEventListener(evt, function() {
@@ -1683,7 +1245,7 @@
                 syncDescriptionFromEditor();
                 syncAllFeatureEditors();
 
-                const tabsToValidate = currentActivityTab === 'preview' ? ['general', 'location'] : [currentActivityTab];
+                const tabsToValidate = [currentActivityTab];
                 for (const tabKey of tabsToValidate) {
                     if (!validateTabPanel(tabKey)) return false;
                 }

@@ -54,12 +54,11 @@
         ['key' => 'general', 'step' => 1, 'label' => 'General Info', 'icon' => 'fa-circle-info'],
         ['key' => 'location', 'step' => 2, 'label' => 'Location', 'icon' => 'fa-location-dot'],
         ['key' => 'pricing', 'step' => 3, 'label' => 'Pricing', 'icon' => 'fa-tags'],
-        ['key' => 'availability', 'step' => 4, 'label' => 'Availability', 'icon' => 'fa-calendar-check'],
-        ['key' => 'features', 'step' => 5, 'label' => 'Features', 'icon' => 'fa-list-check'],
-        ['key' => 'itinerary', 'step' => 6, 'label' => 'Itinerary', 'icon' => 'fa-calendar-days'],
-        ['key' => 'gallery', 'step' => 7, 'label' => 'Gallery', 'icon' => 'fa-images'],
+        ['key' => 'features', 'step' => 4, 'label' => 'Features', 'icon' => 'fa-list-check'],
+        ['key' => 'itinerary', 'step' => 5, 'label' => 'Itinerary', 'icon' => 'fa-calendar-days'],
+        ['key' => 'gallery', 'step' => 6, 'label' => 'Gallery', 'icon' => 'fa-images'],
+        ['key' => 'faq', 'step' => 7, 'label' => 'FAQ', 'icon' => 'fa-circle-question'],
         ['key' => 'seo', 'step' => 8, 'label' => 'SEO', 'icon' => 'fa-magnifying-glass'],
-        ['key' => 'preview', 'step' => 9, 'label' => 'Preview & Publish', 'icon' => 'fa-eye'],
     ];
 
     $errorTab = null;
@@ -67,16 +66,16 @@
         $errorTab = 'general';
     } elseif ($errors->hasAny(['location', 'city', 'state', 'country', 'map_url'])) {
         $errorTab = 'location';
-    } elseif ($errors->hasAny(['price', 'pricing_settings', 'pricing_settings.*'])) {
+    } elseif ($errors->hasAny(['price', 'pricing_settings', 'pricing_settings.*', 'availability_json'])) {
         $errorTab = 'pricing';
-    } elseif ($errors->hasAny(['availability_json'])) {
-        $errorTab = 'availability';
     } elseif ($errors->hasAny(['highlights', 'highlights.*', 'inclusions', 'inclusions.*', 'exclusions', 'exclusions.*', 'has_flights', 'flight_details', 'flight_details.*'])) {
         $errorTab = 'features';
     } elseif ($errors->hasAny(['itinerary', 'itinerary.*.title', 'itinerary.*.content', 'important_note'])) {
         $errorTab = 'itinerary';
     } elseif ($errors->hasAny(['images', 'images.*', 'image_files', 'image_files.*', 'primary_image', 'brochure_pdf_file'])) {
         $errorTab = 'gallery';
+    } elseif ($errors->hasAny(['faqs', 'faqs.*'])) {
+        $errorTab = 'faq';
     } elseif ($errors->hasAny(['seo', 'seo.*'])) {
         $errorTab = 'seo';
     }
@@ -331,7 +330,7 @@
                         {{-- Rich Editor Toolbar --}}
                         <div class="flex flex-wrap items-center gap-1 px-2.5 py-2 bg-slate-50 border-b border-slate-200" role="toolbar" aria-label="Description formatting">
                             <select id="editor-heading-select" onchange="applyEditorHeading(this.value); this.value='';"
-                                class="px-2 py-1 text-[11px] font-semibold text-slate-700 bg-white border border-slate-200 rounded-md focus:outline-none cursor-pointer">
+                                class="pl-2.5 pr-7 py-1 text-[11px] font-semibold text-slate-700 bg-white border border-slate-200 rounded-md focus:outline-none cursor-pointer">
                                 <option value="">Format</option>
                                 <option value="P">Normal</option>
                                 <option value="H2">Heading 2</option>
@@ -403,157 +402,26 @@
             </div>
 
             {{-- TAB 2: LOCATION DETAILS --}}
-            @php
-                $selectedLocation = trim((string) old('location', $tour->location ?? ''));
-                $selectedCity = trim((string) old('city', $tour->city ?? ''));
-                $selectedCountry = trim((string) old('country', $tour->country ?? ''));
-
-                $masterDestinations = [];
-                try {
-                    $masterRows = \App\Models\MasterDataItem::where('category', 'destinations')
-                        ->where('is_active', true)
-                        ->orderBy('sort_order')
-                        ->orderBy('name')
-                        ->get();
-
-                    foreach ($masterRows as $row) {
-                        $meta = is_array($row->meta) ? $row->meta : [];
-                        $cName = trim((string) ($meta['country'] ?? $row->code ?? ''));
-                        $cityName = trim((string) $row->name);
-                        $locs = is_array($meta['locations'] ?? null)
-                            ? array_values(array_filter(array_map(fn ($v) => trim((string) $v), $meta['locations'])))
-                            : [];
-                        if ($cityName !== '') {
-                            $masterDestinations[] = [
-                                'country' => $cName ?: 'India',
-                                'city' => $cityName,
-                                'locations' => $locs,
-                            ];
-                        }
-                    }
-                } catch (\Throwable $e) {
-                    $masterDestinations = [];
-                }
-
-                if (empty($masterDestinations)) {
-                    $masterDestinations = [
-                        ['country' => 'India', 'city' => 'Srinagar', 'locations' => ['Dal Lake', 'Gulmarg', 'Pahalgam', 'Sonamarg']],
-                        ['country' => 'India', 'city' => 'Leh', 'locations' => ['Nubra Valley', 'Pangong Lake']],
-                        ['country' => 'India', 'city' => 'Manali', 'locations' => ['Solang Valley', 'Rohtang Pass']],
-                    ];
-                }
-
-                $masterCountries = array_values(array_unique(array_filter(array_map(fn ($d) => $d['country'], $masterDestinations))));
-                sort($masterCountries, SORT_NATURAL | SORT_FLAG_CASE);
-                if ($selectedCountry === '' && count($masterCountries) === 1) {
-                    $selectedCountry = $masterCountries[0];
-                }
-                $hasSelectedCountry = $selectedCountry !== '' && collect($masterCountries)->contains(
-                    fn ($c) => mb_strtolower($c) === mb_strtolower($selectedCountry)
-                );
-            @endphp
             <div data-tour-panel="location" class="tour-tab-panel space-y-5 {{ $initialTab === 'location' ? '' : 'hidden' }}">
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                        <label for="country" class="block text-xs font-semibold text-slate-600 mb-1">Country <span class="text-rose-500">*</span></label>
-                        <select name="country" id="country" required
-                            class="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs bg-white focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition cursor-pointer">
-                            <option value="">Select Country</option>
-                            @foreach ($masterCountries as $countryOpt)
-                                @php
-                                    $isCountrySelected = $selectedCountry !== '' && mb_strtolower($countryOpt) === mb_strtolower($selectedCountry);
-                                @endphp
-                                <option value="{{ $countryOpt }}" {{ $isCountrySelected ? 'selected' : '' }}>{{ $countryOpt }}</option>
-                            @endforeach
-                            @if ($selectedCountry !== '' && !$hasSelectedCountry)
-                                <option value="{{ $selectedCountry }}" selected>{{ $selectedCountry }}</option>
-                            @endif
-                        </select>
-                        @error('country') <p class="text-rose-500 text-[10px] mt-1">{{ $message }}</p> @enderror
-                    </div>
-
-                    <div>
-                        <label for="city" class="block text-xs font-semibold text-slate-600 mb-1">City</label>
-                        <select name="city" id="city"
-                            class="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs bg-white focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition cursor-pointer">
-                            <option value="">Select City</option>
-                            @if ($selectedCity !== '')
-                                <option value="{{ $selectedCity }}" selected>{{ $selectedCity }}</option>
-                            @endif
-                        </select>
-                        @error('city') <p class="text-rose-500 text-[10px] mt-1">{{ $message }}</p> @enderror
-                    </div>
-
-                    <div>
-                        <label for="location" class="block text-xs font-semibold text-slate-600 mb-1">Location Area / Label <span class="text-rose-500">*</span></label>
-                        <select name="location" id="location" required
-                            class="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs bg-white focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition cursor-pointer">
-                            <option value="">Select Location</option>
-                            @if ($selectedLocation !== '')
-                                <option value="{{ $selectedLocation }}" selected>{{ $selectedLocation }}</option>
-                            @endif
-                        </select>
-                        @error('location') <p class="text-rose-500 text-[10px] mt-1">{{ $message }}</p> @enderror
-                    </div>
-
-                    <div>
-                        <label for="state" class="block text-xs font-semibold text-slate-600 mb-1">State / Province</label>
-                        <input type="text" name="state" id="state" value="{{ old('state', $tour->state ?? '') }}" placeholder="e.g. Jammu & Kashmir"
-                            class="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition">
-                        @error('state') <p class="text-rose-500 text-[10px] mt-1">{{ $message }}</p> @enderror
-                    </div>
-
-                    <div class="md:col-span-2">
-                        <label for="map_url" class="block text-xs font-semibold text-slate-600 mb-1">Google Maps Embed URL</label>
-                        <textarea name="map_url" id="map_url" rows="2" placeholder="Paste Google Maps embed URL (https://www.google.com/maps/embed?...) or full <iframe> snippet"
-                            class="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition">{{ old('map_url', $tour->map_url ?? '') }}</textarea>
-                        @error('map_url') <p class="text-rose-500 text-[10px] mt-1">{{ $message }}</p> @enderror
-                    </div>
-
-                    <div class="md:col-span-2">
-                        <span class="block text-xs font-semibold text-slate-600 mb-2">Map Preview</span>
-                        <div id="location-map-preview-wrap" class="w-full h-64 rounded-xl overflow-hidden border border-slate-200 bg-slate-50 relative">
-                            <iframe id="location-map-iframe"
-                                src="about:blank"
-                                width="100%"
-                                height="100%"
-                                style="border:0;"
-                                allowfullscreen=""
-                                loading="lazy"
-                                referrerpolicy="no-referrer-when-downgrade"
-                                class="hidden w-full h-full"></iframe>
-                            <div id="location-map-empty" class="absolute inset-0 flex flex-col items-center justify-center text-slate-400 text-xs p-4 text-center">
-                                <i class="fa-solid fa-map-location-dot text-2xl text-slate-300 mb-2"></i>
-                                <span>Enter a Location / City or paste a Google Maps Embed URL above to preview the map.</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            {{-- TAB 3: PRICING SETTINGS --}}
-            <div data-tour-panel="pricing" class="tour-tab-panel space-y-5 {{ $initialTab === 'pricing' ? '' : 'hidden' }}">
-                @include('admin.partials.pricing-tab', [
+                @include('admin.partials.location-fields', [
                     'model' => $tour ?? null,
-                    'pricing' => $pricing,
+                    'cityRequired' => true,
+                    'includeAddress' => false,
+                    'mapUrlPlaceholder' => 'Paste Google Maps embed URL (https://www.google.com/maps/embed?...) or full <iframe> snippet',
+                    'mapEmptyText' => 'Select a Location / Destination or paste a Google Maps Embed URL above to preview the map.',
                 ])
             </div>
 
-            {{-- TAB 4: AVAILABILITY CALENDAR & DATE PRICING --}}
-            <div data-tour-panel="availability" class="tour-tab-panel space-y-5 {{ $initialTab === 'availability' ? '' : 'hidden' }}">
+            {{-- TAB 3: PRICING & AVAILABILITY --}}
+            <div data-tour-panel="pricing" class="tour-tab-panel space-y-5 {{ $initialTab === 'pricing' ? '' : 'hidden' }}">
                 @include('admin.partials.availability-tab', [
                     'model' => $tour ?? null,
+                    'pricing' => $pricing,
                     'defaultUnavailable' => true,
-                    'defaultAdultPrice' => ($pricing['price_type'] ?? 'by_person') === 'fixed'
-                        ? ($pricing['fixed_price'] ?? ($tour->price ?? ''))
-                        : ($pricing['adult_price'] ?? ($tour->price ?? '')),
-                    'defaultChild2to5Price' => $pricing['child_2_5_price'] ?? '',
-                    'defaultChild6to11Price' => $pricing['child_6_11_price'] ?? '',
-                    'defaultInfantPrice' => $pricing['infant_price'] ?? '',
                 ])
             </div>
 
-            {{-- TAB 5: HIGHLIGHTS, INCLUSIONS & EXCLUSIONS --}}
+            {{-- TAB 4: HIGHLIGHTS, INCLUSIONS & EXCLUSIONS --}}
             @php
                 $featureEditors = [
                     [
@@ -912,7 +780,15 @@
                 </div>
             </div>
 
-            {{-- TAB 6: SEO META TAGS --}}
+            {{-- TAB 8: FAQs --}}
+            <div data-tour-panel="faq" class="tour-tab-panel space-y-5 {{ $initialTab === 'faq' ? '' : 'hidden' }}">
+                @include('admin.partials.faq-tab', [
+                    'model' => $tour ?? null,
+                    'toastCallback' => 'showTourToast',
+                ])
+            </div>
+
+            {{-- TAB 9: SEO META TAGS --}}
             <div data-tour-panel="seo" class="tour-tab-panel space-y-5 {{ $initialTab === 'seo' ? '' : 'hidden' }}">
                 @include('admin.partials.seo-tab', [
                     'model' => $tour ?? null,
@@ -922,205 +798,6 @@
                 ])
             </div>
 
-            {{-- TAB 7: PREVIEW & PUBLISH --}}
-            <div data-tour-panel="preview" class="tour-tab-panel space-y-5 {{ $initialTab === 'preview' ? '' : 'hidden' }}">
-                <!-- Top Breadcrumb & Title Header -->
-                <div class="pb-4 border-b border-slate-100">
-                    <div class="flex flex-wrap items-center gap-2 mb-2.5">
-                        <span id="preview-status-badge" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200">Active</span>
-                        <span id="preview-featured-badge" class="hidden px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-50 text-amber-700 border border-amber-200">Featured</span>
-                        <span id="preview-type-badge" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-blue-50 text-primary border border-blue-100">Tour Package</span>
-                    </div>
-
-                    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
-                        <div>
-                            <h2 id="preview-title" class="text-xl sm:text-2xl font-extrabold text-slate-900 leading-tight">Untitled Tour Package</h2>
-                            <p class="text-xs text-slate-500 mt-1 flex items-center gap-1.5">
-                                <i class="fa-solid fa-location-dot text-primary"></i>
-                                <span id="preview-location-full">Location not specified</span>
-                            </p>
-                        </div>
-                        <div class="bg-blue-50/70 border border-blue-100 rounded-xl px-4 py-2.5 text-left md:text-right shrink-0">
-                            <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Starting Price</span>
-                            <span id="preview-price" class="text-xl font-extrabold text-primary">₹0.00</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Cover Photo & Gallery Strip -->
-                <div class="relative rounded-2xl overflow-hidden h-56 sm:h-72 bg-slate-100 border border-slate-200">
-                    <img id="preview-cover-img" src="https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?auto=format&fit=crop&w=1200&q=80" alt="Tour Cover Preview" class="w-full h-full object-cover">
-                    <div id="preview-cover-badge" class="absolute top-3 left-3 bg-slate-900/70 backdrop-blur-sm text-white text-[10px] font-semibold px-3 py-1 rounded-full">
-                        Primary Cover Preview
-                    </div>
-                </div>
-
-                <div id="preview-thumbs" class="hidden grid grid-cols-4 sm:grid-cols-6 gap-2"></div>
-
-                <!-- Quick Stats -->
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                    <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200/70">
-                        <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Duration</span>
-                        <span id="preview-duration" class="text-xs font-bold text-slate-800 mt-0.5 block">1 Day</span>
-                    </div>
-                    <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200/70">
-                        <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Group Size</span>
-                        <span id="preview-group-size" class="text-xs font-bold text-slate-800 mt-0.5 block">Custom Group</span>
-                    </div>
-                    <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200/70">
-                        <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Tour Type</span>
-                        <span id="preview-tour-type" class="text-xs font-bold text-slate-800 mt-0.5 block">Custom Tour</span>
-                    </div>
-                    <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200/70">
-                        <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Languages</span>
-                        <span id="preview-languages" class="text-xs font-bold text-slate-800 mt-0.5 block">English, Hindi</span>
-                    </div>
-                </div>
-
-                <!-- Pricing Overview (from Pricing Tab) -->
-                <div class="pt-4 border-t border-slate-100">
-                    <div class="flex items-center justify-between mb-2">
-                        <h5 class="text-xs font-bold uppercase tracking-wider text-slate-800">Pricing Summary</h5>
-                        <button type="button" onclick="goToTourTab('pricing')" class="text-[11px] font-semibold text-primary hover:underline cursor-pointer">Edit Pricing</button>
-                    </div>
-                    <div id="preview-pricing-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/70">
-                            <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Pricing Mode</span>
-                            <span id="preview-pricing-mode" class="text-xs font-bold text-slate-800 mt-0.5 block">Price by person</span>
-                        </div>
-                        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/70">
-                            <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Adult / Child (2-5y) / Child (6-11y) / Infant</span>
-                            <span id="preview-pricing-rates" class="text-xs font-bold text-slate-800 mt-0.5 block">-</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Availability Overview -->
-                <div class="pt-4 border-t border-slate-100">
-                    <div class="flex items-center justify-between mb-2">
-                        <h5 class="text-xs font-bold uppercase tracking-wider text-slate-800">Calendar Availability</h5>
-                        <button type="button" onclick="goToTourTab('availability')" class="text-[11px] font-semibold text-primary hover:underline cursor-pointer">Edit Availability</button>
-                    </div>
-                    <div id="preview-availability-summary" class="text-xs text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-200/70">Unavailable by default until per-date amounts are entered.</div>
-                </div>
-
-                <!-- Description -->
-                <div class="pt-4 border-t border-slate-100">
-                    <div class="flex items-center justify-between mb-2">
-                        <h5 class="text-xs font-bold uppercase tracking-wider text-slate-800">Overview</h5>
-                        <button type="button" onclick="goToTourTab('general')" class="text-[11px] font-semibold text-primary hover:underline cursor-pointer">Edit Info</button>
-                    </div>
-                    <div id="preview-description" class="text-xs text-slate-600 leading-relaxed [&_h2]:text-base [&_h2]:font-bold [&_h2]:text-slate-900 [&_h2]:mb-2 [&_h3]:text-sm [&_h3]:font-bold [&_h3]:text-slate-800 [&_h3]:mb-1.5 [&_p]:mb-2 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:mb-2 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:mb-2 [&_a]:text-primary [&_a]:underline">No description entered yet.</div>
-                </div>
-
-                <!-- Highlights, Inclusions, Exclusions -->
-                <div class="space-y-4 pt-4 border-t border-slate-100">
-                    <!-- Highlights (Full Width Row) -->
-                    <div class="bg-slate-50/70 p-4 rounded-xl border border-slate-200/70">
-                        <div class="flex items-center justify-between mb-2.5">
-                            <h5 class="text-xs font-bold text-primary uppercase tracking-wider flex items-center gap-1.5">
-                                <i class="fa-solid fa-sparkles"></i> Highlights
-                            </h5>
-                            <button type="button" onclick="goToTourTab('features')" class="text-[10px] font-semibold text-primary hover:underline cursor-pointer">Edit</button>
-                        </div>
-                        <ul id="preview-highlights" class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5 text-xs text-slate-600"></ul>
-                    </div>
-
-                    <!-- Inclusions & Exclusions (Side-by-Side Row) -->
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div class="bg-slate-50/70 p-4 rounded-xl border border-slate-200/70">
-                            <div class="flex items-center justify-between mb-2.5">
-                                <h5 class="text-xs font-bold text-emerald-600 uppercase tracking-wider flex items-center gap-1.5">
-                                    <i class="fa-solid fa-circle-check"></i> Inclusions
-                                </h5>
-                                <button type="button" onclick="goToTourTab('features')" class="text-[10px] font-semibold text-primary hover:underline cursor-pointer">Edit</button>
-                            </div>
-                            <ul id="preview-inclusions" class="space-y-1.5 text-xs text-slate-600"></ul>
-                        </div>
-                        <div class="bg-slate-50/70 p-4 rounded-xl border border-slate-200/70">
-                            <div class="flex items-center justify-between mb-2.5">
-                                <h5 class="text-xs font-bold text-rose-600 uppercase tracking-wider flex items-center gap-1.5">
-                                    <i class="fa-solid fa-circle-xmark"></i> Exclusions
-                                </h5>
-                                <button type="button" onclick="goToTourTab('features')" class="text-[10px] font-semibold text-primary hover:underline cursor-pointer">Edit</button>
-                            </div>
-                            <ul id="preview-exclusions" class="space-y-1.5 text-xs text-slate-600"></ul>
-                        </div>
-                    </div>
-
-                    <!-- Flights Preview -->
-                    <div id="preview-flights-wrap" class="hidden bg-slate-50/70 p-4 rounded-xl border border-slate-200/70">
-                        <div class="flex items-center justify-between mb-2.5">
-                            <h5 class="text-xs font-bold text-primary uppercase tracking-wider flex items-center gap-1.5">
-                                <i class="fa-solid fa-plane-departure"></i> Flights Included
-                            </h5>
-                            <button type="button" onclick="goToTourTab('features')" class="text-[10px] font-semibold text-primary hover:underline cursor-pointer">Edit</button>
-                        </div>
-                        <div id="preview-flights-list" class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs text-slate-600"></div>
-                    </div>
-
-                    <!-- Early Booking Preview -->
-                    <div id="preview-early-booking-wrap" class="hidden bg-slate-50/70 p-4 rounded-xl border border-slate-200/70 flex items-center justify-between gap-3">
-                        <div>
-                            <h5 class="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
-                                <i class="fa-solid fa-calendar-day text-primary"></i> Early Booking
-                            </h5>
-                            <p id="preview-early-booking-text" class="text-xs text-slate-600 mt-1"></p>
-                        </div>
-                        <button type="button" onclick="goToTourTab('general')" class="text-[10px] font-semibold text-primary hover:underline cursor-pointer">Edit</button>
-                    </div>
-
-                    <!-- Brochure PDF Preview -->
-                    <div id="preview-brochure-wrap" class="hidden bg-slate-50/70 p-4 rounded-xl border border-slate-200/70 flex items-center justify-between gap-3">
-                        <div>
-                            <h5 class="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
-                                <i class="fa-solid fa-file-pdf text-rose-500"></i> Tour Brochure (PDF)
-                            </h5>
-                            <p id="preview-brochure-name" class="text-xs text-slate-600 mt-1"></p>
-                        </div>
-                        <button type="button" onclick="goToTourTab('gallery')" class="text-[10px] font-semibold text-primary hover:underline cursor-pointer">Edit</button>
-                    </div>
-                </div>
-
-                <!-- Itinerary -->
-                <div class="pt-4 border-t border-slate-100">
-                    <div class="flex items-center justify-between mb-3">
-                        <h5 class="text-xs font-bold uppercase tracking-wider text-slate-800">Day-by-Day Itinerary</h5>
-                        <button type="button" onclick="goToTourTab('itinerary')" class="text-[11px] font-semibold text-primary hover:underline cursor-pointer">Edit Itinerary</button>
-                    </div>
-                    <div id="preview-itinerary" class="space-y-2.5"></div>
-                    <div id="preview-important-note-wrap" class="hidden mt-3 p-3.5 rounded-xl bg-amber-50 border border-amber-200">
-                        <p class="text-[11px] font-bold text-amber-900 uppercase tracking-wider flex items-center gap-1.5 mb-1">
-                            <i class="fa-solid fa-circle-exclamation text-amber-600"></i> Important Note
-                        </p>
-                        <p id="preview-important-note" class="text-xs text-amber-900/90 leading-relaxed whitespace-pre-line"></p>
-                    </div>
-                </div>
-
-                <!-- Location Map -->
-                <div class="pt-4 border-t border-slate-100">
-                    <div class="flex items-center justify-between mb-3">
-                        <h5 class="text-xs font-bold uppercase tracking-wider text-slate-800">Tour's Location Map</h5>
-                        <button type="button" onclick="goToTourTab('location')" class="text-[11px] font-semibold text-primary hover:underline cursor-pointer">Edit Location</button>
-                    </div>
-                    <div class="w-full h-64 rounded-xl overflow-hidden border border-slate-200 bg-slate-50 relative">
-                        <iframe id="preview-map-iframe"
-                            src="about:blank"
-                            width="100%"
-                            height="100%"
-                            style="border:0;"
-                            allowfullscreen=""
-                            loading="lazy"
-                            referrerpolicy="no-referrer-when-downgrade"
-                            class="hidden w-full h-full"></iframe>
-                        <div id="preview-map-empty" class="absolute inset-0 flex flex-col items-center justify-center text-slate-400 text-xs p-4 text-center">
-                            <i class="fa-solid fa-map-location-dot text-2xl text-slate-300 mb-2"></i>
-                            <span>No location or map embed URL entered yet.</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
             <!-- Form Action -->
             <div class="border-t border-slate-100 pt-5 mt-6 flex items-center justify-between gap-3">
                 <a href="{{ route('admin.tours.index') }}" class="py-2 px-4 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-lg text-xs font-semibold transition text-center">
@@ -1128,7 +805,7 @@
                 </a>
 
                 <button type="submit" id="tour-save-btn"
-                    class="py-2.5 px-7 bg-primary hover:bg-blue-700 active:scale-95 text-white rounded-lg text-xs font-semibold shadow-md transition inline-flex items-center justify-center gap-2 cursor-pointer">
+                    class="{{ $initialTab === 'faq' ? 'hidden ' : '' }}py-2.5 px-7 bg-primary hover:bg-blue-700 active:scale-95 text-white rounded-lg text-xs font-semibold shadow-md transition inline-flex items-center justify-center gap-2 cursor-pointer">
                     <i id="tour-save-icon" class="fa-solid fa-check text-[11px]"></i>
                     <span id="tour-save-label">Save</span>
                 </button>
@@ -1192,7 +869,7 @@
 
 @push('scripts')
 <script>
-    const tourTabsOrder = ['general', 'location', 'pricing', 'availability', 'features', 'itinerary', 'gallery', 'seo', 'preview'];
+    const tourTabsOrder = ['general', 'location', 'pricing', 'features', 'itinerary', 'gallery', 'faq', 'seo'];
     let currentTourTab = @json($initialTab);
 
     let itineraryDayCounter = {{ count($itineraries) }};
@@ -1232,9 +909,8 @@
 
         if (tabKey === 'location') {
             updateMapPreviews();
-        } else if (tabKey === 'preview') {
-            renderTourPreview();
         }
+        document.getElementById('tour-save-btn')?.classList.toggle('hidden', tabKey === 'faq');
         window.syncAdminTabQueryParam?.(tabKey);
     }
 
@@ -1322,12 +998,11 @@
 
     function buildLocationFallbackMapUrl() {
         const title = document.getElementById('title')?.value.trim() || '';
-        const loc = document.getElementById('location')?.value.trim() || '';
+        const loc = typeof window.getSelectedLocations === 'function' ? window.getSelectedLocations().join(', ') : '';
         const city = document.getElementById('city')?.value.trim() || '';
-        const state = document.getElementById('state')?.value.trim() || '';
         const country = document.getElementById('country')?.value.trim() || '';
 
-        const queryParts = [loc, city, state, country].filter(Boolean);
+        const queryParts = [loc, city, country].filter(Boolean);
         const query = queryParts.length ? queryParts.join(', ') : title;
         if (!query) return '';
 
@@ -1399,7 +1074,6 @@
 
     function updateMapPreviews() {
         applyMapIframe('location-map-iframe', 'location-map-empty');
-        applyMapIframe('preview-map-iframe', 'preview-map-empty');
     }
 
     let tourToastTimer = null;
@@ -1477,16 +1151,22 @@
                 return false;
             }
         }
+        if (tabKey === 'location' && typeof window.validateLocationSelection === 'function' && !window.validateLocationSelection()) {
+            goToTourTab('location');
+            document.getElementById('location-multi-trigger')?.focus();
+            showTourToast('Please select at least one location.', 'error', 'Location Required');
+            return false;
+        }
         return true;
     }
 
     function resolveErrorTab(fieldName) {
-        if (['location', 'city', 'state', 'country', 'map_url'].includes(fieldName)) return 'location';
-        if (fieldName.startsWith('pricing_settings')) return 'pricing';
-        if (fieldName === 'availability_json' || fieldName.startsWith('availability')) return 'availability';
+        if (['location', 'city', 'state', 'country', 'map_url'].includes(fieldName) || fieldName.startsWith('location.')) return 'location';
+        if (fieldName === 'price' || fieldName.startsWith('pricing_settings') || fieldName === 'availability_json' || fieldName.startsWith('availability')) return 'pricing';
         if (fieldName.startsWith('highlights') || fieldName.startsWith('inclusions') || fieldName.startsWith('exclusions') || fieldName === 'has_flights' || fieldName.startsWith('flight_details')) return 'features';
         if (fieldName.startsWith('itinerary') || fieldName === 'important_note') return 'itinerary';
         if (fieldName.startsWith('images') || fieldName.startsWith('image_files') || fieldName === 'primary_image' || fieldName === 'brochure_pdf_file') return 'gallery';
+        if (fieldName === 'faqs' || fieldName.startsWith('faqs.')) return 'faq';
         if (fieldName.startsWith('seo')) return 'seo';
         return 'general';
     }
@@ -1559,282 +1239,6 @@
             if (linkEl) { linkEl.href = '#'; linkEl.classList.add('hidden'); }
             if (card) card.classList.add('hidden');
         }
-    }
-
-    function renderTourPreview() {
-        const title = document.getElementById('title')?.value.trim() || '';
-        const pricingModeVal = document.getElementById('pricing_price_type')?.value || 'by_person';
-        const fixedPriceRaw = document.getElementById('pricing_fixed_price')?.value || '';
-        const adultPriceRaw = document.getElementById('pricing_adult_price')?.value || '';
-        const priceVal = parseFloat(pricingModeVal === 'fixed' ? (fixedPriceRaw || '0') : (adultPriceRaw || '0')) || 0;
-        const tourType = getSelectedTourTypes().join(', ');
-        const days = parseInt(document.getElementById('duration_days')?.value || '0', 10) || 0;
-        const nights = parseInt(document.getElementById('duration_nights')?.value || '0', 10) || 0;
-        const minGroupSize = document.getElementById('min_group_size')?.value.trim() || '';
-        const groupSize = document.getElementById('group_size')?.value.trim() || '';
-        const languages = document.getElementById('languages')?.value.trim() || 'English, Hindi';
-        const isActive = document.getElementById('is_active')?.checked ?? true;
-        const isFeatured = document.getElementById('is_featured')?.checked ?? false;
-        const description = document.getElementById('description')?.value.trim() || '';
-
-        const loc = document.getElementById('location')?.value.trim() || '';
-        const city = document.getElementById('city')?.value.trim() || '';
-        const state = document.getElementById('state')?.value.trim() || '';
-        const country = document.getElementById('country')?.value.trim() || '';
-
-        // Status badge
-        const statusBadge = document.getElementById('preview-status-badge');
-        if (statusBadge) {
-            if (isActive) {
-                statusBadge.textContent = 'Active';
-                statusBadge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200';
-            } else {
-                statusBadge.textContent = 'Draft (Inactive)';
-                statusBadge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-slate-600 border border-slate-200';
-            }
-        }
-
-        document.getElementById('preview-featured-badge').classList.toggle('hidden', !isFeatured);
-        document.getElementById('preview-type-badge').textContent = tourType || 'Tour Package';
-        document.getElementById('preview-title').textContent = title || 'Untitled Tour Package';
-        document.getElementById('preview-price').textContent = '₹' + priceVal.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-
-        const locationParts = [loc, city, state, country].filter(Boolean);
-        document.getElementById('preview-location-full').textContent = locationParts.length ? locationParts.join(' • ') : 'Location not specified';
-
-        let durationText = 'Custom';
-        if (days > 0 && nights > 0) durationText = `${days} Days / ${nights} Nights`;
-        else if (days > 0) durationText = `${days} ${days === 1 ? 'Day' : 'Days'}`;
-        else if (nights > 0) durationText = `${nights} ${nights === 1 ? 'Night' : 'Nights'}`;
-
-        document.getElementById('preview-duration').textContent = durationText;
-        let groupSizeText = 'Custom Group';
-        if (minGroupSize && groupSize) groupSizeText = `${minGroupSize} – ${groupSize} People`;
-        else if (minGroupSize) groupSizeText = `Min ${minGroupSize} People`;
-        else if (groupSize) groupSizeText = `Max ${groupSize} People`;
-        document.getElementById('preview-group-size').textContent = groupSizeText;
-        document.getElementById('preview-tour-type').textContent = tourType || 'Custom Tour';
-        document.getElementById('preview-languages').textContent = languages || 'English, Hindi';
-
-        // Pricing summary in Preview tab
-        const pricingMode = document.getElementById('pricing_price_type')?.value || 'by_person';
-        const fixedPriceVal = document.getElementById('pricing_fixed_price')?.value || '';
-        const adultPriceVal = document.getElementById('pricing_adult_price')?.value || '';
-        const child2to5Val = document.getElementById('pricing_child_2_5_price')?.value || '';
-        const child6to11Val = document.getElementById('pricing_child_6_11_price')?.value || '';
-        const infantPriceVal = document.getElementById('pricing_infant_price')?.value || '';
-
-        const modeEl = document.getElementById('preview-pricing-mode');
-        const ratesEl = document.getElementById('preview-pricing-rates');
-
-        if (modeEl) modeEl.textContent = pricingMode === 'fixed' ? 'Fixed' : 'Price by person';
-        if (ratesEl) {
-            if (pricingMode === 'fixed') {
-                ratesEl.textContent = fixedPriceVal ? `Fixed ₹${Number(fixedPriceVal).toLocaleString('en-IN')}` : `₹${priceVal.toLocaleString('en-IN')}`;
-            } else {
-                const a = adultPriceVal !== '' ? `A: ₹${Number(adultPriceVal).toLocaleString('en-IN')}` : null;
-                const c1 = child2to5Val !== '' ? `C(2-5y): ₹${Number(child2to5Val).toLocaleString('en-IN')}` : null;
-                const c2 = child6to11Val !== '' ? `C(6-11y): ₹${Number(child6to11Val).toLocaleString('en-IN')}` : null;
-                const i = infantPriceVal !== '' ? `I: ₹${Number(infantPriceVal).toLocaleString('en-IN')}` : null;
-                ratesEl.textContent = [a, c1, c2, i].filter(Boolean).join(' • ') || 'Not specified';
-            }
-        }
-
-        const availPreviewEl = document.getElementById('preview-availability-summary');
-        if (availPreviewEl && typeof window.getAvailabilitySummary === 'function') {
-            const s = window.getAvailabilitySummary();
-            availPreviewEl.textContent = s.total > 0
-                ? `${s.total} custom date(s) configured (${s.open} available, ${s.closed} unavailable).`
-                : 'Unavailable by default until per-date amounts are entered.';
-        }
-
-        const previewDescEl = document.getElementById('preview-description');
-        if (!description) {
-            previewDescEl.innerHTML = '<span class="text-slate-400 italic">No description entered yet.</span>';
-        } else if (/<[a-z][\s\S]*>/i.test(description)) {
-            previewDescEl.innerHTML = sanitizeEditorHtml(description);
-        } else {
-            previewDescEl.innerHTML = escapeHtml(description).replace(/\n/g, '<br>');
-        }
-
-        syncAllFeatureEditors();
-
-        // Lists: Highlights, Inclusions, Exclusions
-        function fillPreviewList(inputSelector, targetId, iconHtml, emptyMsg) {
-            const values = Array.from(document.querySelectorAll(inputSelector))
-                .map(el => el.value.trim())
-                .filter(Boolean);
-            const target = document.getElementById(targetId);
-            if (!values.length) {
-                target.innerHTML = `<li class="text-slate-400 italic">${emptyMsg}</li>`;
-                return;
-            }
-            target.innerHTML = values.map(v => `<li class="flex items-start gap-2">${iconHtml}<span>${sanitizeInlineHtml(v)}</span></li>`).join('');
-        }
-
-        fillPreviewList('#highlights-hidden-inputs input', 'preview-highlights', '<i class="fa-solid fa-check text-primary mt-0.5 text-[10px]"></i>', 'No highlights added.');
-        fillPreviewList('#inclusions-hidden-inputs input', 'preview-inclusions', '<i class="fa-solid fa-plus text-emerald-500 mt-0.5 text-[10px]"></i>', 'No inclusions added.');
-        fillPreviewList('#exclusions-hidden-inputs input', 'preview-exclusions', '<i class="fa-solid fa-minus text-rose-500 mt-0.5 text-[10px]"></i>', 'No exclusions added.');
-
-        // Flights Preview
-        const hasFlights = Boolean(document.getElementById('has_flights')?.checked);
-        const flightsWrap = document.getElementById('preview-flights-wrap');
-        const flightsListEl = document.getElementById('preview-flights-list');
-        if (flightsWrap && flightsListEl) {
-            flightsWrap.classList.toggle('hidden', !hasFlights);
-            if (hasFlights) {
-                const cards = Array.from(document.querySelectorAll('#tour-flights-container .tour-flight-card')).map(card => ({
-                    airline: card.querySelector('.flight-airline-input')?.value.trim() || '',
-                    flightNumber: card.querySelector('.flight-number-input')?.value.trim() || '',
-                    from: card.querySelector('.flight-from-input')?.value.trim() || '',
-                    to: card.querySelector('.flight-to-input')?.value.trim() || '',
-                    departure: card.querySelector('.flight-dep-input')?.value.trim() || '',
-                    arrival: card.querySelector('.flight-arr-input')?.value.trim() || '',
-                    baggage: card.querySelector('.flight-baggage-input')?.value.trim() || '',
-                })).filter(f => f.airline || f.flightNumber || f.from || f.to || f.departure || f.arrival || f.baggage);
-
-                if (!cards.length) {
-                    flightsListEl.innerHTML = '<p class="text-slate-400 italic col-span-full">Flights enabled (no flight segments filled yet).</p>';
-                } else {
-                    flightsListEl.innerHTML = cards.map(f => {
-                        const routeText = [f.from, f.to].filter(Boolean).join(' → ');
-                        const timeText = [f.departure, f.arrival].filter(Boolean).join(' – ');
-                        const titleText = [f.airline, f.flightNumber].filter(Boolean).join(' • ') || 'Flight Segment';
-                        return `
-                            <div class="bg-white border border-slate-200/80 rounded-lg p-3 space-y-1">
-                                <p class="font-bold text-slate-800 text-xs">${escapeHtml(titleText)}</p>
-                                ${routeText ? `<p class="text-[11px] text-slate-600">${escapeHtml(routeText)}</p>` : ''}
-                                ${timeText ? `<p class="text-[10px] text-slate-400">${escapeHtml(timeText)}</p>` : ''}
-                                ${f.baggage ? `<p class="text-[10px] text-primary font-semibold">${escapeHtml(f.baggage)}</p>` : ''}
-                            </div>
-                        `;
-                    }).join('');
-                }
-            }
-        }
-
-        // Early Booking Preview
-        const earlyBookingVal = document.getElementById('early_booking_days')?.value || '';
-        const earlyBookingWrap = document.getElementById('preview-early-booking-wrap');
-        const earlyBookingText = document.getElementById('preview-early-booking-text');
-        if (earlyBookingWrap && earlyBookingText) {
-            const ebDays = parseInt(earlyBookingVal, 10);
-            if (earlyBookingVal !== '' && Number.isFinite(ebDays) && ebDays > 0) {
-                earlyBookingText.textContent = `Minimum ${ebDays} ${ebDays === 1 ? 'day' : 'days'} advance booking required.`;
-                earlyBookingWrap.classList.remove('hidden');
-            } else {
-                earlyBookingWrap.classList.add('hidden');
-            }
-        }
-
-        const brochureWrap = document.getElementById('preview-brochure-wrap');
-        const brochureName = document.getElementById('preview-brochure-name');
-        const currentPdfName = document.getElementById('brochure-pdf-filename')?.textContent.trim() || '';
-        if (brochureWrap && brochureName) {
-            if (currentPdfName) {
-                brochureName.textContent = currentPdfName;
-                brochureWrap.classList.remove('hidden');
-            } else {
-                brochureWrap.classList.add('hidden');
-            }
-        }
-
-        // Itinerary
-        const dayCards = Array.from(document.querySelectorAll('#itinerary-container .itinerary-day-card'));
-        const itineraryTarget = document.getElementById('preview-itinerary');
-        const filledDays = dayCards.map(function(card, i) {
-            return {
-                day: i + 1,
-                title: card.querySelector('.itinerary-title-input')?.value.trim() || '',
-                content: card.querySelector('.itinerary-content-input')?.value.trim() || ''
-            };
-        }).filter(d => d.title || d.content);
-
-        if (!filledDays.length) {
-            itineraryTarget.innerHTML = '<p class="text-xs text-slate-400 italic">No itinerary days added yet.</p>';
-        } else {
-            itineraryTarget.innerHTML = filledDays.map(function(d, idx) {
-                const rawTitle = d.title || 'Untitled Day';
-                const dayPrefixMatch = rawTitle.match(/^(day\s*\d+)\s*[:\-–]?\s*(.*)$/i);
-                const dayLabel = dayPrefixMatch ? `${dayPrefixMatch[1].replace(/\s+/g, ' ')}:` : `Day ${d.day}:`;
-                const titleOnly = dayPrefixMatch ? (dayPrefixMatch[2] || '') : rawTitle;
-                return `
-                    <div class="rounded-xl bg-slate-50 border border-slate-200/80 overflow-hidden">
-                        <button type="button"
-                            onclick="togglePreviewItineraryDay(${idx})"
-                            aria-expanded="false"
-                            aria-controls="preview-itinerary-body-${idx}"
-                            id="preview-itinerary-btn-${idx}"
-                            class="w-full px-3.5 py-3 flex items-center justify-between gap-3 text-left hover:bg-slate-100/70 transition cursor-pointer">
-                            <h6 class="text-xs truncate min-w-0">
-                                <span class="font-bold text-slate-900">${escapeHtml(dayLabel)}</span>${titleOnly ? ` <span class="font-normal text-slate-600">${escapeHtml(titleOnly)}</span>` : ''}
-                            </h6>
-                            <i id="preview-itinerary-chevron-${idx}" class="fa-solid fa-chevron-down text-[11px] text-slate-400 transition-transform duration-200 shrink-0"></i>
-                        </button>
-                        <div id="preview-itinerary-body-${idx}" class="hidden px-3.5 pb-3.5 pt-2 border-t border-slate-200/70 bg-white">
-                            <p class="text-xs text-slate-600 leading-relaxed whitespace-pre-line">${escapeHtml(d.content)}</p>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        // Important Note
-        const importantNoteVal = document.getElementById('important_note')?.value.trim() || '';
-        const importantNoteWrap = document.getElementById('preview-important-note-wrap');
-        const importantNoteEl = document.getElementById('preview-important-note');
-        if (importantNoteWrap && importantNoteEl) {
-            if (importantNoteVal) {
-                importantNoteEl.textContent = importantNoteVal;
-                importantNoteWrap.classList.remove('hidden');
-            } else {
-                importantNoteEl.textContent = '';
-                importantNoteWrap.classList.add('hidden');
-            }
-        }
-
-        // Gallery & Cover Image
-        const previewCards = Array.from(document.querySelectorAll('#gallery-preview-grid .gallery-preview-card'));
-        const primaryKey = document.getElementById('primary-image-input')?.value || '';
-        const coverImgEl = document.getElementById('preview-cover-img');
-        const coverBadgeEl = document.getElementById('preview-cover-badge');
-        const thumbsEl = document.getElementById('preview-thumbs');
-
-        if (previewCards.length > 0) {
-            const primaryCard = previewCards.find(c => c.dataset.primaryKey === primaryKey) || previewCards[0];
-            coverImgEl.src = primaryCard.dataset.imageSrc;
-            coverBadgeEl.textContent = primaryCard.dataset.primaryKey === primaryKey ? 'Primary Cover Image' : 'Cover Image (Auto First)';
-
-            if (previewCards.length > 1) {
-                thumbsEl.classList.remove('hidden');
-                thumbsEl.innerHTML = previewCards.map(function(c) {
-                    const activeRing = c === primaryCard ? 'ring-2 ring-primary' : 'border border-slate-200';
-                    return `<div class="rounded-lg overflow-hidden aspect-video bg-white ${activeRing}"><img src="${escapeHtml(c.dataset.imageSrc)}" class="w-full h-full object-cover"></div>`;
-                }).join('');
-            } else {
-                thumbsEl.classList.add('hidden');
-                thumbsEl.innerHTML = '';
-            }
-        } else {
-            coverImgEl.src = 'https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?auto=format&fit=crop&w=1200&q=80';
-            coverBadgeEl.textContent = 'Default Placeholder (No Photos Added Yet)';
-            thumbsEl.classList.add('hidden');
-            thumbsEl.innerHTML = '';
-        }
-
-        updateMapPreviews();
-    }
-
-    function togglePreviewItineraryDay(idx) {
-        const body = document.getElementById(`preview-itinerary-body-${idx}`);
-        const chevron = document.getElementById(`preview-itinerary-chevron-${idx}`);
-        const btn = document.getElementById(`preview-itinerary-btn-${idx}`);
-        if (!body) return;
-
-        const isHidden = body.classList.contains('hidden');
-        body.classList.toggle('hidden', !isHidden);
-        if (chevron) chevron.classList.toggle('rotate-180', isHidden);
-        if (btn) btn.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
     }
 
     function removeElement(id) {
@@ -2369,10 +1773,6 @@
                 container.appendChild(chip);
             });
         }
-
-        if (typeof renderTourPreview === 'function') {
-            renderTourPreview();
-        }
     }
 
     function removeTourTypeTag(val) {
@@ -2792,125 +2192,9 @@
         });
     }
 
-    const masterDestinationsData = @json($masterDestinations);
-    const initialTourCity = @json($selectedCity);
-    const initialTourLocation = @json($selectedLocation);
-
-    function populateSelectWithList(selectEl, placeholder, items, preferredValue) {
-        if (!selectEl) return;
-        const target = (preferredValue || '').trim();
-        const targetLower = target.toLowerCase();
-
-        selectEl.innerHTML = '';
-        const placeholderOpt = document.createElement('option');
-        placeholderOpt.value = '';
-        placeholderOpt.textContent = placeholder;
-        selectEl.appendChild(placeholderOpt);
-
-        let matched = false;
-        items.forEach(function(item) {
-            const opt = document.createElement('option');
-            opt.value = item;
-            opt.textContent = item;
-            if (target && item.toLowerCase() === targetLower) {
-                opt.selected = true;
-                matched = true;
-            }
-            selectEl.appendChild(opt);
-        });
-
-        if (target && !matched) {
-            const customOpt = document.createElement('option');
-            customOpt.value = target;
-            customOpt.textContent = target;
-            customOpt.selected = true;
-            selectEl.appendChild(customOpt);
-        }
-    }
-
-    function refreshCityAndLocationOptions(preferredCity, preferredLocation) {
-        const countrySelect = document.getElementById('country');
-        const citySelect = document.getElementById('city');
-        const locationSelect = document.getElementById('location');
-        if (!countrySelect || !citySelect || !locationSelect) return;
-
-        const selectedCountry = countrySelect.value.trim().toLowerCase();
-        const matchingDestinations = masterDestinationsData.filter(function(d) {
-            return !selectedCountry || (d.country || '').trim().toLowerCase() === selectedCountry;
-        });
-
-        const uniqueCities = [];
-        const citySeen = new Set();
-        matchingDestinations.forEach(function(d) {
-            const c = (d.city || '').trim();
-            if (c && !citySeen.has(c.toLowerCase())) {
-                citySeen.add(c.toLowerCase());
-                uniqueCities.push(c);
-            }
-        });
-        uniqueCities.sort((a, b) => a.localeCompare(b));
-
-        const targetCity = preferredCity !== undefined ? preferredCity : citySelect.value;
-        populateSelectWithList(citySelect, 'Select City', uniqueCities, targetCity);
-
-        refreshLocationOptions(preferredLocation);
-    }
-
-    function refreshLocationOptions(preferredLocation) {
-        const countrySelect = document.getElementById('country');
-        const citySelect = document.getElementById('city');
-        const locationSelect = document.getElementById('location');
-        if (!countrySelect || !citySelect || !locationSelect) return;
-
-        const selectedCountry = countrySelect.value.trim().toLowerCase();
-        const selectedCity = citySelect.value.trim().toLowerCase();
-
-        const scopedDestinations = masterDestinationsData.filter(function(d) {
-            const matchCountry = !selectedCountry || (d.country || '').trim().toLowerCase() === selectedCountry;
-            const matchCity = !selectedCity || (d.city || '').trim().toLowerCase() === selectedCity;
-            return matchCountry && matchCity;
-        });
-
-        const uniqueLocs = [];
-        const locSeen = new Set();
-        scopedDestinations.forEach(function(d) {
-            (d.locations || []).forEach(function(loc) {
-                const cleaned = (loc || '').trim();
-                if (cleaned && !locSeen.has(cleaned.toLowerCase())) {
-                    locSeen.add(cleaned.toLowerCase());
-                    uniqueLocs.push(cleaned);
-                }
-            });
-        });
-
-        if (uniqueLocs.length === 0 && citySelect.value.trim()) {
-            uniqueLocs.push(citySelect.value.trim());
-        }
-
-        const targetLoc = preferredLocation !== undefined ? preferredLocation : locationSelect.value;
-        populateSelectWithList(locationSelect, 'Select Location', uniqueLocs, targetLoc);
-    }
-
-    function initMasterLocationDropdowns() {
-        const countrySelect = document.getElementById('country');
-        const citySelect = document.getElementById('city');
-        if (!countrySelect || !citySelect) return;
-
-        refreshCityAndLocationOptions(initialTourCity, initialTourLocation);
-
-        countrySelect.addEventListener('change', function() {
-            refreshCityAndLocationOptions('', '');
-        });
-
-        citySelect.addEventListener('change', function() {
-            refreshLocationOptions('');
-        });
-    }
-
     document.addEventListener('DOMContentLoaded', function() {
         initDescriptionEditor();
         initFeatureListEditors();
-        initMasterLocationDropdowns();
         const tabButtons = Array.from(document.querySelectorAll('.tour-tab-btn'));
         tabButtons.forEach(function(btn, idx) {
             btn.addEventListener('click', function() {
@@ -2943,7 +2227,7 @@
         });
 
         let mapPreviewDebounce = null;
-        ['map_url', 'location', 'city', 'state', 'country'].forEach(function(fieldId) {
+        ['map_url', 'city', 'country'].forEach(function(fieldId) {
             const el = document.getElementById(fieldId);
             if (!el) return;
             ['input', 'change'].forEach(function(evtName) {
@@ -2966,9 +2250,7 @@
                 syncDescriptionFromEditor();
                 syncAllFeatureEditors();
 
-                const tabsToValidate = currentTourTab === 'preview'
-                    ? ['general', 'location', 'itinerary']
-                    : [currentTourTab];
+                const tabsToValidate = [currentTourTab];
 
                 for (const tabKey of tabsToValidate) {
                     if (!validateTabPanel(tabKey)) {
@@ -3031,7 +2313,7 @@
 
                     showTourToast(data.message || 'Saved successfully!', 'success');
 
-                    if (data.tour?.edit_url && currentTourTab !== 'preview') {
+                    if (data.tour?.edit_url) {
                         window.history.replaceState(null, '', `${data.tour.edit_url}?tab=${encodeURIComponent(currentTourTab)}`);
                     }
 

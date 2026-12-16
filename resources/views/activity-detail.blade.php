@@ -233,16 +233,16 @@
                         
                         {{-- Premium Booking/Inquiry Widget --}}
                         @php
-                            $activityFallbackPrice = (float) ($activity->price ?? 0);
+                            $activityFallbackPrice = (float) ($activity->display_price ?? 0);
                             $pricing = is_array($activity->pricing_settings ?? null) ? $activity->pricing_settings : [];
                             $priceType = ($pricing['price_type'] ?? 'by_person') === 'fixed' ? 'fixed' : 'by_person';
-                            $adultPrice = isset($pricing['adult_price']) && $pricing['adult_price'] !== '' ? (float) $pricing['adult_price'] : $activityFallbackPrice;
+                            $adultPrice = $activityFallbackPrice;
                             $legacyChildPrice = isset($pricing['child_price']) && $pricing['child_price'] !== '' ? (float) $pricing['child_price'] : 0.0;
                             $child2to5Price = isset($pricing['child_2_5_price']) && $pricing['child_2_5_price'] !== '' ? (float) $pricing['child_2_5_price'] : $legacyChildPrice;
                             $child6to11Price = isset($pricing['child_6_11_price']) && $pricing['child_6_11_price'] !== '' ? (float) $pricing['child_6_11_price'] : $legacyChildPrice;
                             $infantPrice = isset($pricing['infant_price']) && $pricing['infant_price'] !== '' ? (float) $pricing['infant_price'] : 0.0;
-                            $fixedPrice = isset($pricing['fixed_price']) && $pricing['fixed_price'] !== '' ? (float) $pricing['fixed_price'] : $activityFallbackPrice;
-                            $displayBasePrice = $priceType === 'fixed' ? $fixedPrice : $adultPrice;
+                            $fixedPrice = $activityFallbackPrice;
+                            $displayBasePrice = $activityFallbackPrice;
 
                             $disableAdult = !empty($pricing['disable_adult_booking']);
                             $disableChild = !empty($pricing['disable_child_booking']);
@@ -447,7 +447,20 @@
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <h2 class="text-2xl font-semibold text-navy mb-8">FAQs</h2>
             <div class="space-y-4">
-                @foreach([['When and where does the tour start?', 'Guests are requested to report to the starting point in Jammu city center by 8:00 AM. Hotel pickups commence prior to this time.'], ['What should I wear?', 'Comfortable walking shoes and layered clothing are recommended, as weather can change in the hills.'], ['Is food included?', 'Food is not included. However, there are multiple stops at local restaurants where you can purchase lunch.']] as $idx => $faq)
+                @php
+                    $customFaqs = is_array($activity->faqs ?? null)
+                        ? array_values(array_filter($activity->faqs, fn ($f) => is_array($f) && trim((string) ($f['question'] ?? '')) !== '' && trim((string) ($f['answer'] ?? '')) !== ''))
+                        : [];
+
+                    $faqs = !empty($customFaqs)
+                        ? array_map(fn ($f) => [$f['question'], $f['answer']], $customFaqs)
+                        : [
+                            ['When and where does the tour start?', 'Guests are requested to report to the starting point in Jammu city center by 8:00 AM. Hotel pickups commence prior to this time.'],
+                            ['What should I wear?', 'Comfortable walking shoes and layered clothing are recommended, as weather can change in the hills.'],
+                            ['Is food included?', 'Food is not included. However, there are multiple stops at local restaurants where you can purchase lunch.'],
+                        ];
+                @endphp
+                @foreach($faqs as $idx => $faq)
                     <div class="border border-gray-100 rounded-lg overflow-hidden transition-all duration-300">
                         <button onclick="toggleFaq({{ $idx }})" class="w-full p-6 flex items-center justify-between text-left hover:bg-gray-50/50 transition-colors">
                             <div class="flex items-center gap-4">
@@ -457,8 +470,19 @@
                             <i id="faq-icon-{{ $idx }}" class="fa-solid fa-chevron-down text-navy text-xs transition-transform duration-300"></i>
                         </button>
                         <div id="faq-content-{{ $idx }}" class="max-h-0 overflow-hidden transition-all duration-500 ease-in-out bg-gray-50/30">
-                            <div class="p-6 pt-0 text-sm text-gray-500 leading-relaxed">
-                                {{ $faq[1] }}
+                            <div class="p-6 pt-0 text-sm text-gray-500 leading-relaxed [&_h2]:text-base [&_h2]:font-bold [&_h2]:text-navy [&_h2]:mb-2 [&_h3]:text-sm [&_h3]:font-bold [&_h3]:text-navy [&_h3]:mb-1.5 [&_p]:mb-2 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:mb-2 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:mb-2 [&_a]:text-[#0A4C95] [&_a]:underline [&_blockquote]:border-l-4 [&_blockquote]:border-[#0A4C95] [&_blockquote]:pl-3 [&_blockquote]:italic">
+                                @php
+                                    $rawFaqAns = (string) $faq[1];
+                                    $hasFaqHtml = $rawFaqAns !== strip_tags($rawFaqAns);
+                                    $safeFaqAns = strip_tags($rawFaqAns, '<p><br><b><strong><i><em><u><ul><ol><li><h2><h3><h4><a><blockquote>');
+                                    $safeFaqAns = preg_replace('/\son[a-z]+\s*=\s*(["\']).*?\1/i', '', $safeFaqAns);
+                                    $safeFaqAns = preg_replace('/href\s*=\s*(["\'])\s*javascript:.*?\1/i', 'href="#"', $safeFaqAns);
+                                @endphp
+                                @if ($hasFaqHtml)
+                                    {!! $safeFaqAns !!}
+                                @else
+                                    <p>{!! nl2br(e($rawFaqAns)) !!}</p>
+                                @endif
                             </div>
                         </div>
                     </div>
@@ -715,11 +739,22 @@
             const infants = parseInt(document.getElementById('count-infant')?.innerText || '0', 10) || 0;
 
             let subtotal = 0;
+            const resolveActivityAdultOverride = (entry) => {
+                if (!entry || typeof entry !== 'object') return null;
+                for (const key of ['discount_adult_price', 'adult_price']) {
+                    const raw = entry[key];
+                    if (raw !== null && raw !== undefined && raw !== '' && parseFloat(raw) > 0) {
+                        return parseFloat(raw);
+                    }
+                }
+                return null;
+            };
             if (priceType === 'fixed') {
-                const overrideFixed = dayOverride && dayOverride.adult_price !== null && dayOverride.adult_price !== undefined ? parseFloat(dayOverride.adult_price) : null;
+                const overrideFixed = resolveActivityAdultOverride(dayOverride);
                 subtotal = overrideFixed !== null ? overrideFixed : (parseFloat(activityPricingConfig.fixed_price ?? activityFallbackPrice) || activityFallbackPrice);
             } else {
-                const aRate = parseFloat((dayOverride?.adult_price ?? null) !== null ? dayOverride.adult_price : (activityPricingConfig.adult_price ?? activityFallbackPrice)) || 0;
+                const adultOverride = resolveActivityAdultOverride(dayOverride);
+                const aRate = adultOverride !== null ? adultOverride : (parseFloat(activityPricingConfig.adult_price ?? activityFallbackPrice) || 0);
                 const c1Rate = parseFloat((dayOverride?.child_2_5_price ?? null) !== null ? dayOverride.child_2_5_price : (activityPricingConfig.child_2_5_price ?? 0)) || 0;
                 const c2Rate = parseFloat((dayOverride?.child_6_11_price ?? null) !== null ? dayOverride.child_6_11_price : (activityPricingConfig.child_6_11_price ?? 0)) || 0;
                 const iRate = parseFloat((dayOverride?.infant_price ?? null) !== null ? dayOverride.infant_price : (activityPricingConfig.infant_price ?? 0)) || 0;

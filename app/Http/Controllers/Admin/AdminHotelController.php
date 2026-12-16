@@ -154,7 +154,8 @@ class AdminHotelController extends Controller
         $validated['price'] = $this->deriveBasePriceFromPricing(
             $validated['pricing_settings'],
             $validated['price'] ?? null,
-            $existingHotel?->price ?? 0
+            $existingHotel?->price ?? 0,
+            $request->has('pricing_settings')
         );
         $validated['check_in_time'] = $validated['check_in_time'] ?? $existingHotel?->check_in_time ?? '12:00 PM';
         $validated['check_out_time'] = $validated['check_out_time'] ?? $existingHotel?->check_out_time ?? '11:00 AM';

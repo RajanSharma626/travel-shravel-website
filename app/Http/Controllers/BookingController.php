@@ -10,9 +10,70 @@ use App\Models\Tour;
 use App\Services\BookingCalculator;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 class BookingController extends Controller
 {
+    public function sendBookingOtp(Request $request)
+    {
+        $validated = $request->validate([
+            'customer_name' => 'required|string|max:120',
+            'customer_email' => 'required|email|max:160',
+            'customer_phone' => 'required|string|max:40',
+        ]);
+
+        $email = trim($validated['customer_email']);
+        $phone = trim($validated['customer_phone']);
+        [$emailOtp, $phoneOtp] = $this->generateOtpPair();
+
+        $token = Str::random(32);
+        $request->session()->put("booking_otp_{$token}", [
+            'email' => mb_strtolower($email),
+            'phone' => $phone,
+            'email_otp' => $emailOtp,
+            'phone_otp' => $phoneOtp,
+            'expires_at' => now()->addMinutes(15)->timestamp,
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Verification codes sent to your email and mobile number.',
+            'otp_token' => $token,
+            'masked_email' => $this->maskEmail($email),
+            'masked_phone' => $this->maskPhone($phone),
+            'using_temp_otp' => (bool) config('services.brochure_otp.use_temp_otp', true),
+        ]);
+    }
+
+    public function resendBookingOtp(Request $request)
+    {
+        $validated = $request->validate([
+            'otp_token' => 'required|string|max:64',
+        ]);
+
+        $key = 'booking_otp_' . $validated['otp_token'];
+        $payload = $request->session()->get($key);
+
+        if (!is_array($payload)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Verification session expired. Please submit your details again.',
+            ], 422);
+        }
+
+        [$emailOtp, $phoneOtp] = $this->generateOtpPair();
+        $payload['email_otp'] = $emailOtp;
+        $payload['phone_otp'] = $phoneOtp;
+        $payload['expires_at'] = now()->addMinutes(15)->timestamp;
+        $request->session()->put($key, $payload);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Verification OTPs resent.',
+            'using_temp_otp' => (bool) config('services.brochure_otp.use_temp_otp', true),
+        ]);
+    }
+
     public function bookHotel(Request $request, string $slug)
     {
         $hotel = Hotel::where('slug', $slug)->where('is_active', true)->firstOrFail();
@@ -43,7 +104,14 @@ class BookingController extends Controller
             'infants' => 'nullable|integer|min:0|max:50',
             'room_type' => 'nullable|string|max:160',
             'notes' => 'nullable|string|max:1000',
+            'otp_token' => 'required|string|max:64',
+            'email_otp' => 'required|string|max:10',
+            'phone_otp' => 'required|string|max:10',
         ]);
+
+        if ($otpError = $this->verifyBookingOtps($request, $validated['customer_email'], $validated['customer_phone'])) {
+            return $otpError;
+        }
 
         $pricing = BookingCalculator::calculateHotel(
             $hotel,
@@ -89,8 +157,12 @@ class BookingController extends Controller
             'total_amount' => $pricing['total_amount'],
             'status' => $defaultStatus,
             'source' => 'website',
+            'email_verified_at' => now(),
+            'phone_verified_at' => now(),
             'notes' => trim((string) ($validated['notes'] ?? '')) ?: null,
         ]);
+
+        $request->session()->forget('booking_otp_' . $validated['otp_token']);
 
         return response()->json([
             'success' => true,
@@ -162,7 +234,14 @@ class BookingController extends Controller
             'guest_names' => 'nullable|array',
             'guest_names.*' => 'nullable|string|max:120',
             'notes' => 'nullable|string|max:1000',
+            'otp_token' => 'required|string|max:64',
+            'email_otp' => 'required|string|max:10',
+            'phone_otp' => 'required|string|max:10',
         ]);
+
+        if ($otpError = $this->verifyBookingOtps($request, $validated['customer_email'], $validated['customer_phone'])) {
+            return $otpError;
+        }
 
         $pricing = BookingCalculator::calculateTour(
             $tour,
@@ -208,8 +287,12 @@ class BookingController extends Controller
             'total_amount' => $pricing['total_amount'],
             'status' => $defaultStatus,
             'source' => 'website',
+            'email_verified_at' => now(),
+            'phone_verified_at' => now(),
             'notes' => trim((string) ($validated['notes'] ?? '')) ?: null,
         ]);
+
+        $request->session()->forget('booking_otp_' . $validated['otp_token']);
 
         return response()->json([
             'success' => true,
@@ -247,5 +330,80 @@ class BookingController extends Controller
             'success' => true,
             'message' => 'Your tour inquiry has been sent. Our team will reach out shortly.',
         ]);
+    }
+
+    private function verifyBookingOtps(Request $request, string $email, string $phone): ?\Illuminate\Http\JsonResponse
+    {
+        $token = (string) $request->input('otp_token', '');
+        $stored = $request->session()->get('booking_otp_' . $token);
+
+        if (!is_array($stored) || empty($stored['expires_at']) || now()->timestamp > (int) $stored['expires_at']) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Verification OTP expired. Please request a new code.',
+            ], 422);
+        }
+
+        if (mb_strtolower(trim($email)) !== ($stored['email'] ?? '') || trim($phone) !== ($stored['phone'] ?? '')) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Email or phone number changed. Please request a new verification code.',
+            ], 422);
+        }
+
+        $emailCode = trim((string) $request->input('email_otp', ''));
+        $phoneCode = trim((string) $request->input('phone_otp', ''));
+
+        $errors = [];
+        if ($emailCode === '' || !hash_equals((string) ($stored['email_otp'] ?? ''), $emailCode)) {
+            $errors['email_otp'] = ['Invalid email OTP.'];
+        }
+        if ($phoneCode === '' || !hash_equals((string) ($stored['phone_otp'] ?? ''), $phoneCode)) {
+            $errors['phone_otp'] = ['Invalid mobile number OTP.'];
+        }
+
+        if (!empty($errors)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Please enter valid verification OTPs for both email and mobile number.',
+                'errors' => $errors,
+            ], 422);
+        }
+
+        return null;
+    }
+
+    private function generateOtpPair(): array
+    {
+        if (config('services.brochure_otp.use_temp_otp', true)) {
+            $temp = (string) config('services.brochure_otp.temp_code', '1234');
+            return [$temp, $temp];
+        }
+
+        return [
+            str_pad((string) random_int(1000, 9999), 4, '0', STR_PAD_LEFT),
+            str_pad((string) random_int(1000, 9999), 4, '0', STR_PAD_LEFT),
+        ];
+    }
+
+    private function maskEmail(string $email): string
+    {
+        $parts = explode('@', $email, 2);
+        if (count($parts) !== 2) {
+            return $email;
+        }
+        $local = $parts[0];
+        $visible = mb_substr($local, 0, min(2, mb_strlen($local)));
+        return $visible . str_repeat('*', max(2, mb_strlen($local) - mb_strlen($visible))) . '@' . $parts[1];
+    }
+
+    private function maskPhone(string $phone): string
+    {
+        $digits = preg_replace('/\s+/', '', $phone);
+        $len = strlen($digits);
+        if ($len <= 4) {
+            return $phone;
+        }
+        return str_repeat('*', $len - 4) . substr($digits, -4);
     }
 }

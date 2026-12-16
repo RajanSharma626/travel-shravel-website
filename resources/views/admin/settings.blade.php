@@ -65,22 +65,28 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                     <label class="block text-sm font-medium text-slate-700 mb-1">Contact Email</label>
-                    <input type="email" name="contact_email" value="{{ old('contact_email', $siteSetting->contact_email ?? '') }}" class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+                    <input type="email" name="contact_email" value="{{ old('contact_email', $siteSetting->contact_email ?? $siteDefaults['contact_email']) }}" class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-slate-700 mb-1">Contact Phone No</label>
-                    <input type="text" name="contact_phone" value="{{ old('contact_phone', $siteSetting->contact_phone ?? '') }}" class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+                    <input type="text" name="contact_phone" value="{{ old('contact_phone', $siteSetting->contact_phone ?? $siteDefaults['contact_phone']) }}" class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
                 </div>
             </div>
 
             <div>
                 <label class="block text-sm font-medium text-slate-700 mb-1">Address</label>
-                <textarea name="address" rows="2" class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">{{ old('address', $siteSetting->address ?? '') }}</textarea>
+                <textarea name="address" rows="2" class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">{{ old('address', $siteSetting->address ?? $siteDefaults['address']) }}</textarea>
             </div>
             
-            <div>
-                <label class="block text-sm font-medium text-slate-700 mb-1">Location URL (e.g. Google Maps)</label>
-                <input type="url" name="location_url" value="{{ old('location_url', $siteSetting->location_url ?? '') }}" class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Website URL</label>
+                    <input type="text" name="website_url" value="{{ old('website_url', $siteSetting->website_url ?? $siteDefaults['website_url']) }}" placeholder="https://www.travelshravel.com" class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Location URL (Google Maps Link / Embed)</label>
+                    <input type="text" name="location_url" value="{{ old('location_url', $siteSetting->location_url ?? $siteDefaults['location_url']) }}" placeholder="Paste Google Maps link or embed URL" class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+                </div>
             </div>
 
             <div class="pt-4 border-t border-slate-100">

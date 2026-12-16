@@ -9,6 +9,26 @@ use Carbon\Carbon;
 
 class BookingCalculator
 {
+    private static function entryHasEnteredPrice(array $entry): bool
+    {
+        foreach (['adult_price', 'child_2_5_price', 'child_6_11_price', 'infant_price', 'child_price'] as $key) {
+            if (isset($entry[$key]) && $entry[$key] !== '' && is_numeric($entry[$key]) && (float) $entry[$key] > 0) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static function isEntryAvailable(array $entry): bool
+    {
+        if (array_key_exists('is_available', $entry) && $entry['is_available'] === false) {
+            return false;
+        }
+
+        return !empty($entry) && self::entryHasEnteredPrice($entry);
+    }
+
     public static function calculateHotel(
         Hotel $hotel,
         ?string $checkInYmd,
@@ -68,7 +88,7 @@ class BookingCalculator
             $ymd = $startDate ? $startDate->copy()->addDays($n)->format('Y-m-d') : null;
             $entry = ($ymd && isset($availability[$ymd]) && is_array($availability[$ymd])) ? $availability[$ymd] : [];
 
-            if ($entry && array_key_exists('is_available', $entry) && $entry['is_available'] === false) {
+            if (!self::isEntryAvailable($entry)) {
                 $unavailable = true;
             }
 
@@ -117,7 +137,6 @@ class BookingCalculator
         $priceType = ($pricing['price_type'] ?? 'by_person') === 'fixed' ? 'fixed' : 'by_person';
 
         $entry = ($travelYmd && isset($availability[$travelYmd]) && is_array($availability[$travelYmd])) ? $availability[$travelYmd] : [];
-        $available = !(array_key_exists('is_available', $entry) && $entry['is_available'] === false);
 
         if ($priceType === 'fixed') {
             $overrideFixed = isset($entry['adult_price']) && $entry['adult_price'] !== '' ? (float) $entry['adult_price'] : null;
@@ -138,6 +157,8 @@ class BookingCalculator
 
             $subtotal = ($adults * $aRate) + ($children25 * $c1Rate) + ($children611 * $c2Rate) + ($infants * $iRate);
         }
+
+        $available = self::isEntryAvailable($entry);
 
         $settings = SiteSetting::getModuleSettings('tours');
         $taxPercent = max(0.0, (float) ($settings['tax_percent'] ?? 0));

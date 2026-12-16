@@ -44,7 +44,7 @@ trait ManagesPricingSettings
         ];
     }
 
-    protected function deriveBasePriceFromPricing(array $pricingSettings, $explicitPrice = null, $existingPrice = 0): float
+    protected function deriveBasePriceFromPricing(array $pricingSettings, $explicitPrice = null, $existingPrice = 0, bool $resetWhenCleared = false): float
     {
         $derived = ($pricingSettings['price_type'] ?? 'by_person') === 'fixed'
             ? ($pricingSettings['fixed_price'] ?? null)
@@ -56,6 +56,10 @@ trait ManagesPricingSettings
 
         if ($explicitPrice !== null && $explicitPrice !== '') {
             return (float) $explicitPrice;
+        }
+
+        if ($resetWhenCleared) {
+            return 0.0;
         }
 
         return (float) ($existingPrice ?? 0);

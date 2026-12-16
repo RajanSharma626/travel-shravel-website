@@ -101,15 +101,31 @@
         let calMonth = initDate.getMonth();
         let hotelSelectStep = 'checkin'; // 'checkin' | 'checkout'
 
+        const priceFieldKeys = ['adult_price', 'child_6_11_price', 'child_2_5_price', 'infant_price', 'child_price'];
+
+        function getEntryDisplayPrice(entry) {
+            if (!entry || typeof entry !== 'object') return null;
+            for (const key of priceFieldKeys) {
+                const raw = entry[key];
+                if (raw !== null && raw !== undefined && raw !== '' && !Number.isNaN(parseFloat(raw))) {
+                    const num = parseFloat(raw);
+                    if (num > 0) return num;
+                }
+            }
+            return null;
+        }
+
         function getDateMeta(ymd) {
             const rawMap = bcalModule === 'tours'
                 ? (typeof tourAvailabilityMap !== 'undefined' ? tourAvailabilityMap : {})
                 : (typeof hotelAvailabilityMap !== 'undefined' ? hotelAvailabilityMap : {});
             const map = (rawMap && !Array.isArray(rawMap)) ? rawMap : {};
             const entry = map[ymd] || null;
-            const hasCustomPrice = !!(entry && entry.adult_price !== null && entry.adult_price !== undefined && entry.adult_price !== '');
-            const price = hasCustomPrice ? parseFloat(entry.adult_price) : null;
-            const available = !entry || entry.is_available !== false;
+            const enteredPrice = getEntryDisplayPrice(entry);
+            const hasCustomPrice = enteredPrice !== null;
+            const price = hasCustomPrice ? enteredPrice : null;
+            const explicitlyUnavailable = !!(entry && entry.is_available === false);
+            const available = !explicitlyUnavailable && hasCustomPrice;
             return { available, price, hasCustomPrice };
         }
 

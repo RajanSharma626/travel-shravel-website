@@ -63,7 +63,7 @@
     ];
 
     $errorTab = null;
-    if ($errors->hasAny(['title', 'tour_type', 'duration_days', 'duration_nights', 'group_size', 'languages', 'description', 'early_booking_days'])) {
+    if ($errors->hasAny(['title', 'tour_type', 'tour_type.*', 'duration_days', 'duration_nights', 'min_group_size', 'group_size', 'languages', 'description', 'early_booking_days'])) {
         $errorTab = 'general';
     } elseif ($errors->hasAny(['location', 'city', 'state', 'country', 'map_url'])) {
         $errorTab = 'location';
@@ -156,9 +156,10 @@
                     </div>
 
                     <div class="md:col-span-2">
-                        <label for="tour_type" class="block text-xs font-semibold text-slate-600 mb-1">Tour Type / Category</label>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Tour Type / Category</label>
                         @php
-                            $selectedTourType = trim((string) old('tour_type', $tour->tour_type ?? ''));
+                            $selectedTourTypes = \App\Models\Tour::parseTourTypes(old('tour_type', $tour->tour_type ?? ''));
+                            $selectedLowerMap = collect($selectedTourTypes)->mapWithKeys(fn ($t) => [mb_strtolower($t) => true])->all();
                             $tourTypeOptions = [];
                             try {
                                 $tourTypeOptions = \App\Models\MasterDataItem::where('category', 'tour_types')
@@ -173,41 +174,85 @@
                             if (empty($tourTypeOptions)) {
                                 $tourTypeOptions = ['Honeymoon', 'Family Holidays', 'Adventure', 'Group Tour', 'Luxury', 'Pilgrimage'];
                             }
-                            $hasSelectedMatch = $selectedTourType !== '' && collect($tourTypeOptions)->contains(
-                                fn ($opt) => mb_strtolower(trim((string) $opt)) === mb_strtolower($selectedTourType)
-                            );
+                            $optionLowerMap = collect($tourTypeOptions)->mapWithKeys(fn ($t) => [mb_strtolower(trim((string) $t)) => true])->all();
+                            $mergedTourTypeOptions = $tourTypeOptions;
+                            foreach ($selectedTourTypes as $selType) {
+                                if (!isset($optionLowerMap[mb_strtolower($selType)])) {
+                                    $mergedTourTypeOptions[] = $selType;
+                                    $optionLowerMap[mb_strtolower($selType)] = true;
+                                }
+                            }
                         @endphp
-                        <select name="tour_type" id="tour_type"
-                            class="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs bg-white focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition cursor-pointer">
-                            <option value="">Select Tour Type</option>
-                            @foreach ($tourTypeOptions as $typeOption)
-                                @php
-                                    $isSelected = $selectedTourType !== '' && mb_strtolower(trim((string) $typeOption)) === mb_strtolower($selectedTourType);
-                                @endphp
-                                <option value="{{ $typeOption }}" {{ $isSelected ? 'selected' : '' }}>{{ $typeOption }}</option>
-                            @endforeach
-                            @if ($selectedTourType !== '' && !$hasSelectedMatch)
-                                <option value="{{ $selectedTourType }}" selected>{{ $selectedTourType }}</option>
-                            @endif
-                        </select>
+                        <input type="hidden" name="tour_type_submitted" value="1">
+                        <div class="relative" id="tour-type-multi-wrap">
+                            <div id="tour-type-multi-trigger"
+                                onclick="toggleTourTypeDropdown()"
+                                tabindex="0"
+                                role="button"
+                                aria-haspopup="listbox"
+                                aria-expanded="false"
+                                onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); toggleTourTypeDropdown(); }"
+                                class="w-full min-h-[38px] px-3 py-1.5 border border-slate-200 rounded-lg text-xs bg-white focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition cursor-pointer flex items-center justify-between gap-2">
+                                <div id="tour-type-chips-container" class="flex flex-wrap items-center gap-1.5 flex-1 min-w-0">
+                                    @if (empty($selectedTourTypes))
+                                        <span class="text-slate-400">Select Tour Type(s)</span>
+                                    @else
+                                        @foreach ($selectedTourTypes as $selType)
+                                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-blue-50 text-primary border border-blue-200 text-[11px] font-semibold">
+                                                <span>{{ $selType }}</span>
+                                                <button type="button" onclick="event.stopPropagation(); removeTourTypeTag(@json($selType))" class="hover:text-rose-600 cursor-pointer leading-none" aria-label="Remove {{ $selType }}">
+                                                    <i class="fa-solid fa-xmark text-[9px]"></i>
+                                                </button>
+                                            </span>
+                                        @endforeach
+                                    @endif
+                                </div>
+                                <i id="tour-type-chevron" class="fa-solid fa-chevron-down text-[10px] text-slate-400 shrink-0 transition-transform duration-150"></i>
+                            </div>
+
+                            <div id="tour-type-multi-menu" class="hidden absolute z-30 left-0 right-0 mt-1.5 bg-white border border-slate-200 rounded-xl shadow-lg max-h-60 overflow-y-auto p-1.5 space-y-0.5">
+                                @foreach ($mergedTourTypeOptions as $typeOption)
+                                    @php
+                                        $isChecked = isset($selectedLowerMap[mb_strtolower(trim((string) $typeOption))]);
+                                    @endphp
+                                    <label class="flex items-center gap-2.5 px-2.5 py-2 rounded-lg hover:bg-slate-50 cursor-pointer transition text-xs text-slate-700">
+                                        <input type="checkbox"
+                                            name="tour_type[]"
+                                            value="{{ $typeOption }}"
+                                            {{ $isChecked ? 'checked' : '' }}
+                                            onchange="syncTourTypeMultiUi()"
+                                            class="tour-type-checkbox w-3.5 h-3.5 rounded border-slate-300 text-primary focus:ring-primary cursor-pointer">
+                                        <span class="font-medium">{{ $typeOption }}</span>
+                                    </label>
+                                @endforeach
+                            </div>
+                        </div>
                         @error('tour_type') <p class="text-rose-500 text-[10px] mt-1">{{ $message }}</p> @enderror
+                        @error('tour_type.*') <p class="text-rose-500 text-[10px] mt-1">{{ $message }}</p> @enderror
                     </div>
 
                     <div>
                         <div class="flex items-center justify-between mb-1">
-                            <label for="duration_days" class="block text-xs font-semibold text-slate-600">Duration Days</label>
+                            <label for="duration_nights" class="block text-xs font-semibold text-slate-600">Duration Nights</label>
                             <span id="duration-live-hint" class="text-[10px] font-semibold text-primary bg-blue-50 px-2 py-0.5 rounded"></span>
                         </div>
+                        <input type="number" name="duration_nights" id="duration_nights" value="{{ old('duration_nights', $tour->duration_nights ?? '') }}" min="0" placeholder="e.g. 4"
+                            class="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition">
+                        @error('duration_nights') <p class="text-rose-500 text-[10px] mt-1">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div>
+                        <label for="duration_days" class="block text-xs font-semibold text-slate-600 mb-1">Duration Days</label>
                         <input type="number" name="duration_days" id="duration_days" value="{{ old('duration_days', $tour->duration_days ?? '') }}" min="0" placeholder="e.g. 5"
                             class="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition">
                         @error('duration_days') <p class="text-rose-500 text-[10px] mt-1">{{ $message }}</p> @enderror
                     </div>
 
                     <div>
-                        <label for="duration_nights" class="block text-xs font-semibold text-slate-600 mb-1">Duration Nights</label>
-                        <input type="number" name="duration_nights" id="duration_nights" value="{{ old('duration_nights', $tour->duration_nights ?? '') }}" min="0" placeholder="e.g. 4"
+                        <label for="min_group_size" class="block text-xs font-semibold text-slate-600 mb-1">Minimum Group Size</label>
+                        <input type="number" name="min_group_size" id="min_group_size" value="{{ old('min_group_size', $tour->min_group_size ?? '') }}" min="1" placeholder="e.g. 2"
                             class="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition">
-                        @error('duration_nights') <p class="text-rose-500 text-[10px] mt-1">{{ $message }}</p> @enderror
+                        @error('min_group_size') <p class="text-rose-500 text-[10px] mt-1">{{ $message }}</p> @enderror
                     </div>
 
                     <div>
@@ -217,7 +262,7 @@
                         @error('group_size') <p class="text-rose-500 text-[10px] mt-1">{{ $message }}</p> @enderror
                     </div>
 
-                    <div>
+                    <div class="md:col-span-2">
                         <label for="languages" class="block text-xs font-semibold text-slate-600 mb-1">Supported Languages</label>
                         <input type="text" name="languages" id="languages" value="{{ old('languages', $tour->languages ?? 'English, Hindi') }}" placeholder="e.g. English, Hindi"
                             class="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition">
@@ -498,6 +543,7 @@
             <div data-tour-panel="availability" class="tour-tab-panel space-y-5 {{ $initialTab === 'availability' ? '' : 'hidden' }}">
                 @include('admin.partials.availability-tab', [
                     'model' => $tour ?? null,
+                    'defaultUnavailable' => true,
                     'defaultAdultPrice' => ($pricing['price_type'] ?? 'by_person') === 'fixed'
                         ? ($pricing['fixed_price'] ?? ($tour->price ?? ''))
                         : ($pricing['adult_price'] ?? ($tour->price ?? '')),
@@ -955,7 +1001,7 @@
                         <h5 class="text-xs font-bold uppercase tracking-wider text-slate-800">Calendar Availability</h5>
                         <button type="button" onclick="goToTourTab('availability')" class="text-[11px] font-semibold text-primary hover:underline cursor-pointer">Edit Availability</button>
                     </div>
-                    <div id="preview-availability-summary" class="text-xs text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-200/70">Default availability across all dates.</div>
+                    <div id="preview-availability-summary" class="text-xs text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-200/70">Unavailable by default until per-date amounts are entered.</div>
                 </div>
 
                 <!-- Description -->
@@ -1521,9 +1567,10 @@
         const fixedPriceRaw = document.getElementById('pricing_fixed_price')?.value || '';
         const adultPriceRaw = document.getElementById('pricing_adult_price')?.value || '';
         const priceVal = parseFloat(pricingModeVal === 'fixed' ? (fixedPriceRaw || '0') : (adultPriceRaw || '0')) || 0;
-        const tourType = document.getElementById('tour_type')?.value.trim() || '';
+        const tourType = getSelectedTourTypes().join(', ');
         const days = parseInt(document.getElementById('duration_days')?.value || '0', 10) || 0;
         const nights = parseInt(document.getElementById('duration_nights')?.value || '0', 10) || 0;
+        const minGroupSize = document.getElementById('min_group_size')?.value.trim() || '';
         const groupSize = document.getElementById('group_size')?.value.trim() || '';
         const languages = document.getElementById('languages')?.value.trim() || 'English, Hindi';
         const isActive = document.getElementById('is_active')?.checked ?? true;
@@ -1561,7 +1608,11 @@
         else if (nights > 0) durationText = `${nights} ${nights === 1 ? 'Night' : 'Nights'}`;
 
         document.getElementById('preview-duration').textContent = durationText;
-        document.getElementById('preview-group-size').textContent = groupSize ? `Max ${groupSize} People` : 'Custom Group';
+        let groupSizeText = 'Custom Group';
+        if (minGroupSize && groupSize) groupSizeText = `${minGroupSize} – ${groupSize} People`;
+        else if (minGroupSize) groupSizeText = `Min ${minGroupSize} People`;
+        else if (groupSize) groupSizeText = `Max ${groupSize} People`;
+        document.getElementById('preview-group-size').textContent = groupSizeText;
         document.getElementById('preview-tour-type').textContent = tourType || 'Custom Tour';
         document.getElementById('preview-languages').textContent = languages || 'English, Hindi';
 
@@ -1594,7 +1645,7 @@
             const s = window.getAvailabilitySummary();
             availPreviewEl.textContent = s.total > 0
                 ? `${s.total} custom date(s) configured (${s.open} available, ${s.closed} unavailable).`
-                : 'Default availability across all dates.';
+                : 'Unavailable by default until per-date amounts are entered.';
         }
 
         const previewDescEl = document.getElementById('preview-description');
@@ -2267,15 +2318,82 @@
         }
     }
 
+    function getSelectedTourTypes() {
+        return Array.from(document.querySelectorAll('.tour-type-checkbox:checked'))
+            .map(cb => String(cb.value || '').trim())
+            .filter(Boolean);
+    }
+
+    function toggleTourTypeDropdown(forceState) {
+        const menu = document.getElementById('tour-type-multi-menu');
+        const trigger = document.getElementById('tour-type-multi-trigger');
+        const chevron = document.getElementById('tour-type-chevron');
+        if (!menu) return;
+        const shouldOpen = forceState !== undefined ? Boolean(forceState) : menu.classList.contains('hidden');
+        menu.classList.toggle('hidden', !shouldOpen);
+        if (trigger) trigger.setAttribute('aria-expanded', shouldOpen ? 'true' : 'false');
+        if (chevron) chevron.classList.toggle('rotate-180', shouldOpen);
+    }
+
+    function syncTourTypeMultiUi() {
+        const container = document.getElementById('tour-type-chips-container');
+        if (!container) return;
+        const selected = getSelectedTourTypes();
+        container.innerHTML = '';
+
+        if (!selected.length) {
+            const ph = document.createElement('span');
+            ph.className = 'text-slate-400';
+            ph.textContent = 'Select Tour Type(s)';
+            container.appendChild(ph);
+        } else {
+            selected.forEach(function(val) {
+                const chip = document.createElement('span');
+                chip.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-blue-50 text-primary border border-blue-200 text-[11px] font-semibold';
+
+                const text = document.createElement('span');
+                text.textContent = val;
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'hover:text-rose-600 cursor-pointer leading-none';
+                btn.setAttribute('aria-label', 'Remove ' + val);
+                btn.innerHTML = '<i class="fa-solid fa-xmark text-[9px]"></i>';
+                btn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    removeTourTypeTag(val);
+                });
+
+                chip.appendChild(text);
+                chip.appendChild(btn);
+                container.appendChild(chip);
+            });
+        }
+
+        if (typeof renderTourPreview === 'function') {
+            renderTourPreview();
+        }
+    }
+
+    function removeTourTypeTag(val) {
+        const targetLower = String(val || '').trim().toLowerCase();
+        document.querySelectorAll('.tour-type-checkbox').forEach(function(cb) {
+            if (String(cb.value || '').trim().toLowerCase() === targetLower) {
+                cb.checked = false;
+            }
+        });
+        syncTourTypeMultiUi();
+    }
+
     function updateDurationHint() {
         const days = parseInt(document.getElementById('duration_days')?.value || '0', 10) || 0;
         const nights = parseInt(document.getElementById('duration_nights')?.value || '0', 10) || 0;
         const hintEl = document.getElementById('duration-live-hint');
         if (!hintEl) return;
 
-        if (days > 0 && nights > 0) hintEl.textContent = `${days}D / ${nights}N`;
-        else if (days > 0) hintEl.textContent = `${days} ${days === 1 ? 'Day' : 'Days'}`;
+        if (nights > 0 && days > 0) hintEl.textContent = `${nights}N / ${days}D`;
         else if (nights > 0) hintEl.textContent = `${nights} ${nights === 1 ? 'Night' : 'Nights'}`;
+        else if (days > 0) hintEl.textContent = `${days} ${days === 1 ? 'Day' : 'Days'}`;
         else hintEl.textContent = 'Custom';
     }
 
@@ -2816,6 +2934,13 @@
         document.getElementById('duration_days')?.addEventListener('input', updateDurationHint);
         document.getElementById('duration_nights')?.addEventListener('input', updateDurationHint);
         updateDurationHint();
+
+        document.addEventListener('click', function(e) {
+            const wrap = document.getElementById('tour-type-multi-wrap');
+            if (wrap && !wrap.contains(e.target)) {
+                toggleTourTypeDropdown(false);
+            }
+        });
 
         let mapPreviewDebounce = null;
         ['map_url', 'location', 'city', 'state', 'country'].forEach(function(fieldId) {

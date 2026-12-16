@@ -34,6 +34,8 @@ class Booking extends Model
         'total_amount',
         'status',
         'source',
+        'email_verified_at',
+        'phone_verified_at',
         'notes',
     ];
 
@@ -51,6 +53,8 @@ class Booking extends Model
             'subtotal' => 'decimal:2',
             'tax_amount' => 'decimal:2',
             'total_amount' => 'decimal:2',
+            'email_verified_at' => 'datetime',
+            'phone_verified_at' => 'datetime',
         ];
     }
 

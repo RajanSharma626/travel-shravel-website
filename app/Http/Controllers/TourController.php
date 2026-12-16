@@ -26,7 +26,14 @@ class TourController extends Controller
 
         // Optional category / tour type filter
         if ($request->filled('category')) {
-            $query->where('tour_type', $request->input('category'));
+            $category = trim((string) $request->input('category'));
+            $escaped = addcslashes($category, '%_\\');
+            $query->where(function ($q) use ($category, $escaped) {
+                $q->where('tour_type', $category)
+                  ->orWhere('tour_type', 'like', $escaped . ', %')
+                  ->orWhere('tour_type', 'like', '%, ' . $escaped)
+                  ->orWhere('tour_type', 'like', '%, ' . $escaped . ', %');
+            });
         }
 
         // Optional price ranges

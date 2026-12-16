@@ -76,6 +76,9 @@
                     </div>
 
                     {{-- Floating Info Box --}}
+                    @php
+                        $contactSiteInfo = $siteInfo ?? \App\Models\SiteSetting::resolved($siteSetting ?? null);
+                    @endphp
                     <div class="absolute inset-x-4 top-1/2 -translate-y-1/2 bg-gradient-to-br from-[#0A4C95] via-[#083B77] to-[#0A192F] p-10 md:p-14 rounded-[40px] text-white shadow-2xl z-10 border border-white/20">
                         <h3 class="text-3xl font-extrabold mb-8 tracking-tight">Travel Shravel</h3>
                         <div class="space-y-6">
@@ -83,21 +86,21 @@
                                 <i class="fa-solid fa-phone text-xl text-amber-400"></i>
                                 <div>
                                     <p class="text-xs font-bold uppercase tracking-widest opacity-70 mb-1">Tel</p>
-                                    <p class="text-lg font-medium">+91 90 86 421601</p>
+                                    <a href="tel:{{ $contactSiteInfo->contact_phone_href }}" class="text-lg font-medium hover:text-amber-300 transition">{{ $contactSiteInfo->contact_phone }}</a>
                                 </div>
                             </div>
                             <div class="flex items-start gap-4">
                                 <i class="fa-solid fa-envelope text-xl text-amber-400"></i>
                                 <div>
                                     <p class="text-xs font-bold uppercase tracking-widest opacity-70 mb-1">Email</p>
-                                    <p class="text-lg font-medium">travelshravel@hotmail.com</p>
+                                    <a href="mailto:{{ $contactSiteInfo->contact_email }}" class="text-lg font-medium hover:text-amber-300 transition break-all">{{ $contactSiteInfo->contact_email }}</a>
                                 </div>
                             </div>
                             <div class="flex items-start gap-4">
                                 <i class="fa-solid fa-location-dot text-xl text-amber-400"></i>
                                 <div>
                                     <p class="text-xs font-bold uppercase tracking-widest opacity-70 mb-1">Address</p>
-                                    <p class="text-lg font-medium leading-relaxed">Akalpur Sarora Road, Near Tagore College, Jammu, Jammu and Kashmir, India - 180002</p>
+                                    <p class="text-lg font-medium leading-relaxed">{{ $contactSiteInfo->address }}</p>
                                 </div>
                             </div>
                         </div>
@@ -111,7 +114,7 @@
     <section class="py-0">
         <div class="w-full h-[500px] grayscale transition-all duration-700 hover:grayscale-0 overflow-hidden">
             <iframe 
-                src="https://maps.google.com/maps?q=32.737197799182695%2C%2074.77650185258123&t=m&z=12&output=embed&iwloc=near" 
+                src="{{ $contactSiteInfo->map_embed_url }}" 
                 width="100%" 
                 height="100%" 
                 style="border:0;" 

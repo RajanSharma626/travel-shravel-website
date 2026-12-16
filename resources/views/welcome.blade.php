@@ -1204,18 +1204,21 @@
                     </div>
 
                     {{-- Right Contact Channels --}}
+                    @php
+                        $ctaSiteInfo = $siteInfo ?? \App\Models\SiteSetting::resolved($siteSetting ?? null);
+                    @endphp
                     <div class="lg:col-span-5 flex flex-col sm:flex-row lg:flex-col gap-3 text-xs text-slate-700">
-                        <a href="tel:+919086421601" class="flex items-center gap-2.5 p-2.5 bg-white/80 rounded-xl border border-blue-100 hover:border-[#0A4C95] transition">
+                        <a href="tel:{{ $ctaSiteInfo->contact_phone_href }}" class="flex items-center gap-2.5 p-2.5 bg-white/80 rounded-xl border border-blue-100 hover:border-[#0A4C95] transition">
                             <i class="fa-solid fa-phone text-[#0A4C95]"></i>
-                            <span class="font-semibold">+91 9086 421 601</span>
+                            <span class="font-semibold">{{ $ctaSiteInfo->contact_phone }}</span>
                         </a>
-                        <a href="mailto:info@travelshravel.com" class="flex items-center gap-2.5 p-2.5 bg-white/80 rounded-xl border border-blue-100 hover:border-[#0A4C95] transition">
+                        <a href="mailto:{{ $ctaSiteInfo->contact_email }}" class="flex items-center gap-2.5 p-2.5 bg-white/80 rounded-xl border border-blue-100 hover:border-[#0A4C95] transition">
                             <i class="fa-regular fa-envelope text-[#0A4C95]"></i>
-                            <span class="font-semibold">info@travelshravel.com</span>
+                            <span class="font-semibold">{{ $ctaSiteInfo->contact_email }}</span>
                         </a>
-                        <a href="https://www.travelshravel.com" target="_blank" class="flex items-center gap-2.5 p-2.5 bg-white/80 rounded-xl border border-blue-100 hover:border-[#0A4C95] transition">
+                        <a href="{{ $ctaSiteInfo->website_url }}" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2.5 p-2.5 bg-white/80 rounded-xl border border-blue-100 hover:border-[#0A4C95] transition">
                             <i class="fa-solid fa-globe text-[#0A4C95]"></i>
-                            <span class="font-semibold">www.travelshravel.com</span>
+                            <span class="font-semibold">{{ $ctaSiteInfo->website_label }}</span>
                         </a>
                     </div>
                 </div>

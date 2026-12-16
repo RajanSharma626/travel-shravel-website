@@ -25,6 +25,7 @@ class AppServiceProvider extends ServiceProvider
         try {
             $siteSetting = SiteSetting::first();
             View::share('siteSetting', $siteSetting);
+            View::share('siteInfo', SiteSetting::resolved($siteSetting));
         } catch (\Exception $e) {
             // Ignore if table doesn't exist yet (e.g. during migrations)
         }

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Concerns\ResolvesGoogleMaps;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 
@@ -10,10 +11,13 @@ use App\Models\SiteSetting;
 
 class AdminSettingController extends Controller
 {
+    use ResolvesGoogleMaps;
+
     public function index()
     {
         $siteSetting = SiteSetting::first();
-        return view('admin.settings', compact('siteSetting'));
+        $siteDefaults = SiteSetting::siteDefaults();
+        return view('admin.settings', compact('siteSetting', 'siteDefaults'));
     }
 
     public function updateProfile(Request $request)
@@ -37,11 +41,32 @@ class AdminSettingController extends Controller
 
     public function updateSiteSettings(Request $request)
     {
+        $validated = $request->validate([
+            'contact_email' => 'nullable|email|max:160',
+            'contact_phone' => 'nullable|string|max:60',
+            'address' => 'nullable|string|max:1000',
+            'location_url' => 'nullable|string|max:1000',
+            'website_url' => 'nullable|string|max:255',
+            'facebook_url' => 'nullable|url|max:255',
+            'twitter_url' => 'nullable|url|max:255',
+            'instagram_url' => 'nullable|url|max:255',
+            'linkedin_url' => 'nullable|url|max:255',
+            'youtube_url' => 'nullable|url|max:255',
+        ]);
+
+        if (!empty($validated['location_url'])) {
+            $resolved = $this->convertGoogleMapsToEmbed($validated['location_url']);
+            if (!empty($resolved['embed_url'])) {
+                $validated['location_url'] = $resolved['embed_url'];
+            }
+        }
+
+        if (!empty($validated['website_url']) && !preg_match('#^https?://#i', $validated['website_url'])) {
+            $validated['website_url'] = 'https://' . ltrim($validated['website_url'], '/');
+        }
+
         $setting = SiteSetting::firstOrCreate(['id' => 1]);
-        $setting->update($request->only([
-            'contact_email', 'contact_phone', 'address', 'location_url',
-            'facebook_url', 'twitter_url', 'instagram_url', 'linkedin_url', 'youtube_url'
-        ]));
+        $setting->update($validated);
 
         return back()->with('success', 'Site settings updated successfully.');
     }

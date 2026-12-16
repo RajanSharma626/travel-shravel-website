@@ -20,7 +20,7 @@
         <div class="p-6 space-y-4">
             <div id="module-booking-alert" class="hidden p-3 rounded-xl text-xs font-medium"></div>
 
-            <form id="module-booking-form" class="space-y-3.5" onsubmit="submitModuleBookingForm(event)">
+            <form id="module-booking-form" class="space-y-3.5" onsubmit="sendModuleBookingOtp(event)">
                 {{-- Improved Booking Summary Card --}}
                 <div class="rounded-xl border border-gray-200 overflow-hidden bg-white shadow-xs">
                     <div class="p-3.5 bg-gradient-to-br from-slate-50 to-blue-50/50 space-y-2.5">
@@ -78,10 +78,49 @@
                         class="w-full px-3.5 py-2 border border-gray-200 rounded-xl text-xs focus:ring-2 focus:ring-[#0A4C95] focus:border-transparent outline-none transition"></textarea>
                 </div>
 
-                <button type="submit" id="mbm-submit-btn"
+                <button type="submit" id="mbm-step1-btn"
                     class="w-full py-3 bg-[#0A4C95] hover:bg-[#083B77] disabled:opacity-50 text-white text-xs font-bold uppercase tracking-wider rounded-xl shadow-md transition flex items-center justify-center gap-2 cursor-pointer">
-                    <span>Confirm Booking</span>
-                    <i class="fa-solid fa-check text-[11px]"></i>
+                    <span>Continue</span>
+                </button>
+            </form>
+
+            {{-- Step 2: Verify Email & Mobile OTP --}}
+            <form id="module-booking-otp-form" class="hidden space-y-4" onsubmit="submitModuleBookingVerify(event)">
+                <div class="p-3 rounded-xl bg-blue-50/80 border border-blue-100 text-xs text-navy space-y-1">
+                    <p class="font-semibold">Verify your Email &amp; Mobile Number</p>
+                    <p class="text-[11px] text-gray-600">
+                        Email: <span id="mbm-masked-email" class="font-semibold text-navy"></span> • Mobile: <span id="mbm-masked-phone" class="font-semibold text-navy"></span>
+                    </p>
+                    <p id="mbm-temp-otp-note" class="text-[11px] font-semibold text-[#0A4C95]">
+                        Temporary OTP for verification: <span class="px-1.5 py-0.5 rounded bg-white border border-blue-200 font-bold">1234</span>
+                    </p>
+                </div>
+
+                <div>
+                    <label for="mbm-email-otp" class="block text-xs font-semibold text-gray-700 mb-1">Email OTP <span class="text-rose-500">*</span></label>
+                    <input type="text" id="mbm-email-otp" maxlength="10" required placeholder="Enter Email OTP (1234)"
+                        class="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl text-xs tracking-widest font-semibold focus:ring-2 focus:ring-[#0A4C95] focus:border-transparent outline-none transition">
+                </div>
+
+                <div>
+                    <label for="mbm-phone-otp" class="block text-xs font-semibold text-gray-700 mb-1">Mobile Number OTP <span class="text-rose-500">*</span></label>
+                    <input type="text" id="mbm-phone-otp" maxlength="10" required placeholder="Enter Mobile OTP (1234)"
+                        class="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl text-xs tracking-widest font-semibold focus:ring-2 focus:ring-[#0A4C95] focus:border-transparent outline-none transition">
+                </div>
+
+                <div class="flex items-center justify-between text-[11px]">
+                    <button type="button" onclick="backToModuleBookingStep1()" class="text-gray-500 hover:text-navy font-semibold cursor-pointer">
+                        <i class="fa-solid fa-arrow-left mr-1"></i> Edit Details
+                    </button>
+                    <button type="button" onclick="resendModuleBookingOtp()" class="text-[#0A4C95] hover:underline font-semibold cursor-pointer">
+                        Resend OTP
+                    </button>
+                </div>
+
+                <button type="submit" id="mbm-submit-btn"
+                    class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-xs font-bold uppercase tracking-wider rounded-xl shadow-md transition flex items-center justify-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-shield-check text-xs"></i>
+                    <span>Verify &amp; Confirm Booking</span>
                 </button>
             </form>
 
@@ -108,8 +147,11 @@
 
 <script>
     const moduleBookingPostUrl = @json($bookingRouteUrl);
+    const moduleBookingOtpSendUrl = @json(route('booking.otp.send'));
+    const moduleBookingOtpResendUrl = @json(route('booking.otp.resend'));
     const moduleBookingCsrf = @json(csrf_token());
     let pendingModuleBookingPayload = {};
+    let activeBookingOtpToken = null;
 
     function showModuleBookingAlert(msg, isError = true) {
         const box = document.getElementById('module-booking-alert');
@@ -128,9 +170,13 @@
 
     window.openModuleBookingModal = function(payload, summary) {
         pendingModuleBookingPayload = payload || {};
+        activeBookingOtpToken = null;
         showModuleBookingAlert('');
         document.getElementById('module-booking-form')?.classList.remove('hidden');
+        document.getElementById('module-booking-otp-form')?.classList.add('hidden');
         document.getElementById('module-booking-success')?.classList.add('hidden');
+        if (document.getElementById('mbm-email-otp')) document.getElementById('mbm-email-otp').value = '';
+        if (document.getElementById('mbm-phone-otp')) document.getElementById('mbm-phone-otp').value = '';
 
         const datesEl = document.getElementById('mbm-summary-dates');
         const guestsEl = document.getElementById('mbm-summary-guests');
@@ -177,7 +223,80 @@
         document.getElementById('module-booking-modal')?.classList.add('hidden');
     };
 
-    window.submitModuleBookingForm = async function(e) {
+    window.backToModuleBookingStep1 = function() {
+        showModuleBookingAlert('');
+        document.getElementById('module-booking-otp-form')?.classList.add('hidden');
+        document.getElementById('module-booking-form')?.classList.remove('hidden');
+    };
+
+    window.sendModuleBookingOtp = async function(e) {
+        e.preventDefault();
+        showModuleBookingAlert('');
+        const btn = document.getElementById('mbm-step1-btn');
+        if (btn) btn.disabled = true;
+
+        try {
+            const res = await fetch(moduleBookingOtpSendUrl, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': moduleBookingCsrf,
+                },
+                body: JSON.stringify({
+                    customer_name: document.getElementById('mbm-customer-name')?.value || '',
+                    customer_email: document.getElementById('mbm-customer-email')?.value || '',
+                    customer_phone: document.getElementById('mbm-customer-phone')?.value || '',
+                }),
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok || !data.success) {
+                const firstErr = data.errors ? Object.values(data.errors)[0]?.[0] : null;
+                showModuleBookingAlert(firstErr || data.message || 'Unable to send verification codes.', true);
+                return;
+            }
+
+            activeBookingOtpToken = data.otp_token;
+            const maskedEmail = document.getElementById('mbm-masked-email');
+            const maskedPhone = document.getElementById('mbm-masked-phone');
+            const tempNote = document.getElementById('mbm-temp-otp-note');
+            if (maskedEmail) maskedEmail.textContent = data.masked_email || '';
+            if (maskedPhone) maskedPhone.textContent = data.masked_phone || '';
+            if (tempNote) tempNote.classList.toggle('hidden', data.using_temp_otp === false);
+
+            if (document.getElementById('mbm-email-otp')) document.getElementById('mbm-email-otp').value = '';
+            if (document.getElementById('mbm-phone-otp')) document.getElementById('mbm-phone-otp').value = '';
+
+            document.getElementById('module-booking-form')?.classList.add('hidden');
+            document.getElementById('module-booking-otp-form')?.classList.remove('hidden');
+        } catch (err) {
+            showModuleBookingAlert('Network error while sending OTPs. Please try again.', true);
+        } finally {
+            if (btn) btn.disabled = false;
+        }
+    };
+
+    window.resendModuleBookingOtp = async function() {
+        if (!activeBookingOtpToken) return;
+        showModuleBookingAlert('');
+        try {
+            const res = await fetch(moduleBookingOtpResendUrl, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': moduleBookingCsrf,
+                },
+                body: JSON.stringify({ otp_token: activeBookingOtpToken }),
+            });
+            const data = await res.json().catch(() => ({}));
+            showModuleBookingAlert(data.message || 'Verification OTPs resent.', !res.ok);
+        } catch (err) {
+            showModuleBookingAlert('Unable to resend OTP right now.', true);
+        }
+    };
+
+    window.submitModuleBookingVerify = async function(e) {
         e.preventDefault();
         showModuleBookingAlert('');
         const btn = document.getElementById('mbm-submit-btn');
@@ -197,15 +316,19 @@
                     customer_email: document.getElementById('mbm-customer-email')?.value || '',
                     customer_phone: document.getElementById('mbm-customer-phone')?.value || '',
                     notes: document.getElementById('mbm-customer-notes')?.value || '',
+                    otp_token: activeBookingOtpToken || '',
+                    email_otp: document.getElementById('mbm-email-otp')?.value || '',
+                    phone_otp: document.getElementById('mbm-phone-otp')?.value || '',
                 }),
             });
             const data = await res.json().catch(() => ({}));
             if (!res.ok || !data.success) {
                 const firstErr = data.errors ? Object.values(data.errors)[0]?.[0] : null;
-                showModuleBookingAlert(firstErr || data.message || 'Unable to complete booking.', true);
+                showModuleBookingAlert(firstErr || data.message || 'Unable to verify and complete booking.', true);
                 return;
             }
 
+            document.getElementById('module-booking-otp-form')?.classList.add('hidden');
             document.getElementById('module-booking-form')?.classList.add('hidden');
             document.getElementById('module-booking-success')?.classList.remove('hidden');
             const msgEl = document.getElementById('mbm-success-message');

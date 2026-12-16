@@ -32,8 +32,14 @@
             <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
                 <div>
                     <h1 class="text-3xl md:text-3xl leading-tight mb-3">{{ $tour->title }}</h1>
-                    <div class="flex items-center gap-4">
-                        <span class="px-3 py-1 bg-blue-50 text-[#0A4C95] border border-blue-100 text-xs font-semibold rounded-full uppercase tracking-wider">{{ $tour->tour_type }}</span>
+                    <div class="flex flex-wrap items-center gap-3">
+                        @if(!empty($tour->tour_types))
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                @foreach($tour->tour_types as $tType)
+                                    <span class="px-3 py-1 bg-blue-50 text-[#0A4C95] border border-blue-100 text-xs font-semibold rounded-full uppercase tracking-wider">{{ $tType }}</span>
+                                @endforeach
+                            </div>
+                        @endif
                         <div class="flex text-amber-400 text-xs">
                             <i class="fa-solid fa-star"></i>
                             <i class="fa-solid fa-star"></i>
@@ -117,7 +123,17 @@
                     <div class="w-12 h-12 bg-navy/5 rounded-2xl flex items-center justify-center text-navy text-xl"><i class="fa-solid fa-people-group"></i></div>
                     <div>
                         <p class="text-xs text-gray-400 font-bold uppercase tracking-wider mb-0.5">Group Size</p>
-                        <p class="text-md font-semibold">{{ $tour->group_size ? 'Max ' . $tour->group_size . ' People' : 'Custom Group' }}</p>
+                        <p class="text-md font-semibold">
+                            @if($tour->min_group_size && $tour->group_size)
+                                {{ $tour->min_group_size }} – {{ $tour->group_size }} People
+                            @elseif($tour->min_group_size)
+                                Min {{ $tour->min_group_size }} People
+                            @elseif($tour->group_size)
+                                Max {{ $tour->group_size }} People
+                            @else
+                                Custom Group
+                            @endif
+                        </p>
                     </div>
                 </div>
                 <div class="bg-gray-50 p-6 rounded-2xl flex items-center gap-4 border border-gray-100">
@@ -816,6 +832,22 @@
         const tourFallbackPrice = {{ (float) $tourFallbackPrice }};
         let selectedTourYmd = @json($minBookingDateYmd ?? '');
 
+        function hasTourEnteredPrice(entry) {
+            if (!entry || typeof entry !== 'object') return false;
+            return ['adult_price', 'child_2_5_price', 'child_6_11_price', 'infant_price', 'child_price'].some((key) => {
+                const raw = entry[key];
+                return raw !== null && raw !== undefined && raw !== '' && parseFloat(raw) > 0;
+            });
+        }
+
+        function isTourDateAvailable(ymd) {
+            const dayOverride = ymd && tourAvailabilityMap && !Array.isArray(tourAvailabilityMap)
+                ? (tourAvailabilityMap[ymd] || null)
+                : null;
+            if (!dayOverride || dayOverride.is_available === false) return false;
+            return hasTourEnteredPrice(dayOverride);
+        }
+
         function updatePassengerSublabel(id, baseText, unitRate) {
             const el = document.getElementById(id);
             if (!el) return;
@@ -836,7 +868,7 @@
             const dayOverride = selectedTourYmd && tourAvailabilityMap && !Array.isArray(tourAvailabilityMap)
                 ? (tourAvailabilityMap[selectedTourYmd] || null)
                 : null;
-            const isDateAvailable = !dayOverride || dayOverride.is_available !== false;
+            const isDateAvailable = isTourDateAvailable(selectedTourYmd);
 
             if (dateBadge) dateBadge.classList.toggle('hidden', isDateAvailable);
             if (bookBtn) {
@@ -960,10 +992,7 @@
             const children611 = parseInt(document.getElementById('count-child-6-11')?.innerText || '0', 10) || 0;
             const infants = parseInt(document.getElementById('count-infant')?.innerText || '0', 10) || 0;
 
-            const dayOverride = travelDate && tourAvailabilityMap && !Array.isArray(tourAvailabilityMap)
-                ? (tourAvailabilityMap[travelDate] || null)
-                : null;
-            const isDateAvailable = !dayOverride || dayOverride.is_available !== false;
+            const isDateAvailable = isTourDateAvailable(travelDate);
 
             if (!travelDate || !isDateAvailable) {
                 if (alertEl) {

@@ -147,7 +147,9 @@ class AdminTourController extends Controller
             'country' => ($requireLocation ? 'required' : 'nullable') . '|string|max:255',
             'duration_days' => 'nullable|integer|min:0',
             'duration_nights' => 'nullable|integer|min:0',
-            'tour_type' => 'nullable|string|max:255',
+            'tour_type' => 'nullable',
+            'tour_type.*' => 'nullable|string|max:255',
+            'min_group_size' => 'nullable|integer|min:1',
             'group_size' => 'nullable|integer|min:1',
             'languages' => 'nullable|string|max:255',
             'description' => 'nullable|string',
@@ -180,11 +182,18 @@ class AdminTourController extends Controller
 
         // Ensure non-null column defaults during partial step saves
         $validated['title'] = $validated['title'] ?? $existingTour?->title ?? 'Untitled Tour Package';
+        if ($request->boolean('tour_type_submitted') || $request->has('tour_type')) {
+            $parsedTourTypes = Tour::parseTourTypes($request->input('tour_type'));
+            $validated['tour_type'] = !empty($parsedTourTypes) ? implode(', ', $parsedTourTypes) : null;
+        } else {
+            $validated['tour_type'] = $existingTour?->tour_type;
+        }
         $validated['pricing_settings'] = $this->extractNormalizedPricingSettings($request, $existingTour?->pricing_settings);
         $validated['price'] = $this->deriveBasePriceFromPricing(
             $validated['pricing_settings'],
             $validated['price'] ?? null,
-            $existingTour?->price ?? 0
+            $existingTour?->price ?? 0,
+            $request->has('pricing_settings')
         );
         $validated['location'] = $validated['location'] ?? $existingTour?->location ?? '';
         $validated['country'] = $validated['country'] ?? $existingTour?->country ?? 'India';
@@ -215,6 +224,9 @@ class AdminTourController extends Controller
         $validated['early_booking_days'] = $request->has('early_booking_days')
             ? ($validated['early_booking_days'] !== null && $validated['early_booking_days'] !== '' ? (int) $validated['early_booking_days'] : null)
             : $existingTour?->early_booking_days;
+        $validated['min_group_size'] = $request->has('min_group_size')
+            ? ($validated['min_group_size'] !== null && $validated['min_group_size'] !== '' ? (int) $validated['min_group_size'] : null)
+            : $existingTour?->min_group_size;
         $validated['images'] = array_values(array_filter($request->input('images', [])));
         $validated['itinerary'] = $filteredItinerary;
         $importantNote = trim((string) ($validated['important_note'] ?? ''));
@@ -316,6 +328,8 @@ class AdminTourController extends Controller
     {
         return [
             'id' => $tour->id,
+            'tour_type' => $tour->tour_type,
+            'tour_types' => $tour->tour_types,
             'edit_url' => route('admin.tours.edit', $tour->id),
             'update_url' => route('admin.tours.update', $tour->id),
             'images' => $tour->images ?? [],
@@ -325,6 +339,7 @@ class AdminTourController extends Controller
             'has_flights' => (bool) $tour->has_flights,
             'flight_details' => $tour->flight_details ?? [],
             'early_booking_days' => $tour->early_booking_days,
+            'min_group_size' => $tour->min_group_size,
             'brochure_pdf' => $tour->brochure_pdf,
             'brochure_pdf_name' => $tour->brochure_pdf ? basename($tour->brochure_pdf) : null,
             'brochure_pdf_url' => $tour->brochure_pdf ? asset('storage/' . ltrim($tour->brochure_pdf, '/')) : null,

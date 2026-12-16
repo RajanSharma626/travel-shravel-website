@@ -81,10 +81,19 @@
             <!-- Card Body -->
             <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
                 <div class="space-y-1">
-                    <div class="flex items-center justify-between">
-                        <span class="text-[9px] font-bold text-primary uppercase tracking-wider bg-blue-50 px-2 py-0.5 rounded">{{ $tour->tour_type ?? 'Standard' }}</span>
-                        @if($tour->group_size)
-                            <span class="text-[9px] text-slate-500 font-semibold flex items-center gap-1"><i class="fa-solid fa-user-group text-slate-400"></i> Max {{ $tour->group_size }}</span>
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex flex-wrap items-center gap-1 min-w-0">
+                            @foreach(($tour->tour_types ?: ['Standard']) as $tt)
+                                <span class="text-[9px] font-bold text-primary uppercase tracking-wider bg-blue-50 px-2 py-0.5 rounded">{{ $tt }}</span>
+                            @endforeach
+                        </div>
+                        @if($tour->min_group_size || $tour->group_size)
+                            @php
+                                $adminGroupLabel = ($tour->min_group_size && $tour->group_size)
+                                    ? "{$tour->min_group_size}–{$tour->group_size}"
+                                    : ($tour->min_group_size ? "Min {$tour->min_group_size}" : "Max {$tour->group_size}");
+                            @endphp
+                            <span class="text-[9px] text-slate-500 font-semibold flex items-center gap-1"><i class="fa-solid fa-user-group text-slate-400"></i> {{ $adminGroupLabel }}</span>
                         @endif
                     </div>
                     <h3 class="font-bold text-slate-800 text-sm leading-tight truncate group-hover:text-primary transition mt-1" title="{{ $tour->title }}">{{ $tour->title }}</h3>

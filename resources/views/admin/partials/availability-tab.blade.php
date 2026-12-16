@@ -10,6 +10,7 @@
         $savedAvailability = $model->availability;
     }
 
+    $defaultUnavailable = !empty($defaultUnavailable);
     $availDefaults = [
         'adult_price' => isset($defaultAdultPrice) && $defaultAdultPrice !== '' ? (float) $defaultAdultPrice : null,
         'child_2_5_price' => isset($defaultChild2to5Price) && $defaultChild2to5Price !== '' ? (float) $defaultChild2to5Price : null,
@@ -58,9 +59,11 @@
     {{-- Top Summary & Status Legend --}}
     <div class="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
         <div class="flex flex-wrap items-center gap-3 text-[11px]">
+            @if (!$defaultUnavailable)
             <span class="inline-flex items-center gap-1.5 font-semibold text-slate-600">
                 <span class="w-2.5 h-2.5 rounded-sm bg-white border border-slate-300 inline-block"></span> Default
             </span>
+            @endif
             <span class="inline-flex items-center gap-1.5 font-semibold text-emerald-700">
                 <span class="w-2.5 h-2.5 rounded-sm bg-emerald-500 inline-block"></span> Available (<span id="avail-count-open">0</span>)
             </span>
@@ -105,7 +108,7 @@
 
                     <div>
                         <label for="avail-single-status" class="block text-xs font-semibold text-slate-600 mb-1">Availability</label>
-                        <select id="avail-single-status" onchange="applySingleAvailEdit()"
+                        <select id="avail-single-status" onchange="applySingleAvailEdit(false)"
                             class="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs bg-white focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition cursor-pointer">
                             <option value="1">Available</option>
                             <option value="0">Unavailable</option>
@@ -114,25 +117,25 @@
 
                     <div>
                         <label for="avail-single-adult" class="block text-xs font-semibold text-slate-600 mb-1">Adult price (₹)</label>
-                        <input type="number" step="1" min="0" id="avail-single-adult" oninput="applySingleAvailEdit()" onchange="applySingleAvailEdit()" placeholder="{{ $availDefaults['adult_price'] ?? 'Default' }}"
+                        <input type="number" step="1" min="0" id="avail-single-adult" oninput="applySingleAvailEdit(true)" onchange="applySingleAvailEdit(true)" placeholder="{{ $availDefaults['adult_price'] ?? 'Default' }}"
                             class="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition">
                     </div>
 
                     <div>
                         <label for="avail-single-child-6-11" class="block text-xs font-semibold text-slate-600 mb-1">Child (6-11y) (₹)</label>
-                        <input type="number" step="1" min="0" id="avail-single-child-6-11" oninput="applySingleAvailEdit()" onchange="applySingleAvailEdit()" placeholder="{{ $availDefaults['child_6_11_price'] ?? 'Default' }}"
+                        <input type="number" step="1" min="0" id="avail-single-child-6-11" oninput="applySingleAvailEdit(true)" onchange="applySingleAvailEdit(true)" placeholder="{{ $availDefaults['child_6_11_price'] ?? 'Default' }}"
                             class="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition">
                     </div>
 
                     <div>
                         <label for="avail-single-child-2-5" class="block text-xs font-semibold text-slate-600 mb-1">Child (2-5y) (₹)</label>
-                        <input type="number" step="1" min="0" id="avail-single-child-2-5" oninput="applySingleAvailEdit()" onchange="applySingleAvailEdit()" placeholder="{{ $availDefaults['child_2_5_price'] ?? 'Default' }}"
+                        <input type="number" step="1" min="0" id="avail-single-child-2-5" oninput="applySingleAvailEdit(true)" onchange="applySingleAvailEdit(true)" placeholder="{{ $availDefaults['child_2_5_price'] ?? 'Default' }}"
                             class="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition">
                     </div>
 
                     <div>
                         <label for="avail-single-infant" class="block text-xs font-semibold text-slate-600 mb-1">Infant price (₹)</label>
-                        <input type="number" step="1" min="0" id="avail-single-infant" oninput="applySingleAvailEdit()" onchange="applySingleAvailEdit()" placeholder="{{ $availDefaults['infant_price'] ?? 'Default' }}"
+                        <input type="number" step="1" min="0" id="avail-single-infant" oninput="applySingleAvailEdit(true)" onchange="applySingleAvailEdit(true)" placeholder="{{ $availDefaults['infant_price'] ?? 'Default' }}"
                             class="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition">
                     </div>
                 </div>
@@ -355,6 +358,21 @@
         }
 
         const availDefaults = @json($availDefaults);
+        const defaultUnavailableMode = @json($defaultUnavailable);
+
+        function hasAvailEntryAmount(entry) {
+            if (!entry || typeof entry !== 'object') return false;
+            return ['adult_price', 'child_2_5_price', 'child_6_11_price', 'infant_price'].some((key) => {
+                const raw = entry[key];
+                return raw !== null && raw !== undefined && raw !== '' && Number(raw) > 0;
+            });
+        }
+
+        function isAvailEntryOpen(entry) {
+            if (!entry || typeof entry !== 'object') return false;
+            if (entry.is_available === false) return false;
+            return defaultUnavailableMode ? hasAvailEntryAmount(entry) : true;
+        }
         const now = new Date();
         let calYear = now.getFullYear();
         let calMonth = now.getMonth();
@@ -472,8 +490,8 @@
             let closedCount = 0;
             Object.values(availabilityMap).forEach(function(entry) {
                 if (!entry || typeof entry !== 'object') return;
-                if (entry.is_available === false) closedCount++;
-                else openCount++;
+                if (isAvailEntryOpen(entry)) openCount++;
+                else closedCount++;
             });
 
             const openEl = document.getElementById('avail-count-open');
@@ -500,7 +518,7 @@
             const todayKey = formatYmd(new Date());
             list.innerHTML = keys.slice(0, 120).map(function(dateKey) {
                 const entry = availabilityMap[dateKey] || {};
-                const isAvail = entry.is_available !== false;
+                const isAvail = isAvailEntryOpen(entry);
                 const isPastKey = dateKey < todayKey;
                 const priceBits = [
                     entry.adult_price !== null && entry.adult_price !== undefined ? `A: ${formatShortInr(entry.adult_price)}` : null,
@@ -620,8 +638,10 @@
 
                 let cellBg = 'bg-white hover:bg-blue-50/30';
                 let statusPill = '';
-                const isUnavail = entry && entry.is_available === false;
-                if (entry) {
+                const isExplicitUnavail = Boolean(entry && entry.is_available === false);
+                const isEntryOpen = isAvailEntryOpen(entry);
+                const isUnavail = defaultUnavailableMode ? !isEntryOpen : isExplicitUnavail;
+                if (defaultUnavailableMode || entry) {
                     if (isUnavail) {
                         cellBg = 'bg-rose-50/70 hover:bg-rose-50';
                         statusPill = '<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[9px] font-bold leading-none">Unavail</span>';
@@ -903,7 +923,12 @@
             if (dateInput && dateInput.value !== dateKey) dateInput.value = dateKey;
 
             const entry = availabilityMap[dateKey] || null;
-            document.getElementById('avail-single-status').value = entry && entry.is_available === false ? '0' : '1';
+            const statusEl = document.getElementById('avail-single-status');
+            if (statusEl) {
+                statusEl.value = defaultUnavailableMode
+                    ? (isAvailEntryOpen(entry) ? '1' : '0')
+                    : (entry && entry.is_available === false ? '0' : '1');
+            }
             document.getElementById('avail-single-adult').value = entry?.adult_price ?? '';
             document.getElementById('avail-single-child-2-5').value = entry?.child_2_5_price ?? '';
             document.getElementById('avail-single-child-6-11').value = entry?.child_6_11_price ?? '';
@@ -913,7 +938,7 @@
             if (fb && fb.textContent !== 'Past dates cannot be edited.') fb.textContent = '';
         };
 
-        window.applySingleAvailEdit = function() {
+        window.applySingleAvailEdit = function(fromPriceInput = false) {
             const dateKey = document.getElementById('avail-single-date')?.value;
             const todayStr = formatYmd(new Date());
             if (!parseYmd(dateKey)) return;
@@ -923,13 +948,25 @@
                 return;
             }
 
-            const isAvailable = document.getElementById('avail-single-status')?.value !== '0';
+            const statusEl = document.getElementById('avail-single-status');
             const adultPrice = parseNullablePrice(document.getElementById('avail-single-adult')?.value);
             const child2to5 = parseNullablePrice(document.getElementById('avail-single-child-2-5')?.value);
             const child6to11 = parseNullablePrice(document.getElementById('avail-single-child-6-11')?.value);
             const infantPrice = parseNullablePrice(document.getElementById('avail-single-infant')?.value);
+            const hasEnteredPositive = [adultPrice, child2to5, child6to11, infantPrice].some(v => v !== null && v > 0);
+            const allPricesCleared = adultPrice === null && child2to5 === null && child6to11 === null && infantPrice === null;
 
-            if (isAvailable && adultPrice === null && child2to5 === null && child6to11 === null && infantPrice === null) {
+            if (defaultUnavailableMode && statusEl) {
+                if (fromPriceInput && hasEnteredPositive && statusEl.value === '0') {
+                    statusEl.value = '1';
+                } else if (allPricesCleared && statusEl.value === '1') {
+                    statusEl.value = '0';
+                }
+            }
+
+            const isAvailable = statusEl?.value !== '0';
+
+            if (allPricesCleared && (defaultUnavailableMode || isAvailable)) {
                 delete availabilityMap[dateKey];
             } else {
                 availabilityMap[dateKey] = {
@@ -1176,8 +1213,8 @@
             let closed = 0;
             const entries = Object.entries(availabilityMap || {});
             entries.forEach(function([, e]) {
-                if (e && e.is_available === false) closed++;
-                else open++;
+                if (isAvailEntryOpen(e)) open++;
+                else closed++;
             });
             return { total: entries.length, open, closed };
         };

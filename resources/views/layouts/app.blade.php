@@ -40,42 +40,31 @@
 <body class="min-h-screen flex flex-col bg-slate-50 text-slate-900 font-sans antialiased">
     {{-- Top Ribbon Bar (Patti) --}}
     @php
-        $ribbonSetting = $siteSetting ?? null;
-        $ribbonPhone = !empty($ribbonSetting?->contact_phone) ? $ribbonSetting->contact_phone : '+91 9086 421 601';
-        $ribbonPhoneHref = preg_replace('/[^0-9+]/', '', $ribbonPhone);
-        $ribbonEmail = !empty($ribbonSetting?->contact_email) ? $ribbonSetting->contact_email : 'info@travelshravel.com';
+        $siteData = $siteInfo ?? \App\Models\SiteSetting::resolved($siteSetting ?? null);
     @endphp
     <div class="bg-gradient-to-r from-[#08182D] via-[#0A4C95] to-[#08182D] text-white text-xs sm:text-sm border-b border-white/10 relative z-[60]">
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between gap-3">
             {{-- Left: Contact Info --}}
             <div class="flex items-center gap-3.5 sm:gap-5 min-w-0">
-                <a href="tel:{{ $ribbonPhoneHref }}" class="inline-flex items-center gap-2 text-white/95 hover:text-sky-200 transition-colors whitespace-nowrap">
+                <a href="tel:{{ $siteData->contact_phone_href }}" class="inline-flex items-center gap-2 text-white/95 hover:text-sky-200 transition-colors whitespace-nowrap">
                     <i class="fa-solid fa-phone text-xs sm:text-sm text-sky-300"></i>
-                    <span class="font-medium">{{ $ribbonPhone }}</span>
+                    <span class="font-medium">{{ $siteData->contact_phone }}</span>
                 </a>
                 <span class="hidden sm:inline-block h-3.5 w-px bg-white/20"></span>
-                <a href="mailto:{{ $ribbonEmail }}" class="hidden sm:inline-flex items-center gap-2 text-white/90 hover:text-sky-200 transition-colors truncate">
+                <a href="mailto:{{ $siteData->contact_email }}" class="hidden sm:inline-flex items-center gap-2 text-white/90 hover:text-sky-200 transition-colors truncate">
                     <i class="fa-regular fa-envelope text-xs sm:text-sm text-sky-300"></i>
-                    <span>{{ $ribbonEmail }}</span>
+                    <span>{{ $siteData->contact_email }}</span>
                 </a>
             </div>
 
             {{-- Right: Socials --}}
             <div class="flex items-center gap-3 shrink-0">
                 <div class="flex items-center gap-3.5">
-                    @php
-                        $ribbonSocials = [
-                            ['url' => $ribbonSetting?->facebook_url, 'label' => 'Facebook', 'icon' => 'fa-facebook-f', 'hideMobile' => false],
-                            ['url' => $ribbonSetting?->instagram_url, 'label' => 'Instagram', 'icon' => 'fa-instagram', 'hideMobile' => false],
-                            ['url' => $ribbonSetting?->linkedin_url, 'label' => 'LinkedIn', 'icon' => 'fa-linkedin-in', 'hideMobile' => false],
-                            ['url' => $ribbonSetting?->youtube_url, 'label' => 'YouTube', 'icon' => 'fa-youtube', 'hideMobile' => true],
-                        ];
-                    @endphp
-                    @foreach ($ribbonSocials as $social)
-                        <a href="{{ !empty($social['url']) ? $social['url'] : '#' }}"
-                           @if (!empty($social['url'])) target="_blank" rel="noopener noreferrer" @endif
+                    @foreach ($siteData->socials as $social)
+                        <a href="{{ $social['url'] !== '' ? $social['url'] : '#' }}"
+                           @if ($social['url'] !== '') target="_blank" rel="noopener noreferrer" @endif
                            aria-label="{{ $social['label'] }}"
-                           class="{{ $social['hideMobile'] ? 'hidden sm:inline-block ' : '' }}text-white/85 hover:text-white transition-colors">
+                           class="{{ !empty($social['hideMobile']) ? 'hidden sm:inline-block ' : '' }}text-white/85 hover:text-white transition-colors">
                             <i class="fa-brands {{ $social['icon'] }} text-sm sm:text-[15px]"></i>
                         </a>
                     @endforeach
@@ -346,10 +335,14 @@
                     <p>© {{ date('Y') }} Travel Shravel. All Rights Reserved.</p>
                     <div class="flex items-center gap-4">
                         <span class="text-slate-500 font-medium">Follow Us:</span>
-                        <a href="#" class="hover:text-white transition"><i class="fa-brands fa-facebook-f"></i></a>
-                        <a href="#" class="hover:text-white transition"><i class="fa-brands fa-instagram"></i></a>
-                        <a href="#" class="hover:text-white transition"><i class="fa-brands fa-linkedin-in"></i></a>
-                        <a href="#" class="hover:text-white transition"><i class="fa-brands fa-x-twitter"></i></a>
+                        @foreach ($siteData->socials as $social)
+                            <a href="{{ $social['url'] !== '' ? $social['url'] : '#' }}"
+                               @if ($social['url'] !== '') target="_blank" rel="noopener noreferrer" @endif
+                               aria-label="{{ $social['label'] }}"
+                               class="hover:text-white transition">
+                                <i class="fa-brands {{ $social['icon'] }}"></i>
+                            </a>
+                        @endforeach
                     </div>
                 </div>
             </div>

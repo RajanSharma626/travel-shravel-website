@@ -70,6 +70,8 @@ Route::get('/reviews', function () {
 })->name('reviews');
 
 Route::get('/tour/{slug}', [TourController::class, 'show'])->name('tour.detail');
+Route::post('/booking-otp/send', [\App\Http\Controllers\BookingController::class, 'sendBookingOtp'])->name('booking.otp.send');
+Route::post('/booking-otp/resend', [\App\Http\Controllers\BookingController::class, 'resendBookingOtp'])->name('booking.otp.resend');
 Route::post('/tour/{slug}/book', [\App\Http\Controllers\BookingController::class, 'bookTour'])->name('tour.book');
 Route::post('/tour/{slug}/inquiry', [\App\Http\Controllers\BookingController::class, 'inquiryTour'])->name('tour.inquiry');
 Route::post('/tour/{slug}/brochure-lead', [\App\Http\Controllers\TourLeadController::class, 'store'])->name('tour.brochure.lead.store');

@@ -653,6 +653,7 @@
             <div data-hotel-panel="availability" class="hotel-tab-panel space-y-5 {{ $initialTab === 'availability' ? '' : 'hidden' }}">
                 @include('admin.partials.availability-tab', [
                     'model' => $hotel ?? null,
+                    'defaultUnavailable' => true,
                     'defaultAdultPrice' => ($hotelPricing['price_type'] ?? 'by_person') === 'fixed'
                         ? ($hotelPricing['fixed_price'] ?? ($hotel->price ?? ''))
                         : ($hotelPricing['adult_price'] ?? ($hotel->price ?? '')),
@@ -835,7 +836,7 @@
                         <h5 class="text-xs font-bold uppercase tracking-wider text-slate-800">Calendar Availability</h5>
                         <button type="button" onclick="goToHotelTab('availability')" class="text-[11px] font-semibold text-primary hover:underline cursor-pointer">Edit Availability</button>
                     </div>
-                    <div id="preview-availability-summary" class="text-xs text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-200/70">Default availability across all dates.</div>
+                    <div id="preview-availability-summary" class="text-xs text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-200/70">Unavailable by default until per-date amounts are entered.</div>
                 </div>
 
                 <div class="pt-4 border-t border-slate-100">
@@ -1363,7 +1364,7 @@
             const s = window.getAvailabilitySummary();
             availPreviewEl.textContent = s.total > 0
                 ? `${s.total} custom date(s) configured (${s.open} available, ${s.closed} unavailable).`
-                : 'Default availability across all dates.';
+                : 'Unavailable by default until per-date amounts are entered.';
         }
 
         // Collapsible Hotel Rules & Policies

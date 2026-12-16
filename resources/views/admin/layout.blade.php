@@ -99,7 +99,11 @@
                 @endphp
 
                 {{-- Hotels Collapsible Submenu --}}
-                <div class="space-y-1">
+                <div class="space-y-1"
+                     data-submenu-container="hotels"
+                     data-submenu-active="{{ $isHotelGroup ? '1' : '0' }}"
+                     onmouseenter="hoverOpenAdminSubmenu('hotels')"
+                     onmouseleave="hoverCloseAdminSubmenu('hotels')">
                     <button type="button" onclick="toggleAdminSubmenu('hotels')"
                         class="w-full flex items-center justify-between px-3 py-2 rounded-lg transition duration-200 group cursor-pointer {{ $isHotelGroup ? 'bg-primary text-white shadow-md shadow-primary/20' : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
                         <span class="flex items-center gap-2.5">
@@ -133,7 +137,11 @@
                 </div>
 
                 {{-- Tours Collapsible Submenu --}}
-                <div class="space-y-1">
+                <div class="space-y-1"
+                     data-submenu-container="tours"
+                     data-submenu-active="{{ $isTourGroup ? '1' : '0' }}"
+                     onmouseenter="hoverOpenAdminSubmenu('tours')"
+                     onmouseleave="hoverCloseAdminSubmenu('tours')">
                     <button type="button" onclick="toggleAdminSubmenu('tours')"
                         class="w-full flex items-center justify-between px-3 py-2 rounded-lg transition duration-200 group cursor-pointer {{ $isTourGroup ? 'bg-primary text-white shadow-md shadow-primary/20' : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
                         <span class="flex items-center gap-2.5">
@@ -292,15 +300,92 @@
     @include('admin.partials.confirm-modal')
 
     <script>
-        window.toggleAdminSubmenu = function(group) {
-            const list = document.getElementById('submenu-list-' + group);
-            const chevron = document.getElementById('submenu-chevron-' + group);
-            if (!list) return;
-            const willOpen = list.classList.contains('hidden');
-            list.classList.toggle('hidden', !willOpen);
-            list.classList.toggle('block', willOpen);
-            if (chevron) chevron.classList.toggle('rotate-180', willOpen);
-        };
+        (function() {
+            const closeTimers = {};
+            const openTimers = {};
+            const submenuStates = {};
+
+            function getInitialState(group) {
+                const container = document.querySelector(`[data-submenu-container="${group}"]`);
+                return container && container.dataset.submenuActive === '1' ? 'pinned' : 'closed';
+            }
+
+            function getState(group) {
+                if (!submenuStates[group]) {
+                    submenuStates[group] = getInitialState(group);
+                }
+                return submenuStates[group];
+            }
+
+            function clearGroupTimers(group) {
+                if (openTimers[group]) {
+                    clearTimeout(openTimers[group]);
+                    openTimers[group] = null;
+                }
+                if (closeTimers[group]) {
+                    clearTimeout(closeTimers[group]);
+                    closeTimers[group] = null;
+                }
+            }
+
+            function renderAdminSubmenu(group, isOpen) {
+                const list = document.getElementById('submenu-list-' + group);
+                const chevron = document.getElementById('submenu-chevron-' + group);
+                if (!list) return;
+                list.classList.toggle('hidden', !isOpen);
+                list.classList.toggle('block', isOpen);
+                if (chevron) chevron.classList.toggle('rotate-180', isOpen);
+            }
+
+            window.hoverOpenAdminSubmenu = function(group) {
+                if (closeTimers[group]) {
+                    clearTimeout(closeTimers[group]);
+                    closeTimers[group] = null;
+                }
+                if (getState(group) !== 'closed') return;
+
+                if (openTimers[group]) clearTimeout(openTimers[group]);
+                openTimers[group] = setTimeout(function() {
+                    openTimers[group] = null;
+                    if (getState(group) === 'closed') {
+                        submenuStates[group] = 'hover';
+                        renderAdminSubmenu(group, true);
+                    }
+                }, 120);
+            };
+
+            window.hoverCloseAdminSubmenu = function(group) {
+                if (openTimers[group]) {
+                    clearTimeout(openTimers[group]);
+                    openTimers[group] = null;
+                }
+                if (getState(group) !== 'hover') return;
+
+                if (closeTimers[group]) clearTimeout(closeTimers[group]);
+                closeTimers[group] = setTimeout(function() {
+                    closeTimers[group] = null;
+                    if (submenuStates[group] === 'hover') {
+                        submenuStates[group] = 'closed';
+                        renderAdminSubmenu(group, false);
+                    }
+                }, 100);
+            };
+
+            window.toggleAdminSubmenu = function(group) {
+                clearGroupTimers(group);
+                const state = getState(group);
+
+                if (state === 'pinned') {
+                    submenuStates[group] = 'closed';
+                    renderAdminSubmenu(group, false);
+                    return;
+                }
+
+                // Both 'closed' and hover-opened ('hover') lock open as 'pinned' on click
+                submenuStates[group] = 'pinned';
+                renderAdminSubmenu(group, true);
+            };
+        })();
 
         window.syncAdminTabQueryParam = function(tabKey) {
             if (!tabKey) return;

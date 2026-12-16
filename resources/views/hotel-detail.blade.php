@@ -835,6 +835,10 @@
             const entry = ymd && hotelAvailabilityMap && !Array.isArray(hotelAvailabilityMap)
                 ? (hotelAvailabilityMap[ymd] || null)
                 : null;
+            const fixedDefaultRaw = hotelPricingSettings ? hotelPricingSettings.fixed_price : null;
+            const effectiveFallback = (!customRoomSelected && fixedDefaultRaw !== null && fixedDefaultRaw !== undefined && fixedDefaultRaw !== '')
+                ? parseFloat(fixedDefaultRaw)
+                : fallbackRate;
             const defaultAdult = (hotelPricingSettings && hotelPricingSettings.adult_price !== null && hotelPricingSettings.adult_price !== undefined && hotelPricingSettings.adult_price !== '')
                 ? parseFloat(hotelPricingSettings.adult_price)
                 : fallbackRate;
@@ -850,8 +854,8 @@
 
             if (!entry) {
                 return {
-                    available: true,
-                    rate: fallbackRate,
+                    available: false,
+                    rate: effectiveFallback,
                     adultRate: defaultAdult,
                     child2to5Rate: defaultChild2to5,
                     child6to11Rate: defaultChild6to11,
@@ -864,10 +868,11 @@
             const c25Override = c25OverrideRaw !== null && c25OverrideRaw !== undefined && c25OverrideRaw !== '' ? parseFloat(c25OverrideRaw) : null;
             const c611Override = entry.child_6_11_price !== null && entry.child_6_11_price !== undefined && entry.child_6_11_price !== '' ? parseFloat(entry.child_6_11_price) : null;
             const infantOverride = entry.infant_price !== null && entry.infant_price !== undefined && entry.infant_price !== '' ? parseFloat(entry.infant_price) : null;
+            const hasEnteredAmount = [adultOverride, c25Override, c611Override, infantOverride].some((v) => v !== null && v > 0);
 
             return {
-                available: entry.is_available !== false,
-                rate: adultOverride !== null ? adultOverride : fallbackRate,
+                available: entry.is_available !== false && hasEnteredAmount,
+                rate: adultOverride !== null ? adultOverride : effectiveFallback,
                 adultRate: adultOverride !== null ? adultOverride : defaultAdult,
                 child2to5Rate: c25Override !== null ? c25Override : defaultChild2to5,
                 child6to11Rate: c611Override !== null ? c611Override : defaultChild6to11,
@@ -1139,6 +1144,20 @@
                     alertEl.classList.remove('hidden');
                 }
                 return;
+            }
+            const nights = getSelectedNights();
+            const cinDate = new Date(checkIn + 'T00:00:00');
+            for (let n = 0; n < nights; n++) {
+                const cur = new Date(cinDate);
+                cur.setDate(cur.getDate() + n);
+                const curYmd = formatISODate(cur);
+                if (!getNightRateForDate(curYmd, activeRoomRate).available) {
+                    if (alertEl) {
+                        alertEl.textContent = 'Selected dates are unavailable. Please choose dates with available rates.';
+                        alertEl.classList.remove('hidden');
+                    }
+                    return;
+                }
             }
             if (hotelAdultRequired && adults < 1) {
                 if (alertEl) {

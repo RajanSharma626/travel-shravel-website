@@ -66,8 +66,11 @@
                     <a href="{{ url('/contact') }}" class="px-10 py-4 bg-[#0A4C95] text-white font-bold rounded-2xl hover:bg-[#083B77] hover:scale-105 transition-all shadow-lg shadow-[#0A4C95]/25 active:scale-95">
                         Contact Support
                     </a>
-                    <a href="tel:+919086421601" class="px-10 py-4 bg-white/10 text-white font-bold rounded-2xl hover:bg-white/20 transition-all border border-white/20">
-                        Call +91 9086 421 601
+                    @php
+                        $faqSiteInfo = $siteInfo ?? \App\Models\SiteSetting::resolved($siteSetting ?? null);
+                    @endphp
+                    <a href="tel:{{ $faqSiteInfo->contact_phone_href }}" class="px-10 py-4 bg-white/10 text-white font-bold rounded-2xl hover:bg-white/20 transition-all border border-white/20">
+                        Call {{ $faqSiteInfo->contact_phone }}
                     </a>
                 </div>
             </div>

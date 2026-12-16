@@ -24,6 +24,7 @@ class Tour extends Model
         'duration_days',
         'duration_nights',
         'tour_type',
+        'min_group_size',
         'group_size',
         'languages',
         'primary_image',
@@ -102,8 +103,47 @@ class Tour extends Model
             'availability' => 'array',
             'duration_days' => 'integer',
             'duration_nights' => 'integer',
+            'min_group_size' => 'integer',
             'group_size' => 'integer',
         ];
+    }
+
+    /**
+     * Parse stored comma-separated or array tour types into a unique list.
+     */
+    public static function parseTourTypes($value): array
+    {
+        if (is_array($value)) {
+            $parts = $value;
+        } else {
+            $raw = trim((string) ($value ?? ''));
+            if ($raw === '') {
+                return [];
+            }
+            $decoded = str_starts_with($raw, '[') ? json_decode($raw, true) : null;
+            $parts = is_array($decoded) ? $decoded : explode(',', $raw);
+        }
+
+        $cleaned = [];
+        $seen = [];
+        foreach ($parts as $item) {
+            $label = trim((string) $item);
+            if ($label === '') {
+                continue;
+            }
+            $key = mb_strtolower($label);
+            if (!isset($seen[$key])) {
+                $seen[$key] = true;
+                $cleaned[] = $label;
+            }
+        }
+
+        return $cleaned;
+    }
+
+    public function getTourTypesAttribute(): array
+    {
+        return self::parseTourTypes($this->tour_type);
     }
 
     /**

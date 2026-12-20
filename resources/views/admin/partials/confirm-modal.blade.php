@@ -202,6 +202,21 @@
             });
         };
 
+        window.confirmAdminRemove = function(options = {}) {
+            if (typeof window.confirmDialog === 'function') {
+                return window.confirmDialog({
+                    title: options.title || 'Remove Item',
+                    message: options.message || 'Are you sure you want to remove this item?',
+                    item: options.item || '',
+                    type: 'danger',
+                    confirmText: options.confirmText || 'Yes, Remove',
+                    warningText: options.warningText,
+                    showWarning: options.showWarning ?? false,
+                });
+            }
+            return Promise.resolve(window.confirm(options.message || 'Are you sure you want to remove this item?'));
+        };
+
         window.closeConfirmModal = function(confirmed = false) {
             backdrop.classList.remove('opacity-100');
             backdrop.classList.add('opacity-0');

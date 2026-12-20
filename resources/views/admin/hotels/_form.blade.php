@@ -50,7 +50,7 @@
     ];
 
     $errorTab = null;
-    if ($errors->hasAny(['name', 'stars', 'check_in_time', 'check_out_time', 'internet', 'dining', 'description'])) {
+    if ($errors->hasAny(['name', 'stars', 'check_in_time', 'check_out_time', 'internet', 'dining', 'description', 'enable_booking', 'enable_inquiry'])) {
         $errorTab = 'general';
     } elseif ($errors->hasAny(['country', 'city', 'location', 'state', 'address', 'map_url'])) {
         $errorTab = 'location';
@@ -222,6 +222,8 @@
                     </label>
                 </div>
 
+                @include('admin.partials.booking-inquiry-toggles', ['model' => $hotel ?? null])
+
                 <div>
                     <div class="flex items-center justify-between mb-1.5">
                         <label for="description-editor" class="block text-xs font-semibold text-slate-600">Hotel Description</label>
@@ -321,9 +323,6 @@
                 <div>
                     <div class="flex items-center justify-between mb-1.5">
                         <label for="amenities-editor" class="block text-xs font-bold text-slate-700">Amenities &amp; Facilities</label>
-                        <span id="amenities-item-count" class="text-[10px] font-semibold px-2 py-0.5 rounded-full border bg-blue-50 text-primary border-blue-200">
-                            {{ count($amenitiesList) }} {{ count($amenitiesList) === 1 ? 'item' : 'items' }}
-                        </span>
                     </div>
 
                     <div class="rounded-xl border border-slate-200 overflow-hidden bg-white focus-within:ring-2 focus-within:ring-primary focus-within:border-transparent transition">
@@ -1035,8 +1034,20 @@
         reindexCustomRules();
     }
 
-    function removeCustomRule(rowId) {
-        document.getElementById(rowId)?.remove();
+    async function removeCustomRule(rowId) {
+        const el = document.getElementById(rowId);
+        if (!el) return;
+        const label = el.querySelector('input')?.value?.trim() || '';
+        const confirmed = typeof window.confirmAdminRemove === 'function'
+            ? await window.confirmAdminRemove({
+                title: 'Remove Custom Rule',
+                message: 'Are you sure you want to remove this policy rule?',
+                item: label,
+            })
+            : window.confirm('Are you sure you want to remove this policy rule?');
+        if (!confirmed) return;
+
+        el.remove();
         reindexCustomRules();
         const container = document.getElementById('custom-rules-container');
         if (container && container.querySelectorAll('.custom-rule-card').length === 0) {
@@ -1106,8 +1117,20 @@
         reindexRooms();
     }
 
-    function removeRoomType(cardId) {
-        document.getElementById(cardId)?.remove();
+    async function removeRoomType(cardId) {
+        const el = document.getElementById(cardId);
+        if (!el) return;
+        const roomName = el.querySelector('.room-name-input')?.value?.trim() || '';
+        const confirmed = typeof window.confirmAdminRemove === 'function'
+            ? await window.confirmAdminRemove({
+                title: 'Remove Room Category',
+                message: 'Are you sure you want to remove this room category?',
+                item: roomName,
+            })
+            : window.confirm('Are you sure you want to remove this room category?');
+        if (!confirmed) return;
+
+        el.remove();
         reindexRooms();
     }
 
@@ -1185,9 +1208,17 @@
         }
     }
 
-    function removeSavedGalleryImage(btn) {
+    async function removeSavedGalleryImage(btn) {
         const card = btn.closest('.gallery-preview-card');
         if (!card) return;
+        const confirmed = typeof window.confirmAdminRemove === 'function'
+            ? await window.confirmAdminRemove({
+                title: 'Remove Gallery Image',
+                message: 'Are you sure you want to remove this image from the gallery?',
+            })
+            : window.confirm('Are you sure you want to remove this image from the gallery?');
+        if (!confirmed) return;
+
         const removedKey = card.dataset.primaryKey;
         card.remove();
 
@@ -1274,8 +1305,17 @@
         renderLocalFilePreviews();
     }
 
-    function removeLocalFile(index) {
+    async function removeLocalFile(index) {
         const removed = selectedLocalFiles[index];
+        const confirmed = typeof window.confirmAdminRemove === 'function'
+            ? await window.confirmAdminRemove({
+                title: 'Remove Image',
+                message: 'Are you sure you want to remove this uploaded image?',
+                item: removed?.name || '',
+            })
+            : window.confirm('Are you sure you want to remove this uploaded image?');
+        if (!confirmed) return;
+
         selectedLocalFiles.splice(index, 1);
         syncLocalFileInput();
 
@@ -1638,7 +1678,6 @@
         const editor = document.getElementById('amenities-editor');
         const hiddenWrap = document.getElementById('amenities-hidden-inputs');
         const placeholder = document.getElementById('amenities-placeholder');
-        const countEl = document.getElementById('amenities-item-count');
         if (!editor || !hiddenWrap) return;
 
         const list = ensureAmenitiesListStructure(editor);
@@ -1656,7 +1695,6 @@
 
         const hasItems = items.length > 0;
         if (placeholder) placeholder.classList.toggle('hidden', hasItems);
-        if (countEl) countEl.textContent = `${items.length} ${items.length === 1 ? 'item' : 'items'}`;
     }
 
     function execAmenitiesCmd(command) {

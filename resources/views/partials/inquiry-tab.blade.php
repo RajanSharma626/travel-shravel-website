@@ -4,7 +4,7 @@
     $authUser = auth()->user();
 @endphp
 
-<div id="content-inquiry" class="hidden p-6 space-y-4">
+<div id="content-inquiry" class="{{ !empty($isActive) ? '' : 'hidden ' }}p-6 space-y-4">
     <div class="p-3 rounded-xl bg-blue-50/60 border border-blue-100 flex items-start gap-2.5">
         <div class="w-7 h-7 rounded-lg bg-[#0A4C95] text-white flex items-center justify-center shrink-0 mt-0.5">
             <i class="fa-regular fa-comment-dots text-xs"></i>

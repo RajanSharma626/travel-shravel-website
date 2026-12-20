@@ -205,6 +205,81 @@
                     </div>
                     @endif
 
+                    {{-- Tour Packages --}}
+                    @php
+                        $tourPackagesList = !empty($tour->packages) && is_array($tour->packages)
+                            ? array_values(array_filter($tour->packages, fn ($p) => is_array($p)))
+                            : [];
+                    @endphp
+                    @if(!empty($tourPackagesList))
+                    <div id="tour-packages-section">
+                        <h2 class="text-2xl font-semibold text-navy mb-6 flex items-center gap-3">
+                            <span class="w-2 h-8 bg-[#0A4C95] rounded-full"></span>
+                            Package Options
+                        </h2>
+                        <div class="space-y-4">
+                            @foreach($tourPackagesList as $pIdx => $pkg)
+                                @php
+                                    $isSelectedPkg = ($pIdx === 0);
+                                    $pkgName = trim((string) ($pkg['name'] ?? '')) ?: ('Package ' . ($pIdx + 1));
+                                    $pkgHotel = trim((string) ($pkg['hotel_category'] ?? ''));
+                                    $safePkgHtml = strip_tags((string) ($pkg['description'] ?? ''), '<p><br><b><strong><i><em><u><ul><ol><li><h2><h3><h4><a><blockquote>');
+                                    $pkgPriceRows = [
+                                        ['label' => 'Adult', 'val' => $pkg['adult_price'] ?? null],
+                                        ['label' => 'Child (6-11y)', 'val' => $pkg['child_6_11_price'] ?? null],
+                                        ['label' => 'Child (2-5y)', 'val' => $pkg['child_2_5_price'] ?? null],
+                                        ['label' => 'Infant', 'val' => $pkg['infant_price'] ?? null],
+                                    ];
+                                    $hasPkgPrices = collect($pkgPriceRows)->contains(fn ($r) => $r['val'] !== null && $r['val'] !== '');
+                                @endphp
+                                <div id="tour-package-card-{{ $pIdx }}"
+                                    class="tour-package-option-card rounded-2xl border p-5 sm:p-6 transition-all duration-200 space-y-4 {{ $isSelectedPkg ? 'border-[#0A4C95] ring-2 ring-[#0A4C95]/15 bg-blue-50/20 shadow-sm' : 'border-gray-200 bg-gray-50/70 hover:border-gray-300' }}">
+                                    <div class="flex flex-wrap items-start justify-between gap-3">
+                                        <div class="space-y-1.5">
+                                            <div class="flex flex-wrap items-center gap-2">
+                                                <h3 class="text-lg font-bold text-navy">{{ $pkgName }}</h3>
+                                                @if($pkgHotel !== '')
+                                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white border border-gray-200 text-[11px] font-semibold text-gray-600">
+                                                        <i class="fa-solid fa-hotel text-[#0A4C95] text-[10px]"></i>
+                                                        {{ $pkgHotel }}
+                                                    </span>
+                                                @endif
+                                            </div>
+                                        </div>
+                                        <button type="button" id="tour-package-btn-{{ $pIdx }}" onclick="selectTourPackage({{ $pIdx }})"
+                                            class="tour-package-select-btn px-4 py-2 rounded-xl text-xs font-bold transition inline-flex items-center gap-1.5 cursor-pointer shrink-0 {{ $isSelectedPkg ? 'bg-[#0A4C95] text-white shadow-sm' : 'bg-white border border-gray-200 text-navy hover:bg-[#0A4C95] hover:text-white' }}">
+                                            @if($isSelectedPkg)
+                                                <i class="fa-solid fa-circle-check"></i> Selected
+                                            @else
+                                                Select Package
+                                            @endif
+                                        </button>
+                                    </div>
+
+                                    @if(trim(strip_tags($safePkgHtml)) !== '')
+                                        <div class="prose prose-sm max-w-none text-gray-600 leading-relaxed [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_h3]:text-base [&_h3]:font-semibold [&_h3]:text-navy [&_h4]:text-sm [&_h4]:font-semibold [&_h4]:text-navy">
+                                            {!! $safePkgHtml !!}
+                                        </div>
+                                    @endif
+
+                                    @if($hasPkgPrices)
+                                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3 border-t border-gray-200/70">
+                                            @foreach($pkgPriceRows as $priceRow)
+                                                @if($priceRow['val'] !== null && $priceRow['val'] !== '')
+                                                    <div class="bg-white border border-gray-100 rounded-xl px-3.5 py-2.5">
+                                                        <p class="text-[11px] font-semibold text-gray-400 uppercase tracking-wide">{{ $priceRow['label'] }}</p>
+                                                        <p class="text-sm font-bold text-navy mt-0.5">₹{{ number_format((float) $priceRow['val'], fmod((float) $priceRow['val'], 1) === 0.0 ? 0 : 2) }}</p>
+                                                    </div>
+                                                @endif
+                                            @endforeach
+                                        </div>
+                                    @endif
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+                    @endif
+
                     {{-- Flight Details --}}
                     @if(!empty($tour->has_flights))
                     <div>
@@ -336,6 +411,72 @@
                         @endif
                     </div>
 
+                    {{-- Extra Tours & Activities --}}
+                    @if(!empty($tour->extras) && is_array($tour->extras))
+                    <div>
+                        <h2 class="text-2xl font-semibold text-navy mb-6 flex items-center gap-3">
+                            <span class="w-2 h-8 bg-[#0A4C95] rounded-full"></span>
+                            Extra Tours &amp; Activities
+                        </h2>
+                        <div class="space-y-4">
+                            @foreach($tour->extras as $extra)
+                                @php
+                                    $extraGeo = array_values(array_filter([
+                                        $extra['location'] ?? '',
+                                        $extra['destination'] ?? '',
+                                        $extra['country'] ?? '',
+                                    ], fn ($v) => trim((string) $v) !== ''));
+                                    $safeExtraHtml = strip_tags((string) ($extra['description'] ?? ''), '<p><br><b><strong><i><em><u><ul><ol><li><h2><h3><h4><a><blockquote>');
+                                    $extraPriceRows = [
+                                        ['label' => 'Adult', 'val' => $extra['adult_price'] ?? null],
+                                        ['label' => 'Child (6-11y)', 'val' => $extra['child_6_11_price'] ?? null],
+                                        ['label' => 'Child (2-5y)', 'val' => $extra['child_2_5_price'] ?? null],
+                                        ['label' => 'Infant', 'val' => $extra['infant_price'] ?? null],
+                                    ];
+                                    $hasExtraPrices = collect($extraPriceRows)->contains(fn ($p) => $p['val'] !== null && $p['val'] !== '');
+                                @endphp
+                                <div class="bg-gray-50 border border-gray-100 rounded-2xl p-5 sm:p-6 space-y-4">
+                                    @php
+                                        $extraTitle = trim((string) ($extra['title'] ?? ''));
+                                    @endphp
+                                    @if($extraTitle !== '' || !empty($extraGeo))
+                                        <div class="flex flex-wrap items-center justify-between gap-2">
+                                            @if($extraTitle !== '')
+                                                <h3 class="text-lg font-bold text-navy">{{ $extraTitle }}</h3>
+                                            @endif
+                                            @if(!empty($extraGeo))
+                                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 border border-blue-100 text-xs font-semibold text-[#0A4C95]">
+                                                    <i class="fa-solid fa-location-dot text-[11px]"></i>
+                                                    {{ implode(', ', $extraGeo) }}
+                                                </span>
+                                            @endif
+                                        </div>
+                                    @endif
+
+                                    @if(trim(strip_tags($safeExtraHtml)) !== '')
+                                        <div class="prose prose-sm max-w-none text-gray-600 leading-relaxed [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_h3]:text-base [&_h3]:font-semibold [&_h3]:text-navy [&_h4]:text-sm [&_h4]:font-semibold [&_h4]:text-navy">
+                                            {!! $safeExtraHtml !!}
+                                        </div>
+                                    @endif
+
+                                    @if($hasExtraPrices)
+                                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 border-t border-gray-200/70">
+                                            @foreach($extraPriceRows as $priceRow)
+                                                @if($priceRow['val'] !== null && $priceRow['val'] !== '')
+                                                    <div class="bg-white border border-gray-100 rounded-xl px-3.5 py-2.5">
+                                                        <p class="text-[11px] font-semibold text-gray-400 uppercase tracking-wide">{{ $priceRow['label'] }}</p>
+                                                        <p class="text-sm font-bold text-navy mt-0.5">₹{{ number_format((float) $priceRow['val'], fmod((float) $priceRow['val'], 1) === 0.0 ? 0 : 2) }}</p>
+                                                    </div>
+                                                @endif
+                                            @endforeach
+                                        </div>
+                                    @endif
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+                    @endif
+
                 </div>
 
                 {{-- Right Column (Sidebar Widget) --}}
@@ -369,29 +510,59 @@
                                 'child_2_5_price' => $child2to5Price,
                                 'child_6_11_price' => $child6to11Price,
                                 'infant_price' => $infantPrice,
+                                'adult_discounts' => is_array($pricing['adult_discounts'] ?? null) ? array_values($pricing['adult_discounts']) : [],
                             ];
+                            $showBook = (bool) ($tour->enable_booking ?? true);
+                            $showInquiry = (bool) ($tour->enable_inquiry ?? true);
+                            $firstPkgAdult = !empty($tourPackagesList[0]['adult_price']) || (isset($tourPackagesList[0]['adult_price']) && $tourPackagesList[0]['adult_price'] !== '')
+                                ? (float) $tourPackagesList[0]['adult_price']
+                                : null;
+                            $headerPriceValue = $firstPkgAdult ?? $displayBasePrice;
                         @endphp
                         <div class="bg-white rounded-xl border border-gray-100 overflow-hidden" id="booking-widget">
                             {{-- Price Header --}}
                             <div class="bg-navy p-6 text-white">
-                                <p class="text-[13px] opacity-80">{{ $priceType === 'fixed' ? 'fixed' : 'from' }} <span class="text-2xl font-semibold ml-1">₹{{ number_format($displayBasePrice, 2) }}</span></p>
+                                <p class="text-[13px] opacity-80">{{ $priceType === 'fixed' ? 'fixed' : 'from' }} <span id="booking-header-price" class="text-2xl font-semibold ml-1">₹{{ number_format($headerPriceValue, 2) }}</span></p>
                             </div>
 
+                            @if ($showBook || $showInquiry)
                             {{-- Tab Switcher --}}
                             <div class="flex border-b border-gray-100">
-                                <button onclick="switchTab('book')" id="tab-book" class="flex-1 py-4 text-xs font-bold tracking-widest text-[#0A4C95] border-b-2 border-[#0A4C95] transition-all">BOOK</button>
-                                <button onclick="switchTab('inquiry')" id="tab-inquiry" class="flex-1 py-4 text-xs font-bold tracking-widest text-gray-400 border-b-2 border-transparent hover:text-gray-600 transition-all">INQUIRY</button>
+                                @if ($showBook)
+                                    <button onclick="switchTab('book')" id="tab-book" class="flex-1 py-4 text-xs font-bold tracking-widest text-[#0A4C95] border-b-2 border-[#0A4C95] transition-all">BOOK</button>
+                                @endif
+                                @if ($showInquiry)
+                                    <button onclick="switchTab('inquiry')" id="tab-inquiry" class="flex-1 py-4 text-xs font-bold tracking-widest {{ !$showBook ? 'text-[#0A4C95] border-b-2 border-[#0A4C95]' : 'text-gray-400 border-b-2 border-transparent hover:text-gray-600' }} transition-all">INQUIRY</button>
+                                @endif
                             </div>
+                            @endif
 
+                            @if ($showBook)
                             {{-- Book Tab Content --}}
                             <div id="content-book" class="space-y-0">
+                                @if(!empty($tourPackagesList))
+                                    <div class="px-6 py-4 border-b border-gray-100 bg-slate-50/70">
+                                        <label for="sidebar-package-select" class="block text-xs font-semibold text-gray-700 mb-1.5">Selected Package</label>
+                                        <select id="sidebar-package-select" onchange="selectTourPackage(this.value)"
+                                            class="w-full px-3 py-2 border border-gray-200 rounded-xl text-xs font-semibold text-navy bg-white outline-none focus:ring-2 focus:ring-[#0A4C95]">
+                                            @foreach($tourPackagesList as $pIdx => $pkg)
+                                                @php
+                                                    $optName = trim((string) ($pkg['name'] ?? '')) ?: ('Package ' . ($pIdx + 1));
+                                                    $optHotel = trim((string) ($pkg['hotel_category'] ?? ''));
+                                                    $optPrice = isset($pkg['adult_price']) && $pkg['adult_price'] !== '' ? ' · ₹' . number_format((float) $pkg['adult_price'], 0) : '';
+                                                @endphp
+                                                <option value="{{ $pIdx }}" {{ $pIdx === 0 ? 'selected' : '' }}>{{ $optName }}{{ $optHotel ? ' (' . $optHotel . ')' : '' }}{{ $optPrice }}</option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                @endif
+
                                 {{-- Date Selector --}}
                                 <div class="p-6 border-b border-gray-100 cursor-pointer group relative" onclick="toggleBookingCalendar()">
                                     <div class="flex justify-between items-center">
                                         <div>
                                             <p class="text-sm font-semibold text-gray-900 mb-1">Date <span class="text-rose-500">*</span></p>
                                             <p id="display-date" class="text-[15px] text-navy">{{ $defaultBookingDisplayDate }}</p>
-                                            <span id="tour-date-availability-badge" class="hidden inline-block mt-1 px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold">Unavailable on selected date</span>
                                         </div>
                                         <i id="bcal-toggle-chevron" class="fa-solid fa-chevron-down text-xs text-gray-400 rotate-180 transition-transform duration-200"></i>
                                     </div>
@@ -410,6 +581,7 @@
                                         <div>
                                             <p class="text-sm font-semibold text-gray-900">Adults <span class="text-rose-500">*</span></p>
                                             <p id="sublabel-adult" class="text-[11px] text-gray-400">12 years and above @if($priceType === 'by_person' && $adultPrice > 0) · ₹{{ number_format($adultPrice, 0) }} @endif</p>
+                                            <p id="tour-adult-discount-hint" class="hidden text-[11px] font-semibold text-emerald-600 mt-0.5"></p>
                                         </div>
                                         <div class="flex items-center gap-6">
                                             <button type="button" onclick="changeCount('adult', -1)" class="text-gray-400 hover:text-navy"><i class="fa-solid fa-minus text-xs"></i></button>
@@ -479,9 +651,12 @@
                                     </button>
                                 </div>
                             </div>
+                            @endif
 
+                            @if ($showInquiry)
                             {{-- Inquiry Tab Content --}}
-                            @include('partials.inquiry-tab', ['module' => 'tours', 'slug' => $tour->slug])
+                            @include('partials.inquiry-tab', ['module' => 'tours', 'slug' => $tour->slug, 'isActive' => !$showBook])
+                            @endif
                             
                             {{-- Bottom Aesthetic Bar --}}
                             <div class="h-1 bg-[#0A4C95]"></div>
@@ -834,26 +1009,88 @@
             const inquiryBtn = document.getElementById('tab-inquiry');
 
             if (tab === 'book') {
-                bookContent.classList.remove('hidden');
-                inquiryContent.classList.add('hidden');
-                bookBtn.classList.add('text-[#0A4C95]', 'border-[#0A4C95]');
-                bookBtn.classList.remove('text-gray-400', 'border-transparent');
-                inquiryBtn.classList.remove('text-[#0A4C95]', 'border-[#0A4C95]');
-                inquiryBtn.classList.add('text-gray-400', 'border-transparent');
+                if (bookContent) bookContent.classList.remove('hidden');
+                if (inquiryContent) inquiryContent.classList.add('hidden');
+                if (bookBtn) {
+                    bookBtn.classList.add('text-[#0A4C95]', 'border-[#0A4C95]');
+                    bookBtn.classList.remove('text-gray-400', 'border-transparent');
+                }
+                if (inquiryBtn) {
+                    inquiryBtn.classList.remove('text-[#0A4C95]', 'border-[#0A4C95]');
+                    inquiryBtn.classList.add('text-gray-400', 'border-transparent');
+                }
             } else {
-                bookContent.classList.add('hidden');
-                inquiryContent.classList.remove('hidden');
-                inquiryBtn.classList.add('text-[#0A4C95]', 'border-[#0A4C95]');
-                inquiryBtn.classList.remove('text-gray-400', 'border-transparent');
-                bookBtn.classList.remove('text-[#0A4C95]', 'border-[#0A4C95]');
-                bookBtn.classList.add('text-gray-400', 'border-transparent');
+                if (bookContent) bookContent.classList.add('hidden');
+                if (inquiryContent) inquiryContent.classList.remove('hidden');
+                if (inquiryBtn) {
+                    inquiryBtn.classList.add('text-[#0A4C95]', 'border-[#0A4C95]');
+                    inquiryBtn.classList.remove('text-gray-400', 'border-transparent');
+                }
+                if (bookBtn) {
+                    bookBtn.classList.remove('text-[#0A4C95]', 'border-[#0A4C95]');
+                    bookBtn.classList.add('text-gray-400', 'border-transparent');
+                }
             }
         }
 
         const tourPricingConfig = @json($clientPricingConfig ?? []);
+        const tourPackagesConfig = @json($tourPackagesList ?? []);
         const tourAvailabilityMap = @json($tourAvailability ?? []);
         const tourFallbackPrice = {{ (float) $tourFallbackPrice }};
         let selectedTourYmd = @json($minBookingDateYmd ?? '');
+        let activeTourPackageIndex = Array.isArray(tourPackagesConfig) && tourPackagesConfig.length > 0 ? 0 : -1;
+
+        function getActiveTourPackage() {
+            if (!Array.isArray(tourPackagesConfig) || activeTourPackageIndex < 0 || activeTourPackageIndex >= tourPackagesConfig.length) {
+                return null;
+            }
+            return tourPackagesConfig[activeTourPackageIndex] || null;
+        }
+
+        function selectTourPackage(index) {
+            const idx = parseInt(index, 10);
+            if (Number.isNaN(idx) || idx < 0 || !Array.isArray(tourPackagesConfig) || idx >= tourPackagesConfig.length) {
+                return;
+            }
+            activeTourPackageIndex = idx;
+
+            const sidebarSel = document.getElementById('sidebar-package-select');
+            if (sidebarSel && String(sidebarSel.value) !== String(idx)) {
+                sidebarSel.value = String(idx);
+            }
+
+            document.querySelectorAll('.tour-package-option-card').forEach(function(card, cardIdx) {
+                const active = cardIdx === idx;
+                card.className = 'tour-package-option-card rounded-2xl border p-5 sm:p-6 transition-all duration-200 space-y-4 ' + (
+                    active
+                        ? 'border-[#0A4C95] ring-2 ring-[#0A4C95]/15 bg-blue-50/20 shadow-sm'
+                        : 'border-gray-200 bg-gray-50/70 hover:border-gray-300'
+                );
+            });
+
+            document.querySelectorAll('.tour-package-select-btn').forEach(function(btn, btnIdx) {
+                const active = btnIdx === idx;
+                btn.className = 'tour-package-select-btn px-4 py-2 rounded-xl text-xs font-bold transition inline-flex items-center gap-1.5 cursor-pointer shrink-0 ' + (
+                    active
+                        ? 'bg-[#0A4C95] text-white shadow-sm'
+                        : 'bg-white border border-gray-200 text-navy hover:bg-[#0A4C95] hover:text-white'
+                );
+                btn.innerHTML = active
+                    ? '<i class="fa-solid fa-circle-check"></i> Selected'
+                    : 'Select Package';
+            });
+
+            const pkg = getActiveTourPackage();
+            const headerPriceEl = document.getElementById('booking-header-price');
+            if (headerPriceEl) {
+                const pkgAdult = pkg && pkg.adult_price !== null && pkg.adult_price !== undefined && pkg.adult_price !== ''
+                    ? parseFloat(pkg.adult_price)
+                    : tourFallbackPrice;
+                headerPriceEl.innerText = '₹' + pkgAdult.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            }
+
+            recalculateTourEstimate();
+        }
 
         function hasTourEnteredPrice(entry) {
             if (!entry || typeof entry !== 'object') return false;
@@ -893,10 +1130,72 @@
             el.innerHTML = `${baseText} · ${unitStr}`;
         }
 
+        function formatTourDiscountRuleLabel(rule) {
+            if (!rule || typeof rule !== 'object') return '';
+            const minA = parseInt(rule.min_adults, 10) || 0;
+            const val = parseFloat(rule.discount_value) || 0;
+            if (minA < 1 || val <= 0) return '';
+            if (rule.discount_type === 'percent') {
+                return `${minA}+ Adults (${val}% off)`;
+            }
+            if (rule.discount_type === 'per_adult') {
+                return `${minA}+ Adults (₹${Math.round(val).toLocaleString('en-IN')}/adult off)`;
+            }
+            return `${minA}+ Adults (₹${Math.round(val).toLocaleString('en-IN')} off)`;
+        }
+
+        function resolveTourAdultDiscount(baseSubtotal, adults, dayOverride) {
+            const dayRules = Array.isArray(dayOverride?.adult_discounts) ? dayOverride.adult_discounts : [];
+            const defRules = Array.isArray(tourPricingConfig?.adult_discounts) ? tourPricingConfig.adult_discounts : [];
+            const rules = dayRules.length > 0 ? dayRules : defRules;
+
+            const hintEl = document.getElementById('tour-adult-discount-hint');
+            if (hintEl) {
+                const labels = rules.map(formatTourDiscountRuleLabel).filter(Boolean);
+                if (labels.length > 0) {
+                    hintEl.textContent = 'Offer: ' + labels.join(' · ');
+                    hintEl.classList.remove('hidden');
+                } else {
+                    hintEl.textContent = '';
+                    hintEl.classList.add('hidden');
+                }
+            }
+
+            if (baseSubtotal <= 0 || adults < 1 || rules.length === 0) {
+                return { amount: 0, rule: null };
+            }
+
+            let matched = null;
+            rules.forEach(function(rule) {
+                if (!rule || typeof rule !== 'object') return;
+                const minA = parseInt(rule.min_adults, 10) || 0;
+                const val = parseFloat(rule.discount_value) || 0;
+                if (minA < 1 || val <= 0 || adults < minA) return;
+                if (!matched || minA >= (parseInt(matched.min_adults, 10) || 0)) {
+                    matched = rule;
+                }
+            });
+
+            if (!matched) {
+                return { amount: 0, rule: null };
+            }
+
+            const rawVal = parseFloat(matched.discount_value) || 0;
+            let disc = 0;
+            if (matched.discount_type === 'percent') {
+                disc = baseSubtotal * (Math.min(100, rawVal) / 100);
+            } else if (matched.discount_type === 'per_adult') {
+                disc = adults * rawVal;
+            } else {
+                disc = rawVal;
+            }
+            disc = Math.round(Math.min(baseSubtotal, Math.max(0, disc)) * 100) / 100;
+            return { amount: disc, rule: matched };
+        }
+
         function recalculateTourEstimate() {
             const totalEl = document.getElementById('booking-estimated-total');
             const breakdownEl = document.getElementById('tour-price-breakdown');
-            const dateBadge = document.getElementById('tour-date-availability-badge');
             const bookBtn = document.getElementById('tour-book-submit-btn');
 
             const dayOverride = selectedTourYmd && tourAvailabilityMap && !Array.isArray(tourAvailabilityMap)
@@ -904,7 +1203,6 @@
                 : null;
             const isDateAvailable = isTourDateAvailable(selectedTourYmd);
 
-            if (dateBadge) dateBadge.classList.toggle('hidden', isDateAvailable);
             if (bookBtn) {
                 bookBtn.disabled = !isDateAvailable;
                 bookBtn.innerText = isDateAvailable ? 'BOOK NOW' : 'UNAVAILABLE ON SELECTED DATE';
@@ -918,20 +1216,36 @@
             const child6to11 = parseInt(document.getElementById('count-child-6-11')?.innerText || '0', 10) || 0;
             const infants = parseInt(document.getElementById('count-infant')?.innerText || '0', 10) || 0;
 
+            const activePkg = getActiveTourPackage();
+
             let subtotal = 0;
+            let breakdownRowsHtml = [];
+
             if (priceType === 'fixed') {
                 const overrideFixed = resolveTourDayAdultOverride(dayOverride);
-                subtotal = overrideFixed !== null ? overrideFixed : (parseFloat(tourPricingConfig.fixed_price ?? tourFallbackPrice) || tourFallbackPrice);
-                if (breakdownEl) {
-                    breakdownEl.innerHTML = '';
-                    breakdownEl.classList.add('hidden');
-                }
+                const pkgFixed = activePkg && activePkg.adult_price !== null && activePkg.adult_price !== undefined && activePkg.adult_price !== ''
+                    ? parseFloat(activePkg.adult_price)
+                    : null;
+                subtotal = pkgFixed !== null ? pkgFixed : (overrideFixed !== null ? overrideFixed : (parseFloat(tourPricingConfig.fixed_price ?? tourFallbackPrice) || tourFallbackPrice));
             } else {
                 const adultOverride = resolveTourDayAdultOverride(dayOverride);
-                const aRate = adultOverride !== null ? adultOverride : (parseFloat(tourPricingConfig.adult_price ?? tourFallbackPrice) || 0);
-                const c1Rate = parseFloat((dayOverride?.child_2_5_price ?? null) !== null ? dayOverride.child_2_5_price : (tourPricingConfig.child_2_5_price ?? 0)) || 0;
-                const c2Rate = parseFloat((dayOverride?.child_6_11_price ?? null) !== null ? dayOverride.child_6_11_price : (tourPricingConfig.child_6_11_price ?? 0)) || 0;
-                const iRate = parseFloat((dayOverride?.infant_price ?? null) !== null ? dayOverride.infant_price : (tourPricingConfig.infant_price ?? 0)) || 0;
+                const pkgAdult = activePkg && activePkg.adult_price !== null && activePkg.adult_price !== undefined && activePkg.adult_price !== ''
+                    ? parseFloat(activePkg.adult_price)
+                    : null;
+                const pkgC25 = activePkg && activePkg.child_2_5_price !== null && activePkg.child_2_5_price !== undefined && activePkg.child_2_5_price !== ''
+                    ? parseFloat(activePkg.child_2_5_price)
+                    : null;
+                const pkgC611 = activePkg && activePkg.child_6_11_price !== null && activePkg.child_6_11_price !== undefined && activePkg.child_6_11_price !== ''
+                    ? parseFloat(activePkg.child_6_11_price)
+                    : null;
+                const pkgInf = activePkg && activePkg.infant_price !== null && activePkg.infant_price !== undefined && activePkg.infant_price !== ''
+                    ? parseFloat(activePkg.infant_price)
+                    : null;
+
+                const aRate = pkgAdult !== null ? pkgAdult : (adultOverride !== null ? adultOverride : (parseFloat(tourPricingConfig.adult_price ?? tourFallbackPrice) || 0));
+                const c1Rate = pkgC25 !== null ? pkgC25 : (parseFloat((dayOverride?.child_2_5_price ?? null) !== null ? dayOverride.child_2_5_price : (tourPricingConfig.child_2_5_price ?? 0)) || 0);
+                const c2Rate = pkgC611 !== null ? pkgC611 : (parseFloat((dayOverride?.child_6_11_price ?? null) !== null ? dayOverride.child_6_11_price : (tourPricingConfig.child_6_11_price ?? 0)) || 0);
+                const iRate = pkgInf !== null ? pkgInf : (parseFloat((dayOverride?.infant_price ?? null) !== null ? dayOverride.infant_price : (tourPricingConfig.infant_price ?? 0)) || 0);
                 subtotal = (adults * aRate) + (child2to5 * c1Rate) + (child6to11 * c2Rate) + (infants * iRate);
 
                 updatePassengerSublabel('sublabel-adult', '12 years and above', aRate);
@@ -939,29 +1253,42 @@
                 updatePassengerSublabel('sublabel-child-6-11', '6 - 11 years', c2Rate);
                 updatePassengerSublabel('sublabel-infant', '&lt; 2 years', iRate);
 
-                if (breakdownEl) {
-                    const rows = [
-                        { label: 'Adults', count: adults, rate: aRate },
-                        { label: 'Children (6-11y)', count: child6to11, rate: c2Rate },
-                        { label: 'Children (2-5y)', count: child2to5, rate: c1Rate },
-                        { label: 'Infant', count: infants, rate: iRate },
-                    ].filter(r => r.count > 0);
+                const rows = [
+                    { label: 'Adults', count: adults, rate: aRate },
+                    { label: 'Children (6-11y)', count: child6to11, rate: c2Rate },
+                    { label: 'Children (2-5y)', count: child2to5, rate: c1Rate },
+                    { label: 'Infant', count: infants, rate: iRate },
+                ].filter(r => r.count > 0);
 
-                    if (rows.length > 0) {
-                        breakdownEl.innerHTML = rows.map(r => {
-                            const lineTotal = r.count * r.rate;
-                            const rateFmt = r.rate.toLocaleString('en-IN', { maximumFractionDigits: 0 });
-                            const totalFmt = lineTotal.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-                            return `<div class="flex items-center justify-between text-gray-500">
-                                <span>${r.label} (${r.count} × ₹${rateFmt})</span>
-                                <span class="font-semibold text-navy">₹${totalFmt}</span>
-                            </div>`;
-                        }).join('');
-                        breakdownEl.classList.remove('hidden');
-                    } else {
-                        breakdownEl.innerHTML = '';
-                        breakdownEl.classList.add('hidden');
-                    }
+                breakdownRowsHtml = rows.map(r => {
+                    const lineTotal = r.count * r.rate;
+                    const rateFmt = r.rate.toLocaleString('en-IN', { maximumFractionDigits: 0 });
+                    const totalFmt = lineTotal.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                    return `<div class="flex items-center justify-between text-gray-500">
+                        <span>${r.label} (${r.count} × ₹${rateFmt})</span>
+                        <span class="font-semibold text-navy">₹${totalFmt}</span>
+                    </div>`;
+                });
+            }
+
+            const discountInfo = resolveTourAdultDiscount(subtotal, adults, dayOverride);
+            if (discountInfo.amount > 0 && discountInfo.rule) {
+                subtotal = Math.max(0, Math.round((subtotal - discountInfo.amount) * 100) / 100);
+                const discFmt = discountInfo.amount.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                const ruleSuffix = discountInfo.rule.discount_type === 'percent' ? ` · ${discountInfo.rule.discount_value}%` : '';
+                breakdownRowsHtml.push(`<div class="flex items-center justify-between text-emerald-600 font-semibold">
+                    <span>Group Discount (${discountInfo.rule.min_adults}+ Adults${ruleSuffix})</span>
+                    <span>-₹${discFmt}</span>
+                </div>`);
+            }
+
+            if (breakdownEl) {
+                if (breakdownRowsHtml.length > 0) {
+                    breakdownEl.innerHTML = breakdownRowsHtml.join('');
+                    breakdownEl.classList.remove('hidden');
+                } else {
+                    breakdownEl.innerHTML = '';
+                    breakdownEl.classList.add('hidden');
                 }
             }
 
@@ -1054,16 +1381,21 @@
             }
             if (infants > 0) guestParts.push(`${infants} ${infants === 1 ? 'Infant' : 'Infants'}`);
 
+            const activePkg = getActiveTourPackage();
+            const activePkgName = activePkg ? String(activePkg.name || '').trim() : '';
+
             window.openModuleBookingModal({
                 travel_date: travelDate,
                 adults: adults,
                 children_2_5: children25,
                 children_6_11: children611,
                 infants: infants,
+                package_name: activePkgName || null,
             }, {
                 dates: document.getElementById('display-date')?.innerText || travelDate,
                 guests: guestParts.join(' · ') || '1 Adult',
                 total: totalText,
+                packageName: activePkgName || null,
             });
         }
     </script>

@@ -221,7 +221,16 @@
         reader.readAsDataURL(file);
     }
 
-    function clearSeoImage(kind) {
+    async function clearSeoImage(kind) {
+        const label = kind === 'twitter' ? 'Twitter Image' : 'Open Graph Image';
+        const confirmed = typeof window.confirmAdminRemove === 'function'
+            ? await window.confirmAdminRemove({
+                title: `Remove ${label}`,
+                message: `Are you sure you want to remove this ${label.toLowerCase()}?`,
+            })
+            : window.confirm(`Are you sure you want to remove this ${label.toLowerCase()}?`);
+        if (!confirmed) return;
+
         const fileInput = document.getElementById(`seo_${kind}_image_file`);
         const hiddenInput = document.getElementById(`seo_${kind}_image_hidden`);
         if (fileInput) fileInput.value = '';

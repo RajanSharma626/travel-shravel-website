@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Concerns\ManagesAvailability;
+use App\Http\Controllers\Concerns\ManagesBookingInquiryToggles;
 use App\Http\Controllers\Concerns\ManagesPricingSettings;
 use App\Http\Controllers\Concerns\NormalizesFaqData;
 use App\Http\Controllers\Concerns\NormalizesLocationData;
@@ -17,6 +18,7 @@ use Illuminate\Support\Str;
 class AdminTourController extends Controller
 {
     use ManagesAvailability;
+    use ManagesBookingInquiryToggles;
     use ManagesPricingSettings;
     use NormalizesFaqData;
     use NormalizesLocationData;
@@ -169,6 +171,24 @@ class AdminTourController extends Controller
             'itinerary' => 'nullable|array',
             'itinerary.*.title' => 'required_with:itinerary|string|max:255',
             'itinerary.*.content' => 'required_with:itinerary|string',
+            'extras' => 'nullable|array',
+            'extras.*.title' => 'nullable|string|max:255',
+            'extras.*.country' => 'nullable|string|max:255',
+            'extras.*.destination' => 'nullable|string|max:255',
+            'extras.*.location' => 'nullable|string|max:255',
+            'extras.*.description' => 'nullable|string',
+            'extras.*.adult_price' => 'nullable|numeric|min:0',
+            'extras.*.child_6_11_price' => 'nullable|numeric|min:0',
+            'extras.*.child_2_5_price' => 'nullable|numeric|min:0',
+            'extras.*.infant_price' => 'nullable|numeric|min:0',
+            'packages' => 'nullable|array',
+            'packages.*.name' => 'nullable|string|max:255',
+            'packages.*.hotel_category' => 'nullable|string|max:255',
+            'packages.*.description' => 'nullable|string',
+            'packages.*.adult_price' => 'nullable|numeric|min:0',
+            'packages.*.child_6_11_price' => 'nullable|numeric|min:0',
+            'packages.*.child_2_5_price' => 'nullable|numeric|min:0',
+            'packages.*.infant_price' => 'nullable|numeric|min:0',
             'important_note' => 'nullable|string',
             'images' => 'nullable|array',
             'images.*' => 'nullable|string',
@@ -178,7 +198,7 @@ class AdminTourController extends Controller
             'map_url' => 'nullable|string',
             'is_active' => 'nullable|boolean',
             'is_featured' => 'nullable|boolean',
-        ], $this->locationValidationRules($requireLocation, $requireLocation), $this->pricingSettingsValidationRules(), $this->faqValidationRules(), $this->seoValidationRules(), $this->availabilityValidationRules()));
+        ], $this->locationValidationRules($requireLocation, $requireLocation), $this->pricingSettingsValidationRules(), $this->faqValidationRules(), $this->seoValidationRules(), $this->availabilityValidationRules(), $this->bookingInquiryToggleValidationRules()));
 
         // Ensure non-null column defaults during partial step saves
         $validated['title'] = $validated['title'] ?? $existingTour?->title ?? 'Untitled Tour Package';
@@ -214,6 +234,7 @@ class AdminTourController extends Controller
 
         $validated['is_active'] = $request->has('is_active');
         $validated['is_featured'] = $request->has('is_featured');
+        $validated = array_merge($validated, $this->extractBookingInquiryToggles($request, $existingTour));
 
         $validated['highlights'] = array_values(array_filter($request->input('highlights', [])));
         $validated['inclusions'] = array_values(array_filter($request->input('inclusions', [])));
@@ -230,6 +251,8 @@ class AdminTourController extends Controller
             : $existingTour?->min_group_size;
         $validated['images'] = array_values(array_filter($request->input('images', [])));
         $validated['itinerary'] = $filteredItinerary;
+        $validated['extras'] = $this->extractNormalizedExtras($request, $existingTour?->extras);
+        $validated['packages'] = $this->extractNormalizedPackages($request, $existingTour?->packages);
         $importantNote = trim((string) ($validated['important_note'] ?? ''));
         $validated['important_note'] = $importantNote !== '' ? $importantNote : null;
         $validated['seo'] = $this->extractNormalizedSeo($request, 'tours/seo');
@@ -325,6 +348,142 @@ class AdminTourController extends Controller
         return $normalized;
     }
 
+    /**
+     * Normalize custom extra tours from the Extras tab submission.
+     */
+    private function extractNormalizedExtras(Request $request, ?array $existingExtras = null): array
+    {
+        if (!$request->boolean('extras_submitted') && !$request->has('extras')) {
+            return is_array($existingExtras) ? array_values($existingExtras) : [];
+        }
+
+        $rawExtras = $request->input('extras', []);
+        if (!is_array($rawExtras)) {
+            return [];
+        }
+
+        $allowedTags = '<p><br><b><strong><i><em><u><ul><ol><li><h2><h3><h4><a><blockquote>';
+        $normalized = [];
+
+        foreach ($rawExtras as $row) {
+            if (!is_array($row)) {
+                continue;
+            }
+
+            $title = trim((string) ($row['title'] ?? ''));
+            $country = trim((string) ($row['country'] ?? ''));
+            $destination = trim((string) ($row['destination'] ?? ''));
+            $location = trim((string) ($row['location'] ?? ''));
+
+            $rawDescription = trim((string) ($row['description'] ?? ''));
+            $cleanDescription = strip_tags($rawDescription, $allowedTags);
+            $cleanDescription = preg_replace('/\son[a-z]+\s*=\s*(["\']).*?\1/i', '', $cleanDescription);
+            $cleanDescription = trim((string) $cleanDescription);
+            $plainText = trim(html_entity_decode(strip_tags($cleanDescription), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+            if ($plainText === '') {
+                $cleanDescription = '';
+            }
+
+            $adultPrice = isset($row['adult_price']) && $row['adult_price'] !== '' ? round((float) $row['adult_price'], 2) : null;
+            $child611Price = isset($row['child_6_11_price']) && $row['child_6_11_price'] !== '' ? round((float) $row['child_6_11_price'], 2) : null;
+            $child25Price = isset($row['child_2_5_price']) && $row['child_2_5_price'] !== '' ? round((float) $row['child_2_5_price'], 2) : null;
+            $infantPrice = isset($row['infant_price']) && $row['infant_price'] !== '' ? round((float) $row['infant_price'], 2) : null;
+
+            $hasAnyContent = $title !== ''
+                || $country !== ''
+                || $destination !== ''
+                || $location !== ''
+                || $cleanDescription !== ''
+                || $adultPrice !== null
+                || $child611Price !== null
+                || $child25Price !== null
+                || $infantPrice !== null;
+
+            if (!$hasAnyContent) {
+                continue;
+            }
+
+            $normalized[] = [
+                'title' => $title,
+                'country' => $country,
+                'destination' => $destination,
+                'location' => $location,
+                'description' => $cleanDescription,
+                'adult_price' => $adultPrice,
+                'child_6_11_price' => $child611Price,
+                'child_2_5_price' => $child25Price,
+                'infant_price' => $infantPrice,
+            ];
+        }
+
+        return array_values($normalized);
+    }
+
+    /**
+     * Normalize package tiers from the Package tab submission.
+     */
+    private function extractNormalizedPackages(Request $request, ?array $existingPackages = null): array
+    {
+        if (!$request->boolean('packages_submitted') && !$request->has('packages')) {
+            return is_array($existingPackages) ? array_values($existingPackages) : [];
+        }
+
+        $rawPackages = $request->input('packages', []);
+        if (!is_array($rawPackages)) {
+            return [];
+        }
+
+        $allowedTags = '<p><br><b><strong><i><em><u><ul><ol><li><h2><h3><h4><a><blockquote>';
+        $normalized = [];
+
+        foreach ($rawPackages as $row) {
+            if (!is_array($row)) {
+                continue;
+            }
+
+            $name = trim((string) ($row['name'] ?? ''));
+            $hotelCategory = trim((string) ($row['hotel_category'] ?? ''));
+
+            $rawDescription = trim((string) ($row['description'] ?? ''));
+            $cleanDescription = strip_tags($rawDescription, $allowedTags);
+            $cleanDescription = preg_replace('/\son[a-z]+\s*=\s*(["\']).*?\1/i', '', $cleanDescription);
+            $cleanDescription = trim((string) $cleanDescription);
+            $plainText = trim(html_entity_decode(strip_tags($cleanDescription), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+            if ($plainText === '') {
+                $cleanDescription = '';
+            }
+
+            $adultPrice = isset($row['adult_price']) && $row['adult_price'] !== '' ? round((float) $row['adult_price'], 2) : null;
+            $child611Price = isset($row['child_6_11_price']) && $row['child_6_11_price'] !== '' ? round((float) $row['child_6_11_price'], 2) : null;
+            $child25Price = isset($row['child_2_5_price']) && $row['child_2_5_price'] !== '' ? round((float) $row['child_2_5_price'], 2) : null;
+            $infantPrice = isset($row['infant_price']) && $row['infant_price'] !== '' ? round((float) $row['infant_price'], 2) : null;
+
+            $hasAnyContent = $name !== ''
+                || $hotelCategory !== ''
+                || $cleanDescription !== ''
+                || $adultPrice !== null
+                || $child611Price !== null
+                || $child25Price !== null
+                || $infantPrice !== null;
+
+            if (!$hasAnyContent) {
+                continue;
+            }
+
+            $normalized[] = [
+                'name' => $name !== '' ? $name : 'Package ' . (count($normalized) + 1),
+                'hotel_category' => $hotelCategory,
+                'description' => $cleanDescription,
+                'adult_price' => $adultPrice,
+                'child_6_11_price' => $child611Price,
+                'child_2_5_price' => $child25Price,
+                'infant_price' => $infantPrice,
+            ];
+        }
+
+        return array_values($normalized);
+    }
+
     private function tourJsonPayload(Tour $tour): array
     {
         return [
@@ -345,7 +504,11 @@ class AdminTourController extends Controller
             'brochure_pdf_name' => $tour->brochure_pdf ? basename($tour->brochure_pdf) : null,
             'brochure_pdf_url' => $tour->brochure_pdf ? asset('storage/' . ltrim($tour->brochure_pdf, '/')) : null,
             'faqs' => $tour->faqs ?? [],
+            'extras' => $tour->extras ?? [],
+            'packages' => $tour->packages ?? [],
             'seo' => $tour->seo ?? [],
+            'enable_booking' => (bool) ($tour->enable_booking ?? true),
+            'enable_inquiry' => (bool) ($tour->enable_inquiry ?? true),
         ];
     }
 
@@ -357,6 +520,8 @@ class AdminTourController extends Controller
             'pricing' => 'Pricing & availability settings saved successfully.',
             'features' => 'Highlights, inclusions & exclusions saved successfully.',
             'itinerary' => 'Day-by-day itinerary saved successfully.',
+            'packages' => 'Packages saved successfully.',
+            'extras' => 'Extras saved successfully.',
             'gallery' => 'Photo gallery saved successfully.',
             'faq' => 'FAQs saved successfully.',
             'seo' => 'SEO meta tags saved successfully.',

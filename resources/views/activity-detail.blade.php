@@ -256,6 +256,8 @@
                                 'child_6_11_price' => $child6to11Price,
                                 'infant_price' => $infantPrice,
                             ];
+                            $showBook = (bool) ($activity->enable_booking ?? true);
+                            $showInquiry = (bool) ($activity->enable_inquiry ?? true);
                         @endphp
                         <div class="bg-white rounded-xl border border-gray-100 overflow-hidden" id="booking-widget">
                             {{-- Price Header --}}
@@ -263,12 +265,19 @@
                                 <p class="text-[13px] opacity-80 mb-1">{{ $priceType === 'fixed' ? 'fixed' : 'from' }} <span class="text-2xl font-semibold ml-1">₹{{ number_format($displayBasePrice, 2) }}</span></p>
                             </div>
 
+                            @if ($showBook || $showInquiry)
                             {{-- Tab Switcher --}}
                             <div class="flex border-b border-gray-100">
-                                <button onclick="switchTab('book')" id="tab-book" class="flex-1 py-4 text-xs font-bold tracking-widest text-[#0A4C95] border-b-2 border-[#0A4C95] transition-all">BOOK</button>
-                                <button onclick="switchTab('inquiry')" id="tab-inquiry" class="flex-1 py-4 text-xs font-bold tracking-widest text-gray-400 border-b-2 border-transparent hover:text-gray-600 transition-all">INQUIRY</button>
+                                @if ($showBook)
+                                    <button onclick="switchTab('book')" id="tab-book" class="flex-1 py-4 text-xs font-bold tracking-widest text-[#0A4C95] border-b-2 border-[#0A4C95] transition-all">BOOK</button>
+                                @endif
+                                @if ($showInquiry)
+                                    <button onclick="switchTab('inquiry')" id="tab-inquiry" class="flex-1 py-4 text-xs font-bold tracking-widest {{ !$showBook ? 'text-[#0A4C95] border-b-2 border-[#0A4C95]' : 'text-gray-400 border-b-2 border-transparent hover:text-gray-600' }} transition-all">INQUIRY</button>
+                                @endif
                             </div>
+                            @endif
 
+                            @if ($showBook)
                             {{-- Book Tab Content --}}
                             <div id="content-book" class="space-y-0">
                                 {{-- Date Selector --}}
@@ -277,7 +286,6 @@
                                         <div>
                                             <p class="text-sm font-semibold text-gray-900 mb-1">Date</p>
                                             <p id="display-date" class="text-[15px] text-navy">{{ date('d/m/Y') }}</p>
-                                            <span id="activity-date-availability-badge" class="hidden inline-block mt-1 px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold">Unavailable on selected date</span>
                                         </div>
                                         <i class="fa-solid fa-chevron-down text-xs text-gray-400"></i>
                                     </div>
@@ -365,9 +373,11 @@
                                     </button>
                                 </div>
                             </div>
+                            @endif
 
+                            @if ($showInquiry)
                             {{-- Inquiry Tab Content --}}
-                            <div id="content-inquiry" class="hidden p-8 space-y-6">
+                            <div id="content-inquiry" class="{{ !$showBook ? '' : 'hidden ' }}p-8 space-y-6">
                                 <div class="space-y-4">
                                     <div class="relative">
                                         <p class="text-[11px] text-gray-400 mb-1">Name *</p>
@@ -392,6 +402,7 @@
                                     </button>
                                 </div>
                             </div>
+                            @endif
                             
                             {{-- Bottom Aesthetic Bar --}}
                             <div class="h-1 bg-[#0A4C95]"></div>
@@ -693,19 +704,27 @@
             const inquiryBtn = document.getElementById('tab-inquiry');
 
             if (tab === 'book') {
-                bookContent.classList.remove('hidden');
-                inquiryContent.classList.add('hidden');
-                bookBtn.classList.add('text-[#0A4C95]', 'border-[#0A4C95]');
-                bookBtn.classList.remove('text-gray-400', 'border-transparent');
-                inquiryBtn.classList.remove('text-[#0A4C95]', 'border-[#0A4C95]');
-                inquiryBtn.classList.add('text-gray-400', 'border-transparent');
+                if (bookContent) bookContent.classList.remove('hidden');
+                if (inquiryContent) inquiryContent.classList.add('hidden');
+                if (bookBtn) {
+                    bookBtn.classList.add('text-[#0A4C95]', 'border-[#0A4C95]');
+                    bookBtn.classList.remove('text-gray-400', 'border-transparent');
+                }
+                if (inquiryBtn) {
+                    inquiryBtn.classList.remove('text-[#0A4C95]', 'border-[#0A4C95]');
+                    inquiryBtn.classList.add('text-gray-400', 'border-transparent');
+                }
             } else {
-                bookContent.classList.add('hidden');
-                inquiryContent.classList.remove('hidden');
-                inquiryBtn.classList.add('text-[#0A4C95]', 'border-[#0A4C95]');
-                inquiryBtn.classList.remove('text-gray-400', 'border-transparent');
-                bookBtn.classList.remove('text-[#0A4C95]', 'border-[#0A4C95]');
-                bookBtn.classList.add('text-gray-400', 'border-transparent');
+                if (bookContent) bookContent.classList.add('hidden');
+                if (inquiryContent) inquiryContent.classList.remove('hidden');
+                if (inquiryBtn) {
+                    inquiryBtn.classList.add('text-[#0A4C95]', 'border-[#0A4C95]');
+                    inquiryBtn.classList.remove('text-gray-400', 'border-transparent');
+                }
+                if (bookBtn) {
+                    bookBtn.classList.remove('text-[#0A4C95]', 'border-[#0A4C95]');
+                    bookBtn.classList.add('text-gray-400', 'border-transparent');
+                }
             }
         }
 
@@ -716,7 +735,6 @@
 
         function recalculateActivityEstimate() {
             const totalEl = document.getElementById('booking-estimated-total');
-            const dateBadge = document.getElementById('activity-date-availability-badge');
             const bookBtn = document.getElementById('activity-book-submit-btn');
 
             const dayOverride = selectedActivityYmd && activityAvailabilityMap && !Array.isArray(activityAvailabilityMap)
@@ -724,7 +742,6 @@
                 : null;
             const isDateAvailable = !dayOverride || dayOverride.is_available !== false;
 
-            if (dateBadge) dateBadge.classList.toggle('hidden', isDateAvailable);
             if (bookBtn) {
                 bookBtn.disabled = !isDateAvailable;
                 bookBtn.innerText = isDateAvailable ? 'BOOK NOW' : 'UNAVAILABLE ON SELECTED DATE';

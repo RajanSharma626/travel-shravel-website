@@ -79,6 +79,13 @@ class BookingController extends Controller
         $hotel = Hotel::where('slug', $slug)->where('is_active', true)->firstOrFail();
         $settings = SiteSetting::getModuleSettings('hotels');
 
+        if (!($hotel->enable_booking ?? true)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Booking is currently disabled for this hotel.',
+            ], 422);
+        }
+
         if (empty($settings['allow_online_booking'])) {
             return response()->json([
                 'success' => false,
@@ -179,6 +186,13 @@ class BookingController extends Controller
     {
         $hotel = Hotel::where('slug', $slug)->where('is_active', true)->firstOrFail();
 
+        if (!($hotel->enable_inquiry ?? true)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Inquiry is currently disabled for this hotel.',
+            ], 422);
+        }
+
         $validated = $request->validate([
             'name' => 'required|string|max:120',
             'email' => 'required|email|max:160',
@@ -207,6 +221,13 @@ class BookingController extends Controller
         $tour = Tour::where('slug', $slug)->where('is_active', true)->firstOrFail();
         $settings = SiteSetting::getModuleSettings('tours');
 
+        if (!($tour->enable_booking ?? true)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Booking is currently disabled for this tour.',
+            ], 422);
+        }
+
         if (empty($settings['allow_online_booking'])) {
             return response()->json([
                 'success' => false,
@@ -231,6 +252,7 @@ class BookingController extends Controller
             'children_2_5' => 'nullable|integer|min:0|max:50',
             'children_6_11' => 'nullable|integer|min:0|max:50',
             'infants' => 'nullable|integer|min:0|max:50',
+            'package_name' => 'nullable|string|max:255',
             'guest_names' => 'nullable|array',
             'guest_names.*' => 'nullable|string|max:120',
             'notes' => 'nullable|string|max:1000',
@@ -243,13 +265,16 @@ class BookingController extends Controller
             return $otpError;
         }
 
+        $selectedPackageName = trim((string) ($validated['package_name'] ?? '')) ?: null;
+
         $pricing = BookingCalculator::calculateTour(
             $tour,
             $validated['travel_date'],
             (int) $validated['adults'],
             (int) ($validated['children_2_5'] ?? 0),
             (int) ($validated['children_6_11'] ?? 0),
-            (int) ($validated['infants'] ?? 0)
+            (int) ($validated['infants'] ?? 0),
+            $selectedPackageName
         );
 
         if (!$pricing['available']) {
@@ -281,6 +306,7 @@ class BookingController extends Controller
             'children_2_5' => (int) ($validated['children_2_5'] ?? 0),
             'children_6_11' => (int) ($validated['children_6_11'] ?? 0),
             'infants' => (int) ($validated['infants'] ?? 0),
+            'room_type' => $selectedPackageName,
             'guest_names' => $guestNames ?: null,
             'subtotal' => $pricing['subtotal'],
             'tax_amount' => $pricing['tax_amount'],
@@ -308,6 +334,13 @@ class BookingController extends Controller
     public function inquiryTour(Request $request, string $slug)
     {
         $tour = Tour::where('slug', $slug)->where('is_active', true)->firstOrFail();
+
+        if (!($tour->enable_inquiry ?? true)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Inquiry is currently disabled for this tour.',
+            ], 422);
+        }
 
         $validated = $request->validate([
             'name' => 'required|string|max:120',

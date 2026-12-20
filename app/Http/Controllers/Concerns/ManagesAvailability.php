@@ -57,7 +57,45 @@ trait ManagesAvailability
                 return max(0.0, (float) $value);
             };
 
-            $normalized[$dateKey] = [
+            $normalizeAdultDiscounts = static function ($rawRules): array {
+                if (!is_array($rawRules)) {
+                    return [];
+                }
+                $byMin = [];
+                foreach ($rawRules as $rule) {
+                    if (!is_array($rule)) {
+                        continue;
+                    }
+                    $minRaw = $rule['min_adults'] ?? null;
+                    $valRaw = $rule['discount_value'] ?? null;
+                    if ($minRaw === null || $minRaw === '' || !is_numeric($minRaw)) {
+                        continue;
+                    }
+                    if ($valRaw === null || $valRaw === '' || !is_numeric($valRaw)) {
+                        continue;
+                    }
+                    $minAdults = (int) $minRaw;
+                    $val = round((float) $valRaw, 2);
+                    if ($minAdults < 1 || $val <= 0) {
+                        continue;
+                    }
+                    $type = in_array(($rule['discount_type'] ?? 'fixed'), ['fixed', 'per_adult', 'percent'], true)
+                        ? (string) $rule['discount_type']
+                        : 'fixed';
+                    if ($type === 'percent') {
+                        $val = min(100.0, $val);
+                    }
+                    $byMin[$minAdults] = [
+                        'min_adults' => $minAdults,
+                        'discount_type' => $type,
+                        'discount_value' => $val,
+                    ];
+                }
+                ksort($byMin);
+                return array_values($byMin);
+            };
+
+            $normalizedEntry = [
                 'is_available' => array_key_exists('is_available', $entry)
                     ? filter_var($entry['is_available'], FILTER_VALIDATE_BOOLEAN)
                     : true,
@@ -67,6 +105,13 @@ trait ManagesAvailability
                 'child_6_11_price' => $normalizePrice($entry['child_6_11_price'] ?? null),
                 'infant_price' => $normalizePrice($entry['infant_price'] ?? null),
             ];
+
+            $dayDiscounts = $normalizeAdultDiscounts($entry['adult_discounts'] ?? []);
+            if (!empty($dayDiscounts)) {
+                $normalizedEntry['adult_discounts'] = $dayDiscounts;
+            }
+
+            $normalized[$dateKey] = $normalizedEntry;
         }
 
         ksort($normalized);

@@ -400,6 +400,8 @@
                             $disableInfantBooking = !empty($hotelPricing['disable_infant_booking']);
                             $hotelModuleSettings = \App\Models\SiteSetting::getModuleSettings('hotels');
                             $hotelTaxPercent = max(0.0, (float) ($hotelModuleSettings['tax_percent'] ?? 18));
+                            $showBook = (bool) ($hotel->enable_booking ?? true);
+                            $showInquiry = (bool) ($hotel->enable_inquiry ?? true);
                         @endphp
                         {{-- Premium Booking/Inquiry Widget --}}
                         <div class="bg-white rounded-xl border border-gray-100 overflow-hidden shadow-sm" id="booking-widget">
@@ -409,12 +411,19 @@
                                 <p class="text-xs text-slate-300" id="selected-room-indicator">{{ $hotelPriceType === 'by_person' ? 'Per-Person Pricing' : 'Standard Room Rate' }}</p>
                             </div>
 
+                            @if ($showBook || $showInquiry)
                             {{-- Tab Switcher --}}
                             <div class="flex border-b border-gray-100">
-                                <button onclick="switchTab('book')" id="tab-book" class="flex-1 py-4 text-xs font-bold tracking-widest text-[#0A4C95] border-b-2 border-[#0A4C95] transition-all">BOOK</button>
-                                <button onclick="switchTab('inquiry')" id="tab-inquiry" class="flex-1 py-4 text-xs font-bold tracking-widest text-gray-400 border-b-2 border-transparent hover:text-gray-600 transition-all">INQUIRY</button>
+                                @if ($showBook)
+                                    <button onclick="switchTab('book')" id="tab-book" class="flex-1 py-4 text-xs font-bold tracking-widest text-[#0A4C95] border-b-2 border-[#0A4C95] transition-all">BOOK</button>
+                                @endif
+                                @if ($showInquiry)
+                                    <button onclick="switchTab('inquiry')" id="tab-inquiry" class="flex-1 py-4 text-xs font-bold tracking-widest {{ !$showBook ? 'text-[#0A4C95] border-b-2 border-[#0A4C95]' : 'text-gray-400 border-b-2 border-transparent hover:text-gray-600' }} transition-all">INQUIRY</button>
+                                @endif
                             </div>
+                            @endif
 
+                            @if ($showBook)
                             {{-- Book Tab Content --}}
                             <div id="content-book" class="space-y-0">
                                 {{-- Date Selector --}}
@@ -429,9 +438,6 @@
                                         <p id="display-checkout" class="text-sm text-navy font-medium">--/--/----</p>
                                         <input type="date" id="checkout-picker" class="hidden" onchange="updateDate('checkout', this.value)">
                                     </div>
-                                </div>
-                                <div id="hotel-date-availability-alert" class="hidden px-4 py-2 bg-rose-50 border-b border-rose-200 text-rose-700 text-xs font-semibold text-center">
-                                    Unavailable for selected date(s)
                                 </div>
 
                                 {{-- Interactive Availability & Pricing Calendar --}}
@@ -530,9 +536,12 @@
                                     </button>
                                 </div>
                             </div>
+                            @endif
 
+                            @if ($showInquiry)
                             {{-- Inquiry Tab Content --}}
-                            @include('partials.inquiry-tab', ['module' => 'hotels', 'slug' => $hotel->slug])
+                            @include('partials.inquiry-tab', ['module' => 'hotels', 'slug' => $hotel->slug, 'isActive' => !$showBook])
+                            @endif
                             
                             {{-- Bottom Aesthetic Bar --}}
                             <div class="h-1 bg-[#0A4C95]"></div>
@@ -938,9 +947,7 @@
                 subtotal = activeRoomRate * nights * rooms;
             }
 
-            const availAlert = document.getElementById('hotel-date-availability-alert');
             const bookBtn = document.getElementById('hotel-book-submit-btn');
-            if (availAlert) availAlert.classList.toggle('hidden', !nightsUnavailable);
             if (bookBtn) {
                 bookBtn.disabled = nightsUnavailable;
                 bookBtn.innerText = nightsUnavailable ? 'UNAVAILABLE ON SELECTED DATES' : 'BOOK NOW';
@@ -1025,19 +1032,27 @@
             const inquiryBtn = document.getElementById('tab-inquiry');
 
             if (tab === 'book') {
-                bookContent.classList.remove('hidden');
-                inquiryContent.classList.add('hidden');
-                bookBtn.classList.add('text-[#0A4C95]', 'border-[#0A4C95]');
-                bookBtn.classList.remove('text-gray-400', 'border-transparent');
-                inquiryBtn.classList.remove('text-[#0A4C95]', 'border-[#0A4C95]');
-                inquiryBtn.classList.add('text-gray-400', 'border-transparent');
+                if (bookContent) bookContent.classList.remove('hidden');
+                if (inquiryContent) inquiryContent.classList.add('hidden');
+                if (bookBtn) {
+                    bookBtn.classList.add('text-[#0A4C95]', 'border-[#0A4C95]');
+                    bookBtn.classList.remove('text-gray-400', 'border-transparent');
+                }
+                if (inquiryBtn) {
+                    inquiryBtn.classList.remove('text-[#0A4C95]', 'border-[#0A4C95]');
+                    inquiryBtn.classList.add('text-gray-400', 'border-transparent');
+                }
             } else {
-                bookContent.classList.add('hidden');
-                inquiryContent.classList.remove('hidden');
-                inquiryBtn.classList.add('text-[#0A4C95]', 'border-[#0A4C95]');
-                inquiryBtn.classList.remove('text-gray-400', 'border-transparent');
-                bookBtn.classList.remove('text-[#0A4C95]', 'border-[#0A4C95]');
-                bookBtn.classList.add('text-gray-400', 'border-transparent');
+                if (bookContent) bookContent.classList.add('hidden');
+                if (inquiryContent) inquiryContent.classList.remove('hidden');
+                if (inquiryBtn) {
+                    inquiryBtn.classList.add('text-[#0A4C95]', 'border-[#0A4C95]');
+                    inquiryBtn.classList.remove('text-gray-400', 'border-transparent');
+                }
+                if (bookBtn) {
+                    bookBtn.classList.remove('text-[#0A4C95]', 'border-[#0A4C95]');
+                    bookBtn.classList.add('text-gray-400', 'border-transparent');
+                }
             }
         }
 

@@ -30,7 +30,7 @@
     ];
 
     $errorTab = null;
-    if ($errors->hasAny(['title', 'duration', 'group_size', 'languages', 'cancellation_policy', 'description'])) {
+    if ($errors->hasAny(['title', 'duration', 'group_size', 'languages', 'cancellation_policy', 'description', 'enable_booking', 'enable_inquiry'])) {
         $errorTab = 'general';
     } elseif ($errors->hasAny(['country', 'city', 'location', 'state', 'map_url'])) {
         $errorTab = 'location';
@@ -179,6 +179,8 @@
                     </label>
                 </div>
 
+                @include('admin.partials.booking-inquiry-toggles', ['model' => $activity ?? null])
+
                 <div>
                     <div class="flex items-center justify-between mb-1.5">
                         <label for="description-editor" class="block text-xs font-semibold text-slate-600">Activity Description</label>
@@ -251,37 +253,34 @@
                         'key' => 'highlights',
                         'label' => 'Activity Highlights',
                         'placeholder' => 'e.g. Tandem flight with certified pilot, GoPro video option...',
-                        'badgeClass' => 'bg-blue-50 text-primary border-blue-200',
                         'items' => $highlights,
                     ],
                     [
                         'key' => 'inclusions',
                         'label' => 'Inclusions',
                         'placeholder' => 'e.g. Safety harness & helmet, Certified instructor...',
-                        'badgeClass' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
                         'items' => $inclusions,
                     ],
                     [
                         'key' => 'exclusions',
                         'label' => 'Exclusions',
                         'placeholder' => 'e.g. Personal expenses, Hotel pick-up...',
-                        'badgeClass' => 'bg-rose-50 text-rose-700 border-rose-200',
                         'items' => $exclusions,
                     ],
                 ];
             @endphp
             <div data-activity-panel="features" class="activity-tab-panel space-y-6 {{ $initialTab === 'features' ? '' : 'hidden' }}">
-                @foreach ($featureEditors as $fe)
-                    <div>
-                        <div class="flex items-center justify-between mb-1.5">
+                @foreach ($featureEditors as $idx => $fe)
+                    @if ($idx === 1)
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 items-stretch">
+                    @endif
+                    <div class="{{ $idx >= 1 ? 'flex flex-col h-full' : '' }}">
+                        <div class="flex items-center justify-between mb-1.5 shrink-0">
                             <label for="{{ $fe['key'] }}-editor" class="block text-xs font-bold text-slate-700">{{ $fe['label'] }}</label>
-                            <span id="{{ $fe['key'] }}-item-count" class="text-[10px] font-semibold px-2 py-0.5 rounded-full border {{ $fe['badgeClass'] }}">
-                                {{ count($fe['items']) }} {{ count($fe['items']) === 1 ? 'item' : 'items' }}
-                            </span>
                         </div>
 
-                        <div class="rounded-xl border border-slate-200 overflow-hidden bg-white focus-within:ring-2 focus-within:ring-primary focus-within:border-transparent transition">
-                            <div class="flex items-center gap-1 px-2.5 py-1.5 bg-slate-50 border-b border-slate-200" role="toolbar" aria-label="{{ $fe['label'] }} formatting">
+                        <div class="{{ $idx >= 1 ? 'flex-1 flex flex-col ' : '' }}rounded-xl border border-slate-200 overflow-hidden bg-white focus-within:ring-2 focus-within:ring-primary focus-within:border-transparent transition">
+                            <div class="flex items-center gap-1 px-2.5 py-1.5 bg-slate-50 border-b border-slate-200 shrink-0" role="toolbar" aria-label="{{ $fe['label'] }} formatting">
                                 <button type="button" onmousedown="event.preventDefault()" onclick="execFeatureCmd('{{ $fe['key'] }}', 'bold')" title="Bold" class="w-7 h-7 rounded-md text-xs text-slate-600 hover:bg-slate-200/70 hover:text-slate-900 flex items-center justify-center transition cursor-pointer"><i class="fa-solid fa-bold"></i></button>
                                 <button type="button" onmousedown="event.preventDefault()" onclick="execFeatureCmd('{{ $fe['key'] }}', 'italic')" title="Italic" class="w-7 h-7 rounded-md text-xs text-slate-600 hover:bg-slate-200/70 hover:text-slate-900 flex items-center justify-center transition cursor-pointer"><i class="fa-solid fa-italic"></i></button>
                                 <button type="button" onmousedown="event.preventDefault()" onclick="execFeatureCmd('{{ $fe['key'] }}', 'underline')" title="Underline" class="w-7 h-7 rounded-md text-xs text-slate-600 hover:bg-slate-200/70 hover:text-slate-900 flex items-center justify-center transition cursor-pointer"><i class="fa-solid fa-underline"></i></button>
@@ -291,13 +290,13 @@
                                 <button type="button" onmousedown="event.preventDefault()" onclick="execFeatureCmd('{{ $fe['key'] }}', 'redo')" title="Redo" class="w-7 h-7 rounded-md text-xs text-slate-600 hover:bg-slate-200/70 hover:text-slate-900 flex items-center justify-center transition cursor-pointer"><i class="fa-solid fa-rotate-right"></i></button>
                             </div>
 
-                            <div class="relative">
+                            <div class="relative {{ $idx >= 1 ? 'flex-1 flex flex-col' : '' }}">
                                 <div id="{{ $fe['key'] }}-editor"
                                      data-feature-key="{{ $fe['key'] }}"
                                      contenteditable="true"
                                      role="textbox"
                                      aria-multiline="true"
-                                     class="feature-list-editor min-h-[120px] max-h-[260px] overflow-y-auto px-3.5 py-3 text-xs text-slate-700 leading-relaxed outline-none [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:space-y-1.5 [&_li]:leading-relaxed"><ul>@forelse ($fe['items'] as $item)<li>{!! preg_replace('/<(b|strong|i|em|u)\b[^>]*>/i', '<$1>', strip_tags((string) $item, '<b><strong><i><em><u>')) !!}</li>@empty<li><br></li>@endforelse</ul></div>
+                                     class="feature-list-editor {{ $idx >= 1 ? 'flex-1 ' : '' }}min-h-[120px] max-h-[260px] overflow-y-auto px-3.5 py-3 text-xs text-slate-700 leading-relaxed outline-none [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:space-y-1.5 [&_li]:leading-relaxed"><ul>@forelse ($fe['items'] as $item)<li>{!! preg_replace('/<(b|strong|i|em|u)\b[^>]*>/i', '<$1>', strip_tags((string) $item, '<b><strong><i><em><u>')) !!}</li>@empty<li><br></li>@endforelse</ul></div>
                                 <span id="{{ $fe['key'] }}-placeholder" class="pointer-events-none absolute top-3 left-8 text-xs text-slate-400 {{ count($fe['items']) > 0 ? 'hidden' : '' }}">
                                     {{ $fe['placeholder'] }}
                                 </span>
@@ -310,6 +309,9 @@
                             @endforeach
                         </div>
                     </div>
+                    @if ($idx === 2)
+                        </div>
+                    @endif
                 @endforeach
             </div>
 
@@ -738,9 +740,17 @@
         if (!document.getElementById('primary-image-input').value) setAsPrimary(url);
     }
 
-    function removeSavedGalleryImage(btn) {
+    async function removeSavedGalleryImage(btn) {
         const card = btn.closest('.gallery-preview-card');
         if (!card) return;
+        const confirmed = typeof window.confirmAdminRemove === 'function'
+            ? await window.confirmAdminRemove({
+                title: 'Remove Gallery Image',
+                message: 'Are you sure you want to remove this image from the gallery?',
+            })
+            : window.confirm('Are you sure you want to remove this image from the gallery?');
+        if (!confirmed) return;
+
         const removedKey = card.dataset.primaryKey;
         card.remove();
 
@@ -815,8 +825,17 @@
         renderLocalFilePreviews();
     }
 
-    function removeLocalFile(index) {
+    async function removeLocalFile(index) {
         const removed = selectedLocalFiles[index];
+        const confirmed = typeof window.confirmAdminRemove === 'function'
+            ? await window.confirmAdminRemove({
+                title: 'Remove Image',
+                message: 'Are you sure you want to remove this uploaded image?',
+                item: removed?.name || '',
+            })
+            : window.confirm('Are you sure you want to remove this uploaded image?');
+        if (!confirmed) return;
+
         selectedLocalFiles.splice(index, 1);
         syncLocalFileInput();
         const primaryInput = document.getElementById('primary-image-input');
@@ -1105,7 +1124,6 @@
         const editor = document.getElementById(`${key}-editor`);
         const hiddenWrap = document.getElementById(`${key}-hidden-inputs`);
         const placeholder = document.getElementById(`${key}-placeholder`);
-        const countEl = document.getElementById(`${key}-item-count`);
         if (!editor || !hiddenWrap) return;
 
         const list = ensureFeatureListStructure(editor);
@@ -1118,7 +1136,6 @@
 
         hiddenWrap.innerHTML = items.map(val => `<input type="hidden" name="${key}[]" value="${escapeHtml(val)}">`).join('');
         if (placeholder) placeholder.classList.toggle('hidden', items.length > 0);
-        if (countEl) countEl.textContent = `${items.length} ${items.length === 1 ? 'item' : 'items'}`;
     }
 
     function syncAllFeatureEditors() {

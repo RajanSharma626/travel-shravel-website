@@ -123,14 +123,22 @@ class BookingCalculator
         }
 
         $settings = SiteSetting::getModuleSettings('hotels');
+        $firstNightEntry = ($startDate && isset($availability[$startDate->format('Y-m-d')]) && is_array($availability[$startDate->format('Y-m-d')]))
+            ? $availability[$startDate->format('Y-m-d')]
+            : [];
+        $discountInfo = self::calculateAdultDiscount($subtotal, $adults, $firstNightEntry, $pricing);
+        $subtotalAfterDiscount = max(0.0, round($subtotal - $discountInfo['amount'], 2));
+
         $taxPercent = max(0.0, (float) ($settings['tax_percent'] ?? 18));
-        $taxAmount = round($subtotal * ($taxPercent / 100), 2);
-        $totalAmount = round($subtotal + $taxAmount, 2);
+        $taxAmount = round($subtotalAfterDiscount * ($taxPercent / 100), 2);
+        $totalAmount = round($subtotalAfterDiscount + $taxAmount, 2);
 
         return [
             'available' => !$unavailable,
             'nights' => $nights,
-            'subtotal' => round($subtotal, 2),
+            'discount_amount' => $discountInfo['amount'],
+            'discount_rule' => $discountInfo['rule'],
+            'subtotal' => round($subtotalAfterDiscount, 2),
             'tax_percent' => $taxPercent,
             'tax_amount' => $taxAmount,
             'total_amount' => $totalAmount,
@@ -143,19 +151,35 @@ class BookingCalculator
         int $adults = 1,
         int $children25 = 0,
         int $children611 = 0,
-        int $infants = 0
+        int $infants = 0,
+        ?string $packageName = null
     ): array {
         $pricing = is_array($tour->pricing_settings) ? $tour->pricing_settings : [];
         $availability = is_array($tour->availability) ? $tour->availability : [];
         $fallbackPrice = (float) $tour->price;
         $priceType = ($pricing['price_type'] ?? 'by_person') === 'fixed' ? 'fixed' : 'by_person';
 
+        $matchedPackage = null;
+        if ($packageName !== null && trim($packageName) !== '' && is_array($tour->packages)) {
+            $needle = trim($packageName);
+            foreach ($tour->packages as $pkg) {
+                $pkgTitle = trim((string) ($pkg['name'] ?? ''));
+                if ($pkgTitle !== '' && strcasecmp($pkgTitle, $needle) === 0) {
+                    $matchedPackage = $pkg;
+                    break;
+                }
+            }
+        }
+
         $entry = ($travelYmd && isset($availability[$travelYmd]) && is_array($availability[$travelYmd])) ? $availability[$travelYmd] : [];
 
         if ($priceType === 'fixed') {
             $overrideFixed = self::resolveAdultOverride($entry);
             $fixedPrice = isset($pricing['fixed_price']) && $pricing['fixed_price'] !== '' ? (float) $pricing['fixed_price'] : $fallbackPrice;
-            $subtotal = $overrideFixed ?? $fixedPrice;
+            $pkgFixed = ($matchedPackage && isset($matchedPackage['adult_price']) && $matchedPackage['adult_price'] !== '')
+                ? (float) $matchedPackage['adult_price']
+                : null;
+            $subtotal = $pkgFixed ?? ($overrideFixed ?? $fixedPrice);
         } else {
             $legacyChild = isset($pricing['child_price']) && $pricing['child_price'] !== '' ? (float) $pricing['child_price'] : 0.0;
             $defAdult = isset($pricing['adult_price']) && $pricing['adult_price'] !== '' ? (float) $pricing['adult_price'] : $fallbackPrice;
@@ -163,28 +187,103 @@ class BookingCalculator
             $defC611 = isset($pricing['child_6_11_price']) && $pricing['child_6_11_price'] !== '' ? (float) $pricing['child_6_11_price'] : $legacyChild;
             $defInfant = isset($pricing['infant_price']) && $pricing['infant_price'] !== '' ? (float) $pricing['infant_price'] : 0.0;
 
-            $aRate = self::resolveAdultOverride($entry) ?? $defAdult;
+            $aRate = ($matchedPackage && isset($matchedPackage['adult_price']) && $matchedPackage['adult_price'] !== '')
+                ? (float) $matchedPackage['adult_price']
+                : (self::resolveAdultOverride($entry) ?? $defAdult);
+
             $c1Raw = $entry['child_2_5_price'] ?? $entry['child_price'] ?? null;
-            $c1Rate = $c1Raw !== null && $c1Raw !== '' ? (float) $c1Raw : $defC25;
-            $c2Rate = isset($entry['child_6_11_price']) && $entry['child_6_11_price'] !== '' ? (float) $entry['child_6_11_price'] : $defC611;
-            $iRate = isset($entry['infant_price']) && $entry['infant_price'] !== '' ? (float) $entry['infant_price'] : $defInfant;
+            $c1Rate = ($matchedPackage && isset($matchedPackage['child_2_5_price']) && $matchedPackage['child_2_5_price'] !== '')
+                ? (float) $matchedPackage['child_2_5_price']
+                : ($c1Raw !== null && $c1Raw !== '' ? (float) $c1Raw : $defC25);
+
+            $c2Rate = ($matchedPackage && isset($matchedPackage['child_6_11_price']) && $matchedPackage['child_6_11_price'] !== '')
+                ? (float) $matchedPackage['child_6_11_price']
+                : (isset($entry['child_6_11_price']) && $entry['child_6_11_price'] !== '' ? (float) $entry['child_6_11_price'] : $defC611);
+
+            $iRate = ($matchedPackage && isset($matchedPackage['infant_price']) && $matchedPackage['infant_price'] !== '')
+                ? (float) $matchedPackage['infant_price']
+                : (isset($entry['infant_price']) && $entry['infant_price'] !== '' ? (float) $entry['infant_price'] : $defInfant);
 
             $subtotal = ($adults * $aRate) + ($children25 * $c1Rate) + ($children611 * $c2Rate) + ($infants * $iRate);
         }
 
         $available = self::isEntryAvailable($entry);
+        $discountInfo = self::calculateAdultDiscount($subtotal, $adults, $entry, $pricing);
+        $subtotalAfterDiscount = max(0.0, round($subtotal - $discountInfo['amount'], 2));
 
         $settings = SiteSetting::getModuleSettings('tours');
         $taxPercent = max(0.0, (float) ($settings['tax_percent'] ?? 0));
-        $taxAmount = round($subtotal * ($taxPercent / 100), 2);
-        $totalAmount = round($subtotal + $taxAmount, 2);
+        $taxAmount = round($subtotalAfterDiscount * ($taxPercent / 100), 2);
+        $totalAmount = round($subtotalAfterDiscount + $taxAmount, 2);
 
         return [
             'available' => $available,
-            'subtotal' => round($subtotal, 2),
+            'discount_amount' => $discountInfo['amount'],
+            'discount_rule' => $discountInfo['rule'],
+            'subtotal' => round($subtotalAfterDiscount, 2),
             'tax_percent' => $taxPercent,
             'tax_amount' => $taxAmount,
             'total_amount' => $totalAmount,
+        ];
+    }
+
+    /**
+     * Resolve day-wise or default adult-count discount tier for a booking subtotal.
+     */
+    public static function calculateAdultDiscount(float $subtotal, int $adults, array $dayEntry = [], array $pricingSettings = []): array
+    {
+        if ($subtotal <= 0 || $adults < 1) {
+            return ['amount' => 0.0, 'rule' => null];
+        }
+
+        $dayRules = isset($dayEntry['adult_discounts']) && is_array($dayEntry['adult_discounts'])
+            ? $dayEntry['adult_discounts']
+            : [];
+        $defaultRules = isset($pricingSettings['adult_discounts']) && is_array($pricingSettings['adult_discounts'])
+            ? $pricingSettings['adult_discounts']
+            : [];
+
+        $rules = !empty($dayRules) ? $dayRules : $defaultRules;
+        if (empty($rules)) {
+            return ['amount' => 0.0, 'rule' => null];
+        }
+
+        $matched = null;
+        foreach ($rules as $rule) {
+            if (!is_array($rule)) {
+                continue;
+            }
+            $minAdults = isset($rule['min_adults']) ? (int) $rule['min_adults'] : 0;
+            $value = isset($rule['discount_value']) ? (float) $rule['discount_value'] : 0.0;
+            if ($minAdults < 1 || $value <= 0 || $adults < $minAdults) {
+                continue;
+            }
+            if ($matched === null || $minAdults >= (int) $matched['min_adults']) {
+                $matched = [
+                    'min_adults' => $minAdults,
+                    'discount_type' => in_array(($rule['discount_type'] ?? 'fixed'), ['fixed', 'per_adult', 'percent'], true)
+                        ? (string) $rule['discount_type']
+                        : 'fixed',
+                    'discount_value' => $value,
+                ];
+            }
+        }
+
+        if ($matched === null) {
+            return ['amount' => 0.0, 'rule' => null];
+        }
+
+        $amount = match ($matched['discount_type']) {
+            'percent' => $subtotal * (min(100.0, $matched['discount_value']) / 100.0),
+            'per_adult' => $adults * $matched['discount_value'],
+            default => $matched['discount_value'],
+        };
+
+        $amount = round(min($subtotal, max(0.0, $amount)), 2);
+
+        return [
+            'amount' => $amount,
+            'rule' => $matched,
         ];
     }
 }

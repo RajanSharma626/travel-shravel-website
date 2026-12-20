@@ -16,7 +16,57 @@ trait ManagesPricingSettings
             'pricing_settings.child_2_5_price' => 'nullable|numeric|min:0',
             'pricing_settings.child_6_11_price' => 'nullable|numeric|min:0',
             'pricing_settings.infant_price' => 'nullable|numeric|min:0',
+            'pricing_settings.adult_discounts' => 'nullable|array',
+            'pricing_settings.adult_discounts.*.min_adults' => 'nullable|integer|min:1|max:500',
+            'pricing_settings.adult_discounts.*.discount_type' => 'nullable|in:fixed,per_adult,percent',
+            'pricing_settings.adult_discounts.*.discount_value' => 'nullable|numeric|min:0',
         ];
+    }
+
+    /**
+     * Normalize adult-count discount rules sorted ascending by minimum adults.
+     */
+    protected function normalizeAdultDiscountRules(mixed $rawRules): array
+    {
+        if (!is_array($rawRules)) {
+            return [];
+        }
+
+        $byMinAdults = [];
+        foreach ($rawRules as $rule) {
+            if (!is_array($rule)) {
+                continue;
+            }
+            $minAdultsRaw = $rule['min_adults'] ?? null;
+            $valueRaw = $rule['discount_value'] ?? null;
+            if ($minAdultsRaw === null || $minAdultsRaw === '' || !is_numeric($minAdultsRaw)) {
+                continue;
+            }
+            if ($valueRaw === null || $valueRaw === '' || !is_numeric($valueRaw)) {
+                continue;
+            }
+            $minAdults = (int) $minAdultsRaw;
+            $discountValue = round((float) $valueRaw, 2);
+            if ($minAdults < 1 || $discountValue <= 0) {
+                continue;
+            }
+            $discountType = in_array(($rule['discount_type'] ?? 'fixed'), ['fixed', 'per_adult', 'percent'], true)
+                ? (string) $rule['discount_type']
+                : 'fixed';
+            if ($discountType === 'percent') {
+                $discountValue = min(100.0, $discountValue);
+            }
+
+            $byMinAdults[$minAdults] = [
+                'min_adults' => $minAdults,
+                'discount_type' => $discountType,
+                'discount_value' => $discountValue,
+            ];
+        }
+
+        ksort($byMinAdults);
+
+        return array_values($byMinAdults);
     }
 
     protected function extractNormalizedPricingSettings(Request $request, ?array $existing = null): array
@@ -31,6 +81,12 @@ trait ManagesPricingSettings
             ? 'fixed'
             : 'by_person';
 
+        $adultDiscountsSubmitted = filter_var($raw['adult_discounts_submitted'] ?? false, FILTER_VALIDATE_BOOLEAN)
+            || array_key_exists('adult_discounts', $raw);
+        $adultDiscounts = $adultDiscountsSubmitted
+            ? $this->normalizeAdultDiscountRules($raw['adult_discounts'] ?? [])
+            : $this->normalizeAdultDiscountRules($existingArr['adult_discounts'] ?? []);
+
         return [
             'price_type' => $priceType,
             'disable_adult_booking' => filter_var($raw['disable_adult_booking'] ?? false, FILTER_VALIDATE_BOOLEAN),
@@ -39,6 +95,7 @@ trait ManagesPricingSettings
             'disable_adult_name_required' => filter_var($raw['disable_adult_name_required'] ?? false, FILTER_VALIDATE_BOOLEAN),
             'disable_children_name_required' => filter_var($raw['disable_children_name_required'] ?? false, FILTER_VALIDATE_BOOLEAN),
             'disable_infant_name_required' => filter_var($raw['disable_infant_name_required'] ?? false, FILTER_VALIDATE_BOOLEAN),
+            'adult_discounts' => $adultDiscounts,
         ];
     }
 

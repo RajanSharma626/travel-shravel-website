@@ -166,6 +166,8 @@
                                         <p class="font-semibold text-slate-800">{{ $itemTitle }}</p>
                                         @if($isHotels && $booking->room_type)
                                             <p class="text-[11px] text-primary font-medium mt-0.5">{{ $booking->room_type }} ({{ $booking->rooms }} {{ Str::plural('room', $booking->rooms) }})</p>
+                                        @elseif(!$isHotels && $booking->room_type)
+                                            <p class="text-[11px] text-primary font-medium mt-0.5">Package: {{ $booking->room_type }}</p>
                                         @endif
                                         @if($booking->notes)
                                             <p class="text-[10px] text-slate-400 mt-1 line-clamp-2 max-w-[220px]" title="{{ $booking->notes }}">{{ $booking->notes }}</p>

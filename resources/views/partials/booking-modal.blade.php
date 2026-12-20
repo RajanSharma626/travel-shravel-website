@@ -37,6 +37,10 @@
                         </div>
 
                         <div class="space-y-2 pt-1 text-[11px]">
+                            <div id="mbm-summary-package-row" class="hidden flex items-center gap-2 px-3 py-2 rounded-lg bg-white border border-gray-200/80 text-gray-700">
+                                <i class="fa-solid fa-layer-group text-[#0A4C95] text-xs shrink-0"></i>
+                                <span id="mbm-summary-package" class="font-semibold text-navy"></span>
+                            </div>
                             <div class="flex items-center gap-2 px-3 py-2 rounded-lg bg-white border border-gray-200/80 text-gray-700">
                                 <i class="fa-regular fa-calendar text-[#0A4C95] text-xs shrink-0"></i>
                                 <span id="mbm-summary-dates" class="font-semibold text-navy"></span>
@@ -177,6 +181,14 @@
         document.getElementById('module-booking-success')?.classList.add('hidden');
         if (document.getElementById('mbm-email-otp')) document.getElementById('mbm-email-otp').value = '';
         if (document.getElementById('mbm-phone-otp')) document.getElementById('mbm-phone-otp').value = '';
+
+        const pkgRowEl = document.getElementById('mbm-summary-package-row');
+        const pkgTextEl = document.getElementById('mbm-summary-package');
+        const selectedPkgLabel = summary.packageName || payload?.package_name || '';
+        if (pkgRowEl && pkgTextEl) {
+            pkgTextEl.textContent = selectedPkgLabel;
+            pkgRowEl.classList.toggle('hidden', !selectedPkgLabel);
+        }
 
         const datesEl = document.getElementById('mbm-summary-dates');
         const guestsEl = document.getElementById('mbm-summary-guests');

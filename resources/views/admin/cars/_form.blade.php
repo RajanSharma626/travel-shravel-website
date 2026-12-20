@@ -1076,9 +1076,17 @@
         ensurePrimarySelection();
     }
 
-    function removeSavedGalleryImage(btn) {
+    async function removeSavedGalleryImage(btn) {
         const card = btn.closest('.gallery-preview-card');
         if (!card) return;
+        const confirmed = typeof window.confirmAdminRemove === 'function'
+            ? await window.confirmAdminRemove({
+                title: 'Remove Gallery Image',
+                message: 'Are you sure you want to remove this image from the gallery?',
+            })
+            : window.confirm('Are you sure you want to remove this image from the gallery?');
+        if (!confirmed) return;
+
         card.remove();
         checkEmptyGallery();
         ensurePrimarySelection();
@@ -1133,8 +1141,18 @@
         ensurePrimarySelection();
     }
 
-    function removeLocalFile(localId, btn) {
+    async function removeLocalFile(localId, btn) {
         const idx = selectedLocalFiles.findIndex(item => item.id === localId);
+        const itemName = idx !== -1 ? (selectedLocalFiles[idx].file?.name || '') : '';
+        const confirmed = typeof window.confirmAdminRemove === 'function'
+            ? await window.confirmAdminRemove({
+                title: 'Remove Image',
+                message: 'Are you sure you want to remove this uploaded image?',
+                item: itemName,
+            })
+            : window.confirm('Are you sure you want to remove this uploaded image?');
+        if (!confirmed) return;
+
         if (idx !== -1) {
             URL.revokeObjectURL(selectedLocalFiles[idx].objectUrl);
             selectedLocalFiles.splice(idx, 1);

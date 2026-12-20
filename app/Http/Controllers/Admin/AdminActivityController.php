@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Concerns\ManagesAvailability;
+use App\Http\Controllers\Concerns\ManagesBookingInquiryToggles;
 use App\Http\Controllers\Concerns\ManagesPricingSettings;
 use App\Http\Controllers\Concerns\NormalizesFaqData;
 use App\Http\Controllers\Concerns\NormalizesLocationData;
@@ -15,6 +16,7 @@ use Illuminate\Http\Request;
 class AdminActivityController extends Controller
 {
     use ManagesAvailability;
+    use ManagesBookingInquiryToggles;
     use ManagesPricingSettings;
     use NormalizesFaqData;
     use NormalizesLocationData;
@@ -141,7 +143,7 @@ class AdminActivityController extends Controller
             'map_url' => 'nullable|string',
             'is_active' => 'nullable|boolean',
             'is_featured' => 'nullable|boolean',
-        ], $this->locationValidationRules($requireLocation, $requireLocation), $this->pricingSettingsValidationRules(), $this->faqValidationRules(), $this->seoValidationRules(), $this->availabilityValidationRules()));
+        ], $this->locationValidationRules($requireLocation, $requireLocation), $this->pricingSettingsValidationRules(), $this->faqValidationRules(), $this->seoValidationRules(), $this->availabilityValidationRules(), $this->bookingInquiryToggleValidationRules()));
 
         // Ensure non-null column defaults during partial step saves
         $validated['title'] = $validated['title'] ?? $existingActivity?->title ?? 'Untitled Activity';
@@ -166,6 +168,7 @@ class AdminActivityController extends Controller
 
         $validated['is_active'] = $request->has('is_active');
         $validated['is_featured'] = $request->has('is_featured');
+        $validated = array_merge($validated, $this->extractBookingInquiryToggles($request, $existingActivity));
 
         $validated['highlights'] = array_values(array_filter($request->input('highlights', [])));
         $validated['inclusions'] = array_values(array_filter($request->input('inclusions', [])));
@@ -216,6 +219,8 @@ class AdminActivityController extends Controller
             'availability' => $activity->availability ?? [],
             'faqs' => $activity->faqs ?? [],
             'seo' => $activity->seo ?? [],
+            'enable_booking' => (bool) ($activity->enable_booking ?? true),
+            'enable_inquiry' => (bool) ($activity->enable_inquiry ?? true),
         ];
     }
 

@@ -56,22 +56,28 @@
         ['key' => 'pricing', 'step' => 3, 'label' => 'Pricing', 'icon' => 'fa-tags'],
         ['key' => 'features', 'step' => 4, 'label' => 'Features', 'icon' => 'fa-list-check'],
         ['key' => 'itinerary', 'step' => 5, 'label' => 'Itinerary', 'icon' => 'fa-calendar-days'],
-        ['key' => 'gallery', 'step' => 6, 'label' => 'Gallery', 'icon' => 'fa-images'],
-        ['key' => 'faq', 'step' => 7, 'label' => 'FAQ', 'icon' => 'fa-circle-question'],
-        ['key' => 'seo', 'step' => 8, 'label' => 'SEO', 'icon' => 'fa-magnifying-glass'],
+        ['key' => 'packages', 'step' => 6, 'label' => 'Packages', 'icon' => 'fa-layer-group'],
+        ['key' => 'extras', 'step' => 7, 'label' => 'Extras', 'icon' => 'fa-circle-plus'],
+        ['key' => 'gallery', 'step' => 8, 'label' => 'Gallery', 'icon' => 'fa-images'],
+        ['key' => 'faq', 'step' => 9, 'label' => 'FAQ', 'icon' => 'fa-circle-question'],
+        ['key' => 'seo', 'step' => 10, 'label' => 'SEO', 'icon' => 'fa-magnifying-glass'],
     ];
 
     $errorTab = null;
-    if ($errors->hasAny(['title', 'tour_type', 'tour_type.*', 'duration_days', 'duration_nights', 'min_group_size', 'group_size', 'languages', 'description', 'early_booking_days'])) {
+    if ($errors->hasAny(['title', 'tour_type', 'tour_type.*', 'duration_days', 'duration_nights', 'min_group_size', 'group_size', 'languages', 'description', 'early_booking_days', 'enable_booking', 'enable_inquiry'])) {
         $errorTab = 'general';
     } elseif ($errors->hasAny(['location', 'city', 'state', 'country', 'map_url'])) {
         $errorTab = 'location';
     } elseif ($errors->hasAny(['price', 'pricing_settings', 'pricing_settings.*', 'availability_json'])) {
         $errorTab = 'pricing';
-    } elseif ($errors->hasAny(['highlights', 'highlights.*', 'inclusions', 'inclusions.*', 'exclusions', 'exclusions.*', 'has_flights', 'flight_details', 'flight_details.*'])) {
+    } elseif ($errors->hasAny(['highlights', 'highlights.*', 'inclusions', 'inclusions.*', 'exclusions', 'exclusions.*'])) {
         $errorTab = 'features';
-    } elseif ($errors->hasAny(['itinerary', 'itinerary.*.title', 'itinerary.*.content', 'important_note'])) {
+    } elseif ($errors->hasAny(['has_flights', 'flight_details', 'flight_details.*', 'itinerary', 'itinerary.*.title', 'itinerary.*.content', 'important_note'])) {
         $errorTab = 'itinerary';
+    } elseif ($errors->hasAny(['packages', 'packages.*'])) {
+        $errorTab = 'packages';
+    } elseif ($errors->hasAny(['extras', 'extras.*'])) {
+        $errorTab = 'extras';
     } elseif ($errors->hasAny(['images', 'images.*', 'image_files', 'image_files.*', 'primary_image', 'brochure_pdf_file'])) {
         $errorTab = 'gallery';
     } elseif ($errors->hasAny(['faqs', 'faqs.*'])) {
@@ -294,6 +300,8 @@
                     </label>
                 </div>
 
+                @include('admin.partials.booking-inquiry-toggles', ['model' => $tour ?? null])
+
                 {{-- Early Booking Requirement --}}
                 @php
                     $earlyBookingVal = old('early_booking_days', $isEdit ? ($tour->early_booking_days ?? '') : '');
@@ -427,39 +435,36 @@
                     [
                         'key' => 'highlights',
                         'label' => 'Tour Highlights',
-                        'badgeClass' => 'bg-blue-50 text-primary border-blue-100',
                         'placeholder' => 'Type a highlight and press Enter for the next bullet...',
                         'items' => array_values(array_filter($highlights, fn($v) => trim((string) $v) !== '')),
                     ],
                     [
                         'key' => 'inclusions',
                         'label' => 'Inclusions',
-                        'badgeClass' => 'bg-emerald-50 text-emerald-700 border-emerald-100',
                         'placeholder' => 'Type an inclusion and press Enter for the next bullet...',
                         'items' => array_values(array_filter($inclusions, fn($v) => trim((string) $v) !== '')),
                     ],
                     [
                         'key' => 'exclusions',
                         'label' => 'Exclusions',
-                        'badgeClass' => 'bg-rose-50 text-rose-700 border-rose-100',
                         'placeholder' => 'Type an exclusion and press Enter for the next bullet...',
                         'items' => array_values(array_filter($exclusions, fn($v) => trim((string) $v) !== '')),
                     ],
                 ];
             @endphp
             <div data-tour-panel="features" class="tour-tab-panel space-y-6 {{ $initialTab === 'features' ? '' : 'hidden' }}">
-                @foreach ($featureEditors as $fe)
-                    <div>
-                        <div class="flex items-center justify-between mb-1.5">
+                @foreach ($featureEditors as $idx => $fe)
+                    @if ($idx === 1)
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 items-stretch">
+                    @endif
+                    <div class="{{ $idx >= 1 ? 'flex flex-col h-full' : '' }}">
+                        <div class="flex items-center justify-between mb-1.5 shrink-0">
                             <label for="{{ $fe['key'] }}-editor" class="block text-xs font-bold text-slate-700">{{ $fe['label'] }}</label>
-                            <span id="{{ $fe['key'] }}-item-count" class="text-[10px] font-semibold px-2 py-0.5 rounded-full border {{ $fe['badgeClass'] }}">
-                                {{ count($fe['items']) }} {{ count($fe['items']) === 1 ? 'item' : 'items' }}
-                            </span>
                         </div>
 
-                        <div class="rounded-xl border border-slate-200 overflow-hidden bg-white focus-within:ring-2 focus-within:ring-primary focus-within:border-transparent transition">
+                        <div class="{{ $idx >= 1 ? 'flex-1 flex flex-col ' : '' }}rounded-xl border border-slate-200 overflow-hidden bg-white focus-within:ring-2 focus-within:ring-primary focus-within:border-transparent transition">
                             {{-- Toolbar --}}
-                            <div class="flex flex-wrap items-center justify-between gap-2 px-2.5 py-1.5 bg-slate-50 border-b border-slate-200">
+                            <div class="flex flex-wrap items-center justify-between gap-2 px-2.5 py-1.5 bg-slate-50 border-b border-slate-200 shrink-0">
                                 <div class="flex items-center gap-1" role="toolbar" aria-label="{{ $fe['label'] }} formatting">
                                     <button type="button" onmousedown="event.preventDefault()" onclick="execFeatureCmd('{{ $fe['key'] }}', 'bold')" title="Bold"
                                         class="w-7 h-7 rounded-md text-xs text-slate-600 hover:bg-slate-200/70 hover:text-slate-900 flex items-center justify-center transition cursor-pointer">
@@ -490,13 +495,13 @@
                             </div>
 
                             {{-- Bullet List Contenteditable --}}
-                            <div class="relative">
+                            <div class="relative {{ $idx >= 1 ? 'flex-1 flex flex-col' : '' }}">
                                 <div id="{{ $fe['key'] }}-editor"
                                      data-feature-key="{{ $fe['key'] }}"
                                      contenteditable="true"
                                      role="textbox"
                                      aria-multiline="true"
-                                     class="feature-list-editor min-h-[130px] max-h-[260px] overflow-y-auto px-3.5 py-3 text-xs text-slate-700 leading-relaxed outline-none [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:space-y-1.5 [&_li]:leading-relaxed"></div>
+                                     class="feature-list-editor {{ $idx >= 1 ? 'flex-1 ' : '' }}min-h-[130px] max-h-[260px] overflow-y-auto px-3.5 py-3 text-xs text-slate-700 leading-relaxed outline-none [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:space-y-1.5 [&_li]:leading-relaxed"></div>
                                 <span id="{{ $fe['key'] }}-placeholder" class="pointer-events-none absolute top-3 left-8 text-xs text-slate-400 {{ count($fe['items']) > 0 ? 'hidden' : '' }}">
                                     {{ $fe['placeholder'] }}
                                 </span>
@@ -509,8 +514,14 @@
                             @endforeach
                         </div>
                     </div>
+                    @if ($idx === 2)
+                        </div>
+                    @endif
                 @endforeach
+            </div>
 
+            {{-- TAB 5: DAY-BY-DAY ITINERARY --}}
+            <div data-tour-panel="itinerary" class="tour-tab-panel space-y-5 {{ $initialTab === 'itinerary' ? '' : 'hidden' }}">
                 {{-- Flights Toggle & Details --}}
                 @php
                     $hasFlightsChecked = old() ? filter_var(old('has_flights'), FILTER_VALIDATE_BOOLEAN) : ($isEdit ? (bool) $tour->has_flights : false);
@@ -523,7 +534,7 @@
                         $flightDetailsList = [['airline' => '', 'flight_number' => '', 'from' => '', 'to' => '', 'departure_time' => '', 'arrival_time' => '', 'baggage' => '']];
                     }
                 @endphp
-                <div class="pt-4 border-t border-slate-100 space-y-4">
+                <div class="pb-4 border-b border-slate-100 space-y-4">
                     <label class="flex items-center justify-between gap-4 p-4 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-slate-50 cursor-pointer transition">
                         <div class="flex items-center gap-3">
                             <div class="w-9 h-9 rounded-lg bg-blue-50 text-primary border border-blue-100 flex items-center justify-center shrink-0">
@@ -618,43 +629,58 @@
                         </div>
                     </div>
                 </div>
-            </div>
-
-            {{-- TAB 4: DAY-BY-DAY ITINERARY --}}
-            <div data-tour-panel="itinerary" class="tour-tab-panel space-y-5 {{ $initialTab === 'itinerary' ? '' : 'hidden' }}">
-                <div class="flex justify-end">
-                    <button type="button" onclick="addItineraryDay()" class="px-3 py-1.5 bg-primary text-white hover:bg-blue-700 text-[11px] font-bold rounded-lg flex items-center gap-1 transition shadow-sm">
-                        <i class="fa-solid fa-plus"></i> Add Day Detail
-                    </button>
-                </div>
 
                 <div id="itinerary-container" class="space-y-4">
                     @foreach ($itineraries as $idx => $item)
-                        <div class="itinerary-day-card bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3 relative" id="itinerary-day-{{ $idx }}">
-                            <div class="flex items-center justify-between">
-                                <span class="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
-                                    <i class="fa-solid fa-calendar-day text-slate-400"></i> Day <span class="day-index">{{ $loop->iteration }}</span>
-                                </span>
-                                <button type="button" onclick="removeItineraryDay('itinerary-day-{{ $idx }}')" class="text-rose-500 hover:text-rose-700 text-xs font-semibold flex items-center gap-1">
-                                    <i class="fa-solid fa-trash-can"></i> Remove
+                        <div class="itinerary-day-card bg-slate-50 border border-slate-200 rounded-xl p-4 relative transition-colors" id="itinerary-day-{{ $idx }}">
+                            <div class="flex items-center justify-between gap-3">
+                                <button type="button" onclick="toggleItineraryDay(this.closest('.itinerary-day-card'))" class="flex items-center gap-2 text-left min-w-0 flex-1 cursor-pointer group">
+                                    <span class="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5 shrink-0">
+                                        <i class="fa-solid fa-calendar-day text-slate-400"></i> Day <span class="day-index">{{ $loop->iteration }}</span>
+                                    </span>
+                                    <span class="itinerary-title-preview hidden text-xs font-semibold text-slate-500 truncate">{{ !empty($item['title']) ? '— ' . $item['title'] : '' }}</span>
                                 </button>
+                                <div class="flex items-center gap-1.5 shrink-0">
+                                    <button type="button" onclick="toggleItineraryDay(this.closest('.itinerary-day-card'))"
+                                        class="itinerary-toggle-btn w-7 h-7 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 flex items-center justify-center transition cursor-pointer"
+                                        aria-expanded="true" title="Collapse / Expand">
+                                        <i class="fa-solid fa-chevron-up itinerary-toggle-icon text-[11px] transition-transform duration-300 ease-out"></i>
+                                    </button>
+                                    <button type="button" onclick="removeItineraryDay('itinerary-day-{{ $idx }}')"
+                                        class="w-7 h-7 rounded-lg text-rose-500 hover:text-rose-700 hover:bg-rose-50 flex items-center justify-center transition cursor-pointer"
+                                        title="Remove Day" aria-label="Remove Day">
+                                        <i class="fa-solid fa-trash-can text-xs"></i>
+                                    </button>
+                                </div>
                             </div>
 
-                            <div class="grid grid-cols-1 gap-3">
-                                <div>
-                                    <label class="block text-[10px] font-semibold text-slate-500 mb-1">Day Title <span class="text-rose-500">*</span></label>
-                                    <input type="text" name="itinerary[{{ $idx }}][title]" value="{{ $item['title'] ?? '' }}" required
-                                        placeholder="e.g. Day {{ $loop->iteration }}: Arrival &amp; Hotel Transfer"
-                                        class="itinerary-title-input w-full px-3 py-2 border border-slate-200 rounded-lg text-xs outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition bg-white">
-                                </div>
-                                <div>
-                                    <label class="block text-[10px] font-semibold text-slate-500 mb-1">Day Activities &amp; Description <span class="text-rose-500">*</span></label>
-                                    <textarea name="itinerary[{{ $idx }}][content]" required rows="3" placeholder="Describe the itinerary details for this day..."
-                                        class="itinerary-content-input w-full px-3 py-2 border border-slate-200 rounded-lg text-xs outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition bg-white">{{ $item['content'] ?? '' }}</textarea>
+                            <div class="itinerary-day-collapse grid" data-expanded="true"
+                                style="grid-template-rows: 1fr; margin-top: 0.75rem; opacity: 1; transition: grid-template-rows 280ms cubic-bezier(0.4, 0, 0.2, 1), margin-top 280ms cubic-bezier(0.4, 0, 0.2, 1), opacity 220ms ease;">
+                                <div class="overflow-hidden min-h-0">
+                                    <div class="itinerary-day-body grid grid-cols-1 gap-3 pt-0.5">
+                                        <div>
+                                            <label class="block text-[10px] font-semibold text-slate-500 mb-1">Day Title <span class="text-rose-500">*</span></label>
+                                            <input type="text" name="itinerary[{{ $idx }}][title]" value="{{ $item['title'] ?? '' }}" required
+                                                oninput="updateItineraryTitlePreview(this)"
+                                                placeholder="e.g. Day {{ $loop->iteration }}: Arrival &amp; Hotel Transfer"
+                                                class="itinerary-title-input w-full px-3 py-2 border border-slate-200 rounded-lg text-xs outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition bg-white">
+                                        </div>
+                                        <div>
+                                            <label class="block text-[10px] font-semibold text-slate-500 mb-1">Day Activities &amp; Description <span class="text-rose-500">*</span></label>
+                                            <textarea name="itinerary[{{ $idx }}][content]" required rows="3" placeholder="Describe the itinerary details for this day..."
+                                                class="itinerary-content-input w-full px-3 py-2 border border-slate-200 rounded-lg text-xs outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition bg-white">{{ $item['content'] ?? '' }}</textarea>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     @endforeach
+                </div>
+
+                <div class="flex justify-end">
+                    <button type="button" onclick="addItineraryDay()" class="px-3.5 py-2 bg-primary text-white hover:bg-blue-700 text-[11px] font-bold rounded-lg flex items-center gap-1.5 transition shadow-sm cursor-pointer">
+                        <i class="fa-solid fa-plus"></i> Add Day Detail
+                    </button>
                 </div>
 
                 <!-- Fixed Input: Important Note -->
@@ -669,7 +695,21 @@
                 </div>
             </div>
 
-            {{-- TAB 5: PHOTO GALLERY --}}
+            {{-- TAB 6: PACKAGES --}}
+            <div data-tour-panel="packages" class="tour-tab-panel space-y-5 {{ $initialTab === 'packages' ? '' : 'hidden' }}">
+                @include('admin.partials.tour-packages-tab', [
+                    'model' => $tour ?? null,
+                ])
+            </div>
+
+            {{-- TAB 7: EXTRAS --}}
+            <div data-tour-panel="extras" class="tour-tab-panel space-y-5 {{ $initialTab === 'extras' ? '' : 'hidden' }}">
+                @include('admin.partials.tour-extras-tab', [
+                    'model' => $tour ?? null,
+                ])
+            </div>
+
+            {{-- TAB 7: PHOTO GALLERY --}}
             <div data-tour-panel="gallery" class="tour-tab-panel space-y-5 {{ $initialTab === 'gallery' ? '' : 'hidden' }}">
                 <div class="space-y-4">
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -869,7 +909,7 @@
 
 @push('scripts')
 <script>
-    const tourTabsOrder = ['general', 'location', 'pricing', 'features', 'itinerary', 'gallery', 'faq', 'seo'];
+    const tourTabsOrder = ['general', 'location', 'pricing', 'features', 'itinerary', 'packages', 'extras', 'gallery', 'faq', 'seo'];
     let currentTourTab = @json($initialTab);
 
     let itineraryDayCounter = {{ count($itineraries) }};
@@ -1128,12 +1168,14 @@
                 const hasContent = (contentInput?.value || '').trim() !== '';
                 if (hasTitle && !hasContent) {
                     goToTourTab('itinerary');
+                    setItineraryDayExpanded(card, true);
                     contentInput.focus();
                     contentInput.reportValidity();
                     return false;
                 }
                 if (!hasTitle && hasContent) {
                     goToTourTab('itinerary');
+                    setItineraryDayExpanded(card, true);
                     titleInput.focus();
                     titleInput.reportValidity();
                     return false;
@@ -1163,8 +1205,10 @@
     function resolveErrorTab(fieldName) {
         if (['location', 'city', 'state', 'country', 'map_url'].includes(fieldName) || fieldName.startsWith('location.')) return 'location';
         if (fieldName === 'price' || fieldName.startsWith('pricing_settings') || fieldName === 'availability_json' || fieldName.startsWith('availability')) return 'pricing';
-        if (fieldName.startsWith('highlights') || fieldName.startsWith('inclusions') || fieldName.startsWith('exclusions') || fieldName === 'has_flights' || fieldName.startsWith('flight_details')) return 'features';
-        if (fieldName.startsWith('itinerary') || fieldName === 'important_note') return 'itinerary';
+        if (fieldName.startsWith('highlights') || fieldName.startsWith('inclusions') || fieldName.startsWith('exclusions')) return 'features';
+        if (fieldName === 'has_flights' || fieldName.startsWith('flight_details') || fieldName.startsWith('itinerary') || fieldName === 'important_note') return 'itinerary';
+        if (fieldName === 'packages' || fieldName.startsWith('packages.')) return 'packages';
+        if (fieldName === 'extras' || fieldName.startsWith('extras.')) return 'extras';
         if (fieldName.startsWith('images') || fieldName.startsWith('image_files') || fieldName === 'primary_image' || fieldName === 'brochure_pdf_file') return 'gallery';
         if (fieldName === 'faqs' || fieldName.startsWith('faqs.')) return 'faq';
         if (fieldName.startsWith('seo')) return 'seo';
@@ -1207,12 +1251,21 @@
         if (card) card.classList.remove('hidden');
     }
 
-    function removeSavedBrochurePdf() {
+    async function removeSavedBrochurePdf() {
         const input = document.getElementById('brochure-pdf-input');
         const removeInput = document.getElementById('remove-brochure-pdf-input');
         const card = document.getElementById('brochure-pdf-status-card');
         const nameEl = document.getElementById('brochure-pdf-filename');
         const linkEl = document.getElementById('brochure-pdf-view-link');
+        const confirmed = typeof window.confirmAdminRemove === 'function'
+            ? await window.confirmAdminRemove({
+                title: 'Remove Brochure PDF',
+                message: 'Are you sure you want to remove this brochure PDF?',
+                item: nameEl?.textContent?.trim() || '',
+            })
+            : window.confirm('Are you sure you want to remove this brochure PDF?');
+        if (!confirmed) return;
+
         if (input) input.value = '';
         if (removeInput) removeInput.value = '1';
         if (nameEl) nameEl.textContent = '';
@@ -1246,40 +1299,135 @@
         if (el) el.remove();
     }
 
+    function updateItineraryTitlePreview(input) {
+        const card = input?.closest('.itinerary-day-card');
+        if (!card) return;
+        const previewEl = card.querySelector('.itinerary-title-preview');
+        if (!previewEl) return;
+        const val = String(input.value || '').trim();
+        previewEl.textContent = val ? `— ${val}` : '— Untitled Day';
+    }
+
+    function setItineraryDayExpanded(card, expanded) {
+        if (!card) return;
+        const collapseWrap = card.querySelector('.itinerary-day-collapse');
+        const toggleBtn = card.querySelector('.itinerary-toggle-btn');
+        const icon = card.querySelector('.itinerary-toggle-icon');
+        const preview = card.querySelector('.itinerary-title-preview');
+        const titleInput = card.querySelector('.itinerary-title-input');
+
+        if (collapseWrap) {
+            collapseWrap.dataset.expanded = expanded ? 'true' : 'false';
+            collapseWrap.style.gridTemplateRows = expanded ? '1fr' : '0fr';
+            collapseWrap.style.marginTop = expanded ? '0.75rem' : '0px';
+            collapseWrap.style.opacity = expanded ? '1' : '0';
+            collapseWrap.setAttribute('aria-hidden', expanded ? 'false' : 'true');
+            collapseWrap.inert = !expanded;
+        }
+        if (toggleBtn) toggleBtn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+        if (icon) icon.classList.toggle('rotate-180', !expanded);
+        if (preview) {
+            const val = String(titleInput?.value || '').trim();
+            preview.textContent = val ? `— ${val}` : '— Untitled Day';
+            preview.classList.toggle('hidden', expanded);
+        }
+    }
+
+    function toggleItineraryDay(card) {
+        if (!card) return;
+        const collapseWrap = card.querySelector('.itinerary-day-collapse');
+        const isExpanded = collapseWrap ? collapseWrap.dataset.expanded !== 'false' : true;
+        setItineraryDayExpanded(card, !isExpanded);
+    }
+
+    function collapseAllItineraryDays() {
+        document.querySelectorAll('#itinerary-container .itinerary-day-card').forEach(function(card) {
+            setItineraryDayExpanded(card, false);
+        });
+    }
+
     function addItineraryDay() {
+        collapseAllItineraryDays();
+
         const container = document.getElementById('itinerary-container');
         const idIndex = itineraryDayCounter++;
         const rowId = `itinerary-day-${idIndex}`;
         const html = `
-            <div class="itinerary-day-card bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3 relative" id="${rowId}">
-                <div class="flex items-center justify-between">
-                    <span class="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
-                        <i class="fa-solid fa-calendar-day text-slate-400"></i> Day <span class="day-index">1</span>
-                    </span>
-                    <button type="button" onclick="removeItineraryDay('${rowId}')" class="text-rose-500 hover:text-rose-700 text-xs font-semibold flex items-center gap-1">
-                        <i class="fa-solid fa-trash-can"></i> Remove
+            <div class="itinerary-day-card bg-slate-50 border border-slate-200 rounded-xl p-4 relative transition-colors" id="${rowId}">
+                <div class="flex items-center justify-between gap-3">
+                    <button type="button" onclick="toggleItineraryDay(this.closest('.itinerary-day-card'))" class="flex items-center gap-2 text-left min-w-0 flex-1 cursor-pointer group">
+                        <span class="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5 shrink-0">
+                            <i class="fa-solid fa-calendar-day text-slate-400"></i> Day <span class="day-index">1</span>
+                        </span>
+                        <span class="itinerary-title-preview hidden text-xs font-semibold text-slate-500 truncate"></span>
                     </button>
-                </div>
-                <div class="grid grid-cols-1 gap-3">
-                    <div>
-                        <label class="block text-[10px] font-semibold text-slate-500 mb-1">Day Title <span class="text-rose-500">*</span></label>
-                        <input type="text" name="itinerary[${idIndex}][title]" required placeholder="e.g. Day ${idIndex + 1}: Sightseeing"
-                            class="itinerary-title-input w-full px-3 py-2 border border-slate-200 rounded-lg text-xs outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition bg-white">
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button" onclick="toggleItineraryDay(this.closest('.itinerary-day-card'))"
+                            class="itinerary-toggle-btn w-7 h-7 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 flex items-center justify-center transition cursor-pointer"
+                            aria-expanded="true" title="Collapse / Expand">
+                            <i class="fa-solid fa-chevron-up itinerary-toggle-icon text-[11px] transition-transform duration-300 ease-out"></i>
+                        </button>
+                        <button type="button" onclick="removeItineraryDay('${rowId}')"
+                            class="w-7 h-7 rounded-lg text-rose-500 hover:text-rose-700 hover:bg-rose-50 flex items-center justify-center transition cursor-pointer"
+                            title="Remove Day" aria-label="Remove Day">
+                            <i class="fa-solid fa-trash-can text-xs"></i>
+                        </button>
                     </div>
-                    <div>
-                        <label class="block text-[10px] font-semibold text-slate-500 mb-1">Day Activities &amp; Description <span class="text-rose-500">*</span></label>
-                        <textarea name="itinerary[${idIndex}][content]" required rows="3" placeholder="Describe the itinerary details for this day..."
-                            class="itinerary-content-input w-full px-3 py-2 border border-slate-200 rounded-lg text-xs outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition bg-white"></textarea>
+                </div>
+                <div class="itinerary-day-collapse grid" data-expanded="false" aria-hidden="true"
+                    style="grid-template-rows: 0fr; margin-top: 0px; opacity: 0; transition: grid-template-rows 280ms cubic-bezier(0.4, 0, 0.2, 1), margin-top 280ms cubic-bezier(0.4, 0, 0.2, 1), opacity 220ms ease;">
+                    <div class="overflow-hidden min-h-0">
+                        <div class="itinerary-day-body grid grid-cols-1 gap-3 pt-0.5">
+                            <div>
+                                <label class="block text-[10px] font-semibold text-slate-500 mb-1">Day Title <span class="text-rose-500">*</span></label>
+                                <input type="text" name="itinerary[${idIndex}][title]" required oninput="updateItineraryTitlePreview(this)" placeholder="e.g. Day ${idIndex + 1}: Sightseeing"
+                                    class="itinerary-title-input w-full px-3 py-2 border border-slate-200 rounded-lg text-xs outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition bg-white">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-semibold text-slate-500 mb-1">Day Activities &amp; Description <span class="text-rose-500">*</span></label>
+                                <textarea name="itinerary[${idIndex}][content]" required rows="3" placeholder="Describe the itinerary details for this day..."
+                                    class="itinerary-content-input w-full px-3 py-2 border border-slate-200 rounded-lg text-xs outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition bg-white"></textarea>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
         `;
         container.insertAdjacentHTML('beforeend', html);
         reindexDays();
+
+        const newCard = document.getElementById(rowId);
+        if (newCard) {
+            requestAnimationFrame(function() {
+                setItineraryDayExpanded(newCard, true);
+                newCard.querySelector('.itinerary-title-input')?.focus();
+            });
+        }
     }
 
-    function removeItineraryDay(id) {
-        removeElement(id);
+    async function removeItineraryDay(id) {
+        const card = document.getElementById(id);
+        if (!card) return;
+
+        const dayNum = card.querySelector('.day-index')?.textContent?.trim() || '';
+        const dayTitle = card.querySelector('.itinerary-title-input')?.value?.trim() || '';
+        const itemLabel = dayNum
+            ? `Day ${dayNum}${dayTitle ? ' — ' + dayTitle : ''}`
+            : (dayTitle || 'This day entry');
+
+        const confirmed = typeof window.confirmDialog === 'function'
+            ? await window.confirmDialog({
+                title: 'Remove Itinerary Day',
+                message: 'Are you sure you want to remove this itinerary day detail?',
+                item: itemLabel,
+                type: 'danger',
+                confirmText: 'Yes, Remove',
+                showWarning: false,
+            })
+            : window.confirm('Are you sure you want to remove this itinerary day detail?');
+
+        if (!confirmed) return;
+        card.remove();
         reindexDays();
     }
 
@@ -1383,9 +1531,22 @@
         reindexTourFlights();
     }
 
-    function removeTourFlight(cardId) {
+    async function removeTourFlight(cardId) {
         const el = document.getElementById(cardId);
-        if (el) el.remove();
+        if (!el) return;
+        const airline = el.querySelector('.flight-airline-input')?.value?.trim() || '';
+        const num = el.querySelector('.flight-number-input')?.value?.trim() || '';
+        const itemLabel = [airline, num].filter(Boolean).join(' • ');
+        const confirmed = typeof window.confirmAdminRemove === 'function'
+            ? await window.confirmAdminRemove({
+                title: 'Remove Flight',
+                message: 'Are you sure you want to remove this flight detail?',
+                item: itemLabel,
+            })
+            : window.confirm('Are you sure you want to remove this flight detail?');
+        if (!confirmed) return;
+
+        el.remove();
         reindexTourFlights();
     }
 
@@ -1453,9 +1614,17 @@
         }
     }
 
-    function removeSavedGalleryImage(btn) {
+    async function removeSavedGalleryImage(btn) {
         const card = btn.closest('.gallery-preview-card');
         if (!card) return;
+        const confirmed = typeof window.confirmAdminRemove === 'function'
+            ? await window.confirmAdminRemove({
+                title: 'Remove Gallery Image',
+                message: 'Are you sure you want to remove this image from the gallery?',
+            })
+            : window.confirm('Are you sure you want to remove this image from the gallery?');
+        if (!confirmed) return;
+
         const removedKey = card.dataset.primaryKey;
         card.remove();
 
@@ -1548,8 +1717,17 @@
         renderLocalFilePreviews();
     }
 
-    function removeLocalFile(index) {
+    async function removeLocalFile(index) {
         const removed = selectedLocalFiles[index];
+        const confirmed = typeof window.confirmAdminRemove === 'function'
+            ? await window.confirmAdminRemove({
+                title: 'Remove Image',
+                message: 'Are you sure you want to remove this uploaded image?',
+                item: removed?.name || '',
+            })
+            : window.confirm('Are you sure you want to remove this uploaded image?');
+        if (!confirmed) return;
+
         selectedLocalFiles.splice(index, 1);
         syncLocalFileInput();
 
@@ -2017,7 +2195,6 @@
     function syncFeatureEditor(key) {
         const editor = document.getElementById(`${key}-editor`);
         const hiddenWrap = document.getElementById(`${key}-hidden-inputs`);
-        const countEl = document.getElementById(`${key}-item-count`);
         const placeholderEl = document.getElementById(`${key}-placeholder`);
         if (!editor || !hiddenWrap) return;
 
@@ -2038,9 +2215,6 @@
             hiddenWrap.appendChild(input);
         });
 
-        if (countEl) {
-            countEl.textContent = `${items.length} ${items.length === 1 ? 'item' : 'items'}`;
-        }
         if (placeholderEl) {
             placeholderEl.classList.toggle('hidden', items.length > 0);
         }
@@ -2249,6 +2423,12 @@
                 e.preventDefault();
                 syncDescriptionFromEditor();
                 syncAllFeatureEditors();
+                if (typeof window.syncTourPackagesInputs === 'function') {
+                    window.syncTourPackagesInputs();
+                }
+                if (typeof window.syncTourExtrasInputs === 'function') {
+                    window.syncTourExtrasInputs();
+                }
 
                 const tabsToValidate = [currentTourTab];
 

@@ -552,6 +552,16 @@
 
     async function deleteAndSaveFaq(idx) {
         if (faqSaving) return;
+        const targetQuestion = faqItemsList[idx]?.question || '';
+        const confirmed = typeof window.confirmAdminRemove === 'function'
+            ? await window.confirmAdminRemove({
+                title: 'Remove FAQ',
+                message: 'Are you sure you want to remove this FAQ?',
+                item: targetQuestion,
+            })
+            : window.confirm('Are you sure you want to remove this FAQ?');
+        if (!confirmed) return;
+
         const snapshot = faqItemsList.map(item => ({ ...item }));
         faqItemsList.splice(idx, 1);
         if (faqEditingIndex === idx) faqEditingIndex = null;

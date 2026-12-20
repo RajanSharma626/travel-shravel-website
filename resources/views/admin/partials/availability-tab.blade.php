@@ -23,6 +23,12 @@
         $pricing = [];
     }
 
+    $savedDefaultDiscounts = old('pricing_settings.adult_discounts', $pricing['adult_discounts'] ?? []);
+    if (!is_array($savedDefaultDiscounts)) {
+        $savedDefaultDiscounts = [];
+    }
+    $savedDefaultDiscounts = array_values(array_filter($savedDefaultDiscounts, fn ($r) => is_array($r)));
+
     $toggleItems = [
         ['key' => 'disable_adult_booking', 'label' => 'Disable adult booking'],
         ['key' => 'disable_child_booking', 'label' => 'Disable child booking'],
@@ -87,10 +93,14 @@
                     class="avail-mode-btn py-2 px-4 text-xs font-semibold text-slate-500 hover:text-slate-800 rounded-t-lg -mb-px border-b-2 border-transparent transition cursor-pointer">
                     Weekly Edit
                 </button>
+                <button type="button" data-avail-mode="discounts" onclick="switchAvailEditMode('discounts')"
+                    class="avail-mode-btn py-2 px-4 text-xs font-semibold text-slate-500 hover:text-slate-800 rounded-t-lg -mb-px border-b-2 border-transparent transition cursor-pointer">
+                    Discount Rules
+                </button>
             </div>
 
             {{-- Mode 1: Single Date Edit --}}
-            <div data-avail-panel="single" class="avail-mode-panel p-4">
+            <div data-avail-panel="single" class="avail-mode-panel p-4 space-y-4">
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
                     <div>
                         <label for="avail-single-date" class="block text-xs font-semibold text-slate-600 mb-1">Selected Date</label>
@@ -259,6 +269,57 @@
                     </button>
                 </div>
             </div>
+
+            {{-- Mode 4: Day-Wise Adult-Count Discount Rules --}}
+            <div data-avail-panel="discounts" class="avail-mode-panel hidden p-4 space-y-4">
+                <input type="hidden" name="pricing_settings[adult_discounts_submitted]" value="1">
+
+                <div class="space-y-3.5">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h4 class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                                <i class="fa-solid fa-calendar-days text-primary text-[11px]"></i> Day-Wise Custom Discounts
+                            </h4>
+                            <p class="text-[11px] text-slate-400 mt-0.5">
+                                Select a date or range below (or click / Shift+Click dates on the calendar) to set adult-count discounts for those specific days.
+                            </p>
+                        </div>
+                        <button type="button" onclick="addDiscountRuleRow('daywise')"
+                            class="px-3.5 py-2 bg-primary hover:bg-blue-700 text-white rounded-lg text-xs font-semibold shadow-sm transition inline-flex items-center gap-1.5 cursor-pointer shrink-0">
+                            <i class="fa-solid fa-plus text-[11px]"></i> Add Condition
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label for="avail-discount-from" class="block text-xs font-semibold text-slate-600 mb-1">From Date</label>
+                            <input type="date" id="avail-discount-from" min="{{ date('Y-m-d') }}" oninput="syncCalendarFromDiscountRange()" onchange="syncCalendarFromDiscountRange()"
+                                class="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition">
+                        </div>
+                        <div>
+                            <label for="avail-discount-to" class="block text-xs font-semibold text-slate-600 mb-1">To Date</label>
+                            <input type="date" id="avail-discount-to" min="{{ date('Y-m-d') }}" oninput="syncCalendarFromDiscountRange()" onchange="syncCalendarFromDiscountRange()"
+                                class="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition">
+                        </div>
+                    </div>
+
+                    <div id="avail-daywise-discounts-container" class="space-y-2.5"></div>
+                    <div id="avail-daywise-discounts-empty" class="p-4 rounded-xl border border-dashed border-slate-200 bg-slate-50/70 text-center text-xs text-slate-400">
+                        No custom adult-count discounts loaded for this date. Click <span class="font-semibold text-slate-600">+ Add Condition</span> to add one.
+                    </div>
+
+                    <div class="flex items-center justify-end gap-2 pt-1">
+                        <button type="button" onclick="clearDaywiseDiscounts()"
+                            class="py-2 px-4 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-lg text-xs font-semibold transition cursor-pointer">
+                            Clear Day Discounts
+                        </button>
+                        <button type="button" onclick="applyDaywiseDiscounts()"
+                            class="py-2 px-5 bg-primary hover:bg-blue-700 text-white rounded-lg text-xs font-semibold transition cursor-pointer inline-flex items-center justify-center gap-1.5 shadow-sm">
+                            <i class="fa-solid fa-check text-[10px]"></i> Apply Day-Wise Discounts
+                        </button>
+                    </div>
+                </div>
+            </div>
         </div>
 
         {{-- Full-Width Calendar View --}}
@@ -322,15 +383,6 @@
         </div>
     </div>
 
-    {{-- Customized Dates Summary Strip --}}
-    <div id="avail-overrides-summary-wrap" class="hidden border border-slate-200 rounded-xl overflow-hidden bg-white">
-        <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
-            <span class="text-xs font-bold text-slate-700">Customized Dates (<span id="avail-overrides-total">0</span>)</span>
-            <span class="text-[10px] text-slate-400">Click Save at the bottom to persist changes</span>
-        </div>
-        <div id="avail-overrides-list" class="max-h-48 overflow-y-auto divide-y divide-slate-100"></div>
-    </div>
-
     {{-- Booking & Guest Name Requirement Toggles --}}
     <div class="pt-4 border-t border-slate-100 space-y-3">
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -365,6 +417,266 @@
 
         const availDefaults = @json($availDefaults);
         const defaultUnavailableMode = @json($defaultUnavailable);
+        const initialDefaultDiscounts = @json($savedDefaultDiscounts);
+        let discountRowCounter = 0;
+
+        function formatDiscountRuleBadge(rule) {
+            if (!rule || typeof rule !== 'object') return '';
+            const minA = parseInt(rule.min_adults, 10);
+            const val = parseFloat(rule.discount_value);
+            if (!minA || minA < 1 || Number.isNaN(val) || val <= 0) return '';
+            if (rule.discount_type === 'percent') {
+                return `${minA}+A: -${val}%`;
+            }
+            if (rule.discount_type === 'per_adult') {
+                return `${minA}+A: -₹${Math.round(val).toLocaleString('en-IN')}/A`;
+            }
+            return `${minA}+A: -₹${Math.round(val).toLocaleString('en-IN')}`;
+        }
+
+        function collectDiscountRulesFromContainer(mode) {
+            const container = document.getElementById(`avail-${mode}-discounts-container`);
+            if (!container) return [];
+            const byMin = {};
+            container.querySelectorAll('.avail-discount-row').forEach(function(row) {
+                const minA = parseInt(row.querySelector('.disc-min-adults')?.value || '0', 10);
+                const val = parseFloat(row.querySelector('.disc-value')?.value || '0');
+                const type = row.querySelector('.disc-type')?.value || 'fixed';
+                if (minA >= 1 && !Number.isNaN(val) && val > 0) {
+                    byMin[minA] = {
+                        min_adults: minA,
+                        discount_type: ['fixed', 'per_adult', 'percent'].includes(type) ? type : 'fixed',
+                        discount_value: type === 'percent' ? Math.min(100, val) : val,
+                    };
+                }
+            });
+            return Object.keys(byMin)
+                .map(Number)
+                .sort((a, b) => a - b)
+                .map(k => byMin[k]);
+        }
+
+        function updateDiscountContainerEmptyState(mode) {
+            const container = document.getElementById(`avail-${mode}-discounts-container`);
+            const emptyEl = document.getElementById(`avail-${mode}-discounts-empty`);
+            if (!container || !emptyEl) return;
+            emptyEl.classList.toggle('hidden', container.querySelectorAll('.avail-discount-row').length > 0);
+        }
+
+        function updateDefaultDiscountEmptyState() {
+            updateDiscountContainerEmptyState('default');
+        }
+
+        window.addDiscountRuleRow = function(mode, rule = null, skipLiveSync = false) {
+            const container = document.getElementById(`avail-${mode}-discounts-container`);
+            if (!container) return;
+
+            const idx = discountRowCounter++;
+            const row = document.createElement('div');
+            row.className = 'avail-discount-row grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-slate-50 border border-slate-200 rounded-lg p-2.5';
+
+            const isDefaultMode = mode === 'default';
+            const minVal = rule && rule.min_adults !== undefined && rule.min_adults !== null ? rule.min_adults : '';
+            const discVal = rule && rule.discount_value !== undefined && rule.discount_value !== null ? rule.discount_value : '';
+            const discType = rule && ['fixed', 'per_adult', 'percent'].includes(rule.discount_type) ? rule.discount_type : 'fixed';
+
+            const minNameAttr = isDefaultMode ? `name="pricing_settings[adult_discounts][${idx}][min_adults]"` : '';
+            const valNameAttr = isDefaultMode ? `name="pricing_settings[adult_discounts][${idx}][discount_value]"` : '';
+            const typeHiddenInput = isDefaultMode
+                ? `<input type="hidden" name="pricing_settings[adult_discounts][${idx}][discount_type]" value="${discType}" class="disc-type">`
+                : `<input type="hidden" value="${discType}" class="disc-type">`;
+
+            row.innerHTML = `
+                <div class="sm:col-span-6">
+                    <label class="block text-[10px] font-semibold text-slate-500 mb-1">When Adult Count &ge;</label>
+                    <input type="number" min="1" step="1" ${minNameAttr} value="${minVal}" placeholder="e.g. 4"
+                        class="disc-min-adults w-full px-2.5 py-1.5 border border-slate-200 rounded-lg text-xs bg-white outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary">
+                </div>
+                <div class="sm:col-span-5">
+                    <label class="block text-[10px] font-semibold text-slate-500 mb-1">Discount (₹)</label>
+                    <div class="relative">
+                        <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs font-semibold">₹</span>
+                        <input type="number" min="0" step="0.01" ${valNameAttr} value="${discVal}" placeholder="e.g. 500"
+                            class="disc-value w-full pl-6 pr-2.5 py-1.5 border border-slate-200 rounded-lg text-xs bg-white outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary">
+                    </div>
+                    ${typeHiddenInput}
+                </div>
+                <div class="sm:col-span-1 flex justify-end sm:pt-4">
+                    <button type="button" class="disc-remove-btn w-7 h-7 rounded-lg text-rose-500 hover:text-rose-700 hover:bg-rose-50 flex items-center justify-center transition cursor-pointer" title="Remove Condition" aria-label="Remove Condition">
+                        <i class="fa-solid fa-trash-can text-xs"></i>
+                    </button>
+                </div>
+            `;
+
+            row.querySelector('.disc-remove-btn')?.addEventListener('click', async function() {
+                const minA = row.querySelector('.disc-min-adults')?.value?.trim() || '';
+                const val = row.querySelector('.disc-value')?.value?.trim() || '';
+                const itemLabel = (minA || val) ? `${minA ? minA + '+ Adults' : 'Condition'}${val ? ' (₹' + val + ' off)' : ''}` : '';
+                const confirmed = typeof window.confirmAdminRemove === 'function'
+                    ? await window.confirmAdminRemove({
+                        title: 'Remove Discount Condition',
+                        message: 'Are you sure you want to remove this discount condition?',
+                        item: itemLabel,
+                    })
+                    : window.confirm('Are you sure you want to remove this discount condition?');
+                if (!confirmed) return;
+
+                row.remove();
+                if (mode === 'default' || mode === 'daywise') updateDiscountContainerEmptyState(mode);
+                if (mode === 'single') window.applySingleAvailEdit(true);
+            });
+
+            if (mode === 'single') {
+                row.querySelectorAll('input, select').forEach(function(el) {
+                    el.addEventListener('input', function() { window.applySingleAvailEdit(true); });
+                    el.addEventListener('change', function() { window.applySingleAvailEdit(true); });
+                });
+            }
+
+            container.appendChild(row);
+            if (mode === 'default' || mode === 'daywise') updateDiscountContainerEmptyState(mode);
+            if (mode === 'single' && !skipLiveSync) {
+                window.applySingleAvailEdit(true);
+            }
+        };
+
+        window.copyDefaultDiscountsToMode = function(targetMode) {
+            const defaults = collectDiscountRulesFromContainer('default');
+            const container = document.getElementById(`avail-${targetMode}-discounts-container`);
+            if (!container) return;
+            container.innerHTML = '';
+            defaults.forEach(function(rule) {
+                window.addDiscountRuleRow(targetMode, rule, true);
+            });
+            if (targetMode === 'daywise') {
+                updateDiscountContainerEmptyState('daywise');
+            }
+            if (targetMode === 'single') {
+                window.applySingleAvailEdit(true);
+            }
+        };
+
+        window.loadDaywiseDiscountsForDate = function(dateKey) {
+            const container = document.getElementById('avail-daywise-discounts-container');
+            if (!container) return;
+            container.innerHTML = '';
+            const entry = dateKey ? (availabilityMap[dateKey] || null) : null;
+            const rules = Array.isArray(entry?.adult_discounts) ? entry.adult_discounts : [];
+            rules.forEach(function(rule) {
+                window.addDiscountRuleRow('daywise', rule, true);
+            });
+            updateDiscountContainerEmptyState('daywise');
+        };
+
+        window.syncCalendarFromDiscountRange = function() {
+            const fromStr = document.getElementById('avail-discount-from')?.value || '';
+            const toStr = document.getElementById('avail-discount-to')?.value || fromStr;
+            if (fromStr && toStr && fromStr <= toStr) {
+                availRangeAnchor = fromStr;
+                availRangeEnd = toStr;
+                if (fromStr === toStr) {
+                    selectedSingleDate = fromStr;
+                    window.loadDaywiseDiscountsForDate(fromStr);
+                }
+            } else {
+                availRangeAnchor = null;
+                availRangeEnd = null;
+            }
+            renderAvailCalendar();
+        };
+
+        window.applyDaywiseDiscounts = function() {
+            const fromStr = document.getElementById('avail-discount-from')?.value || '';
+            const toStr = document.getElementById('avail-discount-to')?.value || fromStr;
+            const fromDate = parseYmd(fromStr);
+            const toDate = parseYmd(toStr);
+            const todayStr = formatYmd(new Date());
+            if (!fromDate || !toDate || fromDate > toDate) {
+                alert('Please select a valid From Date and To Date range.');
+                return;
+            }
+            if (fromStr < todayStr) {
+                alert('Past dates cannot be changed. Please select today or future dates.');
+                return;
+            }
+
+            const rules = collectDiscountRulesFromContainer('daywise');
+            if (rules.length === 0) {
+                alert('Please add at least one valid discount condition (Adult count >= 1 and Discount > 0).');
+                return;
+            }
+
+            let appliedCount = 0;
+            for (let cursor = new Date(fromDate); cursor <= toDate && appliedCount < 1100; cursor.setDate(cursor.getDate() + 1)) {
+                const key = formatYmd(cursor);
+                const prev = availabilityMap[key] || {};
+                const hasPositive = ['adult_price', 'discount_adult_price', 'child_2_5_price', 'child_6_11_price', 'infant_price']
+                    .some(k => prev[k] !== null && prev[k] !== undefined && Number(prev[k]) > 0);
+                availabilityMap[key] = {
+                    is_available: prev.is_available === false ? false : hasPositive,
+                    adult_price: prev.adult_price ?? null,
+                    discount_adult_price: prev.discount_adult_price ?? null,
+                    child_2_5_price: prev.child_2_5_price ?? null,
+                    child_6_11_price: prev.child_6_11_price ?? null,
+                    infant_price: prev.infant_price ?? null,
+                    adult_discounts: rules,
+                };
+                appliedCount++;
+            }
+
+            syncAvailabilityHiddenInput();
+            renderAvailCalendar();
+            const fb = document.getElementById('avail-selected-feedback');
+            if (fb) fb.textContent = `Applied day-wise discount rules to ${appliedCount} day(s)`;
+        };
+
+        window.clearDaywiseDiscounts = async function() {
+            const fromStr = document.getElementById('avail-discount-from')?.value || '';
+            const toStr = document.getElementById('avail-discount-to')?.value || fromStr;
+            const fromDate = parseYmd(fromStr);
+            const toDate = parseYmd(toStr);
+            const todayStr = formatYmd(new Date());
+            if (!fromDate || !toDate || fromDate > toDate) {
+                alert('Please select a valid From Date and To Date range.');
+                return;
+            }
+            if (fromStr < todayStr) {
+                alert('Past dates cannot be changed. Please select today or future dates.');
+                return;
+            }
+
+            const confirmed = typeof window.confirmAdminRemove === 'function'
+                ? await window.confirmAdminRemove({
+                    title: 'Clear Day-Wise Discounts',
+                    message: fromStr === toStr
+                        ? `Remove custom adult-count discounts from ${fromStr}?`
+                        : `Remove custom adult-count discounts from ${fromStr} to ${toStr}?`,
+                    confirmText: 'Yes, Clear',
+                })
+                : window.confirm(`Clear custom adult-count discounts from ${fromStr} to ${toStr}?`);
+            if (!confirmed) return;
+
+            for (let cursor = new Date(fromDate); cursor <= toDate; cursor.setDate(cursor.getDate() + 1)) {
+                const key = formatYmd(cursor);
+                const prev = availabilityMap[key];
+                if (!prev || typeof prev !== 'object') continue;
+                const allPricesNull = ['adult_price', 'discount_adult_price', 'child_2_5_price', 'child_6_11_price', 'infant_price']
+                    .every(k => prev[k] === null || prev[k] === undefined || prev[k] === '');
+                if (allPricesNull) {
+                    delete availabilityMap[key];
+                } else {
+                    delete prev.adult_discounts;
+                }
+            }
+
+            const container = document.getElementById('avail-daywise-discounts-container');
+            if (container) container.innerHTML = '';
+            updateDiscountContainerEmptyState('daywise');
+            syncAvailabilityHiddenInput();
+            renderAvailCalendar();
+            const fb = document.getElementById('avail-selected-feedback');
+            if (fb) fb.textContent = 'Cleared day-wise discount rules';
+        };
 
         function hasAvailEntryAmount(entry) {
             if (!entry || typeof entry !== 'object') return false;
@@ -407,8 +719,8 @@
                     ? { start: availRangeAnchor, end: availRangeEnd, picking: false }
                     : { start: availRangeEnd, end: availRangeAnchor, picking: false };
             }
-            if (activeAvailMode === 'bulk' || activeAvailMode === 'weekly') {
-                const prefix = activeAvailMode === 'weekly' ? 'weekly' : 'bulk';
+            if (activeAvailMode === 'bulk' || activeAvailMode === 'weekly' || activeAvailMode === 'discounts') {
+                const prefix = activeAvailMode === 'weekly' ? 'weekly' : (activeAvailMode === 'discounts' ? 'discount' : 'bulk');
                 const f = document.getElementById(`avail-${prefix}-from`)?.value || '';
                 const t = document.getElementById(`avail-${prefix}-to`)?.value || '';
                 if (f && t && f <= t) {
@@ -474,7 +786,6 @@
                 hidden.value = JSON.stringify(availabilityMap);
             }
             updateAvailabilityCounts();
-            renderOverridesSummaryList();
         }
 
         function parseNullablePrice(val) {
@@ -504,53 +815,6 @@
             const closedEl = document.getElementById('avail-count-closed');
             if (openEl) openEl.textContent = String(openCount);
             if (closedEl) closedEl.textContent = String(closedCount);
-        }
-
-        function renderOverridesSummaryList() {
-            const wrap = document.getElementById('avail-overrides-summary-wrap');
-            const list = document.getElementById('avail-overrides-list');
-            const totalEl = document.getElementById('avail-overrides-total');
-            if (!wrap || !list) return;
-
-            const keys = Object.keys(availabilityMap).sort();
-            if (totalEl) totalEl.textContent = String(keys.length);
-            wrap.classList.toggle('hidden', keys.length === 0);
-
-            if (!keys.length) {
-                list.innerHTML = '';
-                return;
-            }
-
-            const todayKey = formatYmd(new Date());
-            list.innerHTML = keys.slice(0, 120).map(function(dateKey) {
-                const entry = availabilityMap[dateKey] || {};
-                const isAvail = isAvailEntryOpen(entry);
-                const isPastKey = dateKey < todayKey;
-                const priceBits = [
-                    entry.adult_price !== null && entry.adult_price !== undefined ? `A: ${formatShortInr(entry.adult_price)}` : null,
-                    entry.discount_adult_price !== null && entry.discount_adult_price !== undefined ? `Disc. A: ${formatShortInr(entry.discount_adult_price)}` : null,
-                    entry.child_6_11_price !== null && entry.child_6_11_price !== undefined ? `C(6-11y): ${formatShortInr(entry.child_6_11_price)}` : null,
-                    entry.child_2_5_price !== null && entry.child_2_5_price !== undefined ? `C(2-5y): ${formatShortInr(entry.child_2_5_price)}` : null,
-                    entry.infant_price !== null && entry.infant_price !== undefined ? `I: ${formatShortInr(entry.infant_price)}` : null,
-                ].filter(Boolean).join(' • ') || 'Default Prices';
-
-                return `
-                    <div class="px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs ${isPastKey ? 'bg-slate-50/70 opacity-65' : 'hover:bg-slate-50/70'}">
-                        <div class="flex items-center gap-2.5 min-w-0">
-                            ${isPastKey
-                                ? `<span class="font-bold text-slate-500">${dateKey}</span>`
-                                : `<button type="button" onclick="selectAvailCalendarDate('${dateKey}')" class="font-bold text-slate-800 hover:text-primary cursor-pointer">${dateKey}</button>`}
-                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isAvail ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'}">
-                                ${isAvail ? 'Available' : 'Unavailable'}
-                            </span>
-                            <span class="text-[11px] text-slate-500 truncate">${priceBits}</span>
-                        </div>
-                        ${isPastKey
-                            ? '<span class="text-[10px] text-slate-400 font-semibold" title="Past date is locked"><i class="fa-solid fa-lock text-[10px]"></i></span>'
-                            : `<button type="button" onclick="deleteAvailOverride('${dateKey}')" class="text-slate-400 hover:text-rose-600 p-1 cursor-pointer" title="Reset date"><i class="fa-solid fa-trash-can text-[11px]"></i></button>`}
-                    </div>
-                `;
-            }).join('') + (keys.length > 120 ? `<div class="px-4 py-2 text-[11px] text-slate-400 text-center">Showing first 120 of ${keys.length} customized dates.</div>` : '');
         }
 
         function renderAvailCalendar() {
@@ -677,14 +941,19 @@
                 }
 
                 const priceColorClass = isUnavail ? 'text-rose-500 line-through' : 'text-slate-700';
+                const dayDiscountsList = Array.isArray(entry?.adult_discounts) ? entry.adult_discounts : [];
+                const discountTagsText = dayDiscountsList.map(formatDiscountRuleBadge).filter(Boolean).slice(0, 2).join(', ');
+                const discountBadgeHtml = discountTagsText
+                    ? `<div class="mt-0.5 px-1.5 py-0.5 rounded bg-emerald-100/80 text-emerald-800 text-[8px] font-bold truncate" title="${discountTagsText}">${discountTagsText}${dayDiscountsList.length > 2 ? ' +' + (dayDiscountsList.length - 2) : ''}</div>`
+                    : '';
                 const priceRowsHtml = prices.hasAnyPrice
                     ? `<div class="space-y-0.5 w-full text-[9px] sm:text-[10px] leading-tight">${prices.rows.map(r =>
                         `<div class="flex items-center justify-between gap-1">
                             <span class="text-slate-400">${r.label}</span>
                             <span class="${r.bold ? 'font-bold' : 'font-semibold'} ${priceColorClass} truncate">${r.val}</span>
                         </div>`
-                      ).join('')}</div>`
-                    : '';
+                      ).join('')}${discountBadgeHtml}</div>`
+                    : (discountBadgeHtml ? `<div class="w-full">${discountBadgeHtml}</div>` : '');
 
                 cellsHtml += `
                     <button type="button"
@@ -712,7 +981,7 @@
         }
 
         window.switchAvailEditMode = function(mode) {
-            if (!['single', 'bulk', 'weekly'].includes(mode)) return;
+            if (!['single', 'bulk', 'weekly', 'discounts'].includes(mode)) return;
             activeAvailMode = mode;
 
             const activeClasses = ['bg-white', 'text-primary', 'font-bold', 'border-x', 'border-t', 'border-slate-200', 'border-b-primary'];
@@ -732,6 +1001,15 @@
                 availRangeAnchor = null;
                 availRangeEnd = null;
                 availHoverDate = null;
+            } else if (mode === 'discounts') {
+                const fromEl = document.getElementById('avail-discount-from');
+                const toEl = document.getElementById('avail-discount-to');
+                const seedDate = selectedSingleDate || formatYmd(new Date());
+                if (fromEl && !fromEl.value) fromEl.value = seedDate;
+                if (toEl && !toEl.value) toEl.value = fromEl?.value || seedDate;
+                if (fromEl?.value && toEl?.value && fromEl.value === toEl.value) {
+                    window.loadDaywiseDiscountsForDate(fromEl.value);
+                }
             }
             renderAvailCalendar();
         };
@@ -848,16 +1126,18 @@
             availHoverDate = null;
             lastGridHoverDate = null;
 
-            ['avail-bulk-from', 'avail-weekly-from'].forEach(id => {
+            ['avail-bulk-from', 'avail-weekly-from', 'avail-discount-from'].forEach(id => {
                 const el = document.getElementById(id);
                 if (el) el.value = d1;
             });
-            ['avail-bulk-to', 'avail-weekly-to'].forEach(id => {
+            ['avail-bulk-to', 'avail-weekly-to', 'avail-discount-to'].forEach(id => {
                 const el = document.getElementById(id);
                 if (el) el.value = d2;
             });
 
-            const targetMode = activeAvailMode === 'weekly' ? 'weekly' : 'bulk';
+            const targetMode = activeAvailMode === 'weekly'
+                ? 'weekly'
+                : (activeAvailMode === 'discounts' ? 'discounts' : 'bulk');
             window.switchAvailEditMode(targetMode);
             const fb = document.getElementById('avail-selected-feedback');
             if (fb) fb.textContent = '';
@@ -903,6 +1183,21 @@
             }
             availRangeAnchor = null;
             availRangeEnd = null;
+            if (activeAvailMode === 'discounts') {
+                selectedSingleDate = dateKey;
+                const parsed = parseYmd(dateKey);
+                if (parsed) {
+                    calYear = parsed.getFullYear();
+                    calMonth = parsed.getMonth();
+                }
+                const fromEl = document.getElementById('avail-discount-from');
+                const toEl = document.getElementById('avail-discount-to');
+                if (fromEl) fromEl.value = dateKey;
+                if (toEl) toEl.value = dateKey;
+                window.loadDaywiseDiscountsForDate(dateKey);
+                renderAvailCalendar();
+                return;
+            }
             window.selectAvailCalendarDate(dateKey);
         };
 
@@ -957,13 +1252,15 @@
             const child2to5 = parseNullablePrice(document.getElementById('avail-single-child-2-5')?.value);
             const child6to11 = parseNullablePrice(document.getElementById('avail-single-child-6-11')?.value);
             const infantPrice = parseNullablePrice(document.getElementById('avail-single-infant')?.value);
+            const prevEntry = availabilityMap[dateKey] || {};
+            const dayDiscounts = Array.isArray(prevEntry.adult_discounts) ? prevEntry.adult_discounts : [];
             const hasEnteredPositive = [adultPrice, discountAdultPrice, child2to5, child6to11, infantPrice].some(v => v !== null && v > 0);
             const allPricesCleared = adultPrice === null && discountAdultPrice === null && child2to5 === null && child6to11 === null && infantPrice === null;
 
-            if (allPricesCleared) {
+            if (allPricesCleared && dayDiscounts.length === 0) {
                 delete availabilityMap[dateKey];
             } else {
-                availabilityMap[dateKey] = {
+                const updatedEntry = {
                     is_available: hasEnteredPositive,
                     adult_price: adultPrice,
                     discount_adult_price: discountAdultPrice,
@@ -971,6 +1268,10 @@
                     child_6_11_price: child6to11,
                     infant_price: infantPrice,
                 };
+                if (dayDiscounts.length > 0) {
+                    updatedEntry.adult_discounts = dayDiscounts;
+                }
+                availabilityMap[dateKey] = updatedEntry;
             }
 
             syncAvailabilityHiddenInput();
@@ -1018,6 +1319,8 @@
             const child2to5 = parseNullablePrice(document.getElementById('avail-bulk-child-2-5')?.value);
             const child6to11 = parseNullablePrice(document.getElementById('avail-bulk-child-6-11')?.value);
             const infantPrice = parseNullablePrice(document.getElementById('avail-bulk-infant')?.value);
+            const bulkDiscounts = collectDiscountRulesFromContainer('bulk');
+            const clearBulkDiscounts = Boolean(document.getElementById('avail-bulk-clear-discounts')?.checked);
 
             let appliedCount = 0;
             for (let cursor = new Date(fromDate); cursor <= toDate && appliedCount < 1100; cursor.setDate(cursor.getDate() + 1)) {
@@ -1028,12 +1331,15 @@
                 const nextChild2to5 = child2to5 !== null ? child2to5 : (prev.child_2_5_price ?? null);
                 const nextChild6to11 = child6to11 !== null ? child6to11 : (prev.child_6_11_price ?? null);
                 const nextInfant = infantPrice !== null ? infantPrice : (prev.infant_price ?? null);
+                const nextDiscounts = bulkDiscounts.length > 0
+                    ? bulkDiscounts
+                    : (clearBulkDiscounts ? [] : (Array.isArray(prev.adult_discounts) ? prev.adult_discounts : []));
                 const hasPositive = [nextAdult, nextDiscountAdult, nextChild2to5, nextChild6to11, nextInfant].some(v => v !== null && v > 0);
 
-                if (nextAdult === null && nextDiscountAdult === null && nextChild2to5 === null && nextChild6to11 === null && nextInfant === null) {
+                if (nextAdult === null && nextDiscountAdult === null && nextChild2to5 === null && nextChild6to11 === null && nextInfant === null && nextDiscounts.length === 0) {
                     delete availabilityMap[key];
                 } else {
-                    availabilityMap[key] = {
+                    const entryObj = {
                         is_available: hasPositive,
                         adult_price: nextAdult,
                         discount_adult_price: nextDiscountAdult,
@@ -1041,6 +1347,10 @@
                         child_6_11_price: nextChild6to11,
                         infant_price: nextInfant,
                     };
+                    if (nextDiscounts.length > 0) {
+                        entryObj.adult_discounts = nextDiscounts;
+                    }
+                    availabilityMap[key] = entryObj;
                     appliedCount++;
                 }
             }
@@ -1051,7 +1361,7 @@
             if (fb) fb.textContent = `Updated ${appliedCount} day(s)`;
         };
 
-        window.clearRangeAvailOverrides = function() {
+        window.clearRangeAvailOverrides = async function() {
             const fromStr = document.getElementById('avail-bulk-from')?.value;
             const toStr = document.getElementById('avail-bulk-to')?.value;
             const fromDate = parseYmd(fromStr);
@@ -1066,14 +1376,18 @@
                 return;
             }
 
+            const confirmed = typeof window.confirmAdminRemove === 'function'
+                ? await window.confirmAdminRemove({
+                    title: 'Clear Date Range Overrides',
+                    message: `Are you sure you want to clear all price and discount overrides from ${fromStr} to ${toStr}?`,
+                    confirmText: 'Yes, Clear Range',
+                })
+                : window.confirm(`Clear overrides from ${fromStr} to ${toStr}?`);
+            if (!confirmed) return;
+
             for (let cursor = new Date(fromDate); cursor <= toDate; cursor.setDate(cursor.getDate() + 1)) {
                 delete availabilityMap[formatYmd(cursor)];
             }
-            ['pricing_price_type', 'pricing_fixed_price', 'pricing_adult_price', 'pricing_child_2_5_price', 'pricing_child_6_11_price', 'pricing_infant_price'].forEach(id => {
-                const el = document.getElementById(id);
-                if (!el) return;
-                ['input', 'change'].forEach(evt => el.addEventListener(evt, window.refreshAvailabilityDefaultsFromPricingForm));
-            });
 
             window.loadSingleAvailDate(selectedSingleDate);
             syncAvailabilityHiddenInput();
@@ -1113,6 +1427,8 @@
             const child2to5 = parseNullablePrice(document.getElementById('avail-weekly-child-2-5')?.value);
             const child6to11 = parseNullablePrice(document.getElementById('avail-weekly-child-6-11')?.value);
             const infantPrice = parseNullablePrice(document.getElementById('avail-weekly-infant')?.value);
+            const weeklyDiscounts = collectDiscountRulesFromContainer('weekly');
+            const clearWeeklyDiscounts = Boolean(document.getElementById('avail-weekly-clear-discounts')?.checked);
 
             let appliedCount = 0;
             let guard = 0;
@@ -1125,12 +1441,15 @@
                 const nextChild2to5 = child2to5 !== null ? child2to5 : (prev.child_2_5_price ?? null);
                 const nextChild6to11 = child6to11 !== null ? child6to11 : (prev.child_6_11_price ?? null);
                 const nextInfant = infantPrice !== null ? infantPrice : (prev.infant_price ?? null);
+                const nextDiscounts = weeklyDiscounts.length > 0
+                    ? weeklyDiscounts
+                    : (clearWeeklyDiscounts ? [] : (Array.isArray(prev.adult_discounts) ? prev.adult_discounts : []));
                 const hasPositive = [nextAdult, nextDiscountAdult, nextChild2to5, nextChild6to11, nextInfant].some(v => v !== null && v > 0);
 
-                if (nextAdult === null && nextDiscountAdult === null && nextChild2to5 === null && nextChild6to11 === null && nextInfant === null) {
+                if (nextAdult === null && nextDiscountAdult === null && nextChild2to5 === null && nextChild6to11 === null && nextInfant === null && nextDiscounts.length === 0) {
                     delete availabilityMap[key];
                 } else {
-                    availabilityMap[key] = {
+                    const entryObj = {
                         is_available: hasPositive,
                         adult_price: nextAdult,
                         discount_adult_price: nextDiscountAdult,
@@ -1138,6 +1457,10 @@
                         child_6_11_price: nextChild6to11,
                         infant_price: nextInfant,
                     };
+                    if (nextDiscounts.length > 0) {
+                        entryObj.adult_discounts = nextDiscounts;
+                    }
+                    availabilityMap[key] = entryObj;
                     appliedCount++;
                 }
             }
@@ -1148,7 +1471,7 @@
             if (fb) fb.textContent = `Updated ${appliedCount} weekday date(s)`;
         };
 
-        window.clearWeeklyAvailOverrides = function() {
+        window.clearWeeklyAvailOverrides = async function() {
             const fromStr = document.getElementById('avail-weekly-from')?.value;
             const toStr = document.getElementById('avail-weekly-to')?.value;
             const fromDate = parseYmd(fromStr);
@@ -1164,12 +1487,22 @@
                 return;
             }
 
+            const confirmed = typeof window.confirmAdminRemove === 'function'
+                ? await window.confirmAdminRemove({
+                    title: 'Clear Matching Weekdays',
+                    message: `Are you sure you want to clear overrides on the selected weekdays between ${fromStr} and ${toStr}?`,
+                    confirmText: 'Yes, Clear Matching',
+                })
+                : window.confirm(`Clear matching weekday overrides from ${fromStr} to ${toStr}?`);
+            if (!confirmed) return;
+
             let guard = 0;
             for (let cursor = new Date(fromDate); cursor <= toDate && guard < 1100; cursor.setDate(cursor.getDate() + 1), guard++) {
                 if (selectedDays.includes(cursor.getDay())) {
                     delete availabilityMap[formatYmd(cursor)];
                 }
             }
+
             window.loadSingleAvailDate(selectedSingleDate);
             syncAvailabilityHiddenInput();
             renderAvailCalendar();
@@ -1196,6 +1529,17 @@
             if (!confirmed) return;
 
             futureKeys.forEach(k => delete availabilityMap[k]);
+            const defaultDiscContainer = document.getElementById('avail-default-discounts-container');
+            if (defaultDiscContainer) {
+                defaultDiscContainer.innerHTML = '';
+                if (Array.isArray(initialDefaultDiscounts) && initialDefaultDiscounts.length > 0) {
+                    initialDefaultDiscounts.forEach(function(rule) {
+                        window.addDiscountRuleRow('default', rule, true);
+                    });
+                }
+                updateDefaultDiscountEmptyState();
+            }
+
             window.loadSingleAvailDate(selectedSingleDate);
             syncAvailabilityHiddenInput();
             renderAvailCalendar();
@@ -1209,6 +1553,17 @@
             } else {
                 return;
             }
+            const defaultDiscContainer = document.getElementById('avail-default-discounts-container');
+            if (defaultDiscContainer) {
+                defaultDiscContainer.innerHTML = '';
+                if (Array.isArray(initialDefaultDiscounts) && initialDefaultDiscounts.length > 0) {
+                    initialDefaultDiscounts.forEach(function(rule) {
+                        window.addDiscountRuleRow('default', rule, true);
+                    });
+                }
+                updateDefaultDiscountEmptyState();
+            }
+
             window.loadSingleAvailDate(selectedSingleDate);
             syncAvailabilityHiddenInput();
             renderAvailCalendar();
@@ -1243,12 +1598,12 @@
             const todayStr = formatYmd(today);
             const endOfMonthStr = formatYmd(new Date(today.getFullYear(), today.getMonth() + 1, 0));
 
-            ['avail-single-date', 'avail-bulk-from', 'avail-bulk-to', 'avail-weekly-from', 'avail-weekly-to'].forEach(id => {
+            ['avail-single-date', 'avail-bulk-from', 'avail-bulk-to', 'avail-weekly-from', 'avail-weekly-to', 'avail-discount-from', 'avail-discount-to'].forEach(id => {
                 const el = document.getElementById(id);
                 if (el) el.min = todayStr;
             });
 
-            ['avail-bulk-from', 'avail-weekly-from'].forEach(id => {
+            ['avail-bulk-from', 'avail-weekly-from', 'avail-discount-from', 'avail-discount-to'].forEach(id => {
                 const el = document.getElementById(id);
                 if (el && !el.value) el.value = todayStr;
             });
@@ -1262,6 +1617,17 @@
                 if (!el) return;
                 ['input', 'change'].forEach(evt => el.addEventListener(evt, window.refreshAvailabilityDefaultsFromPricingForm));
             });
+
+            const defaultDiscContainer = document.getElementById('avail-default-discounts-container');
+            if (defaultDiscContainer) {
+                defaultDiscContainer.innerHTML = '';
+                if (Array.isArray(initialDefaultDiscounts) && initialDefaultDiscounts.length > 0) {
+                    initialDefaultDiscounts.forEach(function(rule) {
+                        window.addDiscountRuleRow('default', rule, true);
+                    });
+                }
+                updateDefaultDiscountEmptyState();
+            }
 
             window.loadSingleAvailDate(selectedSingleDate);
             syncAvailabilityHiddenInput();

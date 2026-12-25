@@ -43,7 +43,7 @@
         $errorTab = 'features';
     } elseif ($errors->hasAny(['images', 'images.*', 'image_files', 'image_files.*', 'primary_image'])) {
         $errorTab = 'gallery';
-    } elseif ($errors->hasAny(['seo', 'seo.*'])) {
+    } elseif ($errors->hasAny(['slug', 'seo', 'seo.*'])) {
         $errorTab = 'seo';
     }
 
@@ -382,7 +382,8 @@
                     'model' => $car ?? null,
                     'titleFieldId' => 'name',
                     'defaultTitle' => ($car->name ?? 'Vehicle') . ' - Travel Shravel',
-                    'defaultCanonicalUrl' => !empty($car?->slug) ? url('/cars/' . $car->slug) : url('/cars'),
+                    'slugBaseUrl' => url('/car'),
+                    'defaultCanonicalUrl' => !empty($car?->slug) ? url('/car/' . $car->slug) : url('/car'),
                 ])
             </div>
 
@@ -1403,7 +1404,7 @@
         if (['passengers', 'transmission', 'bags', 'doors', 'map_url'].includes(key)) return 'specs';
         if (key === 'features') return 'features';
         if (['images', 'image_files', 'primary_image'].includes(key)) return 'gallery';
-        if (['seo', 'seo_og_image_file', 'seo_twitter_image_file'].includes(key)) return 'seo';
+        if (['slug', 'seo', 'seo_og_image_file', 'seo_twitter_image_file'].includes(key)) return 'seo';
         return 'general';
     }
 
@@ -1511,6 +1512,9 @@
                     }
                     if (data.car.seo && typeof window.syncSavedSeoImages === 'function') {
                         window.syncSavedSeoImages(data.car.seo);
+                    }
+                    if (typeof data.car.slug === 'string') {
+                        window.syncSavedSeoSlug?.(data.car.slug);
                     }
                 }
 

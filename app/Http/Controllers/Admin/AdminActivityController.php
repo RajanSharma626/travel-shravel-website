@@ -119,6 +119,7 @@ class AdminActivityController extends Controller
      */
     private function prepareActivityData(Request $request, ?Activity $existingActivity = null): array
     {
+        $this->prepareNormalizedSlugInput($request);
         $isStepSave = $request->boolean('step_save');
         $activeTab = $request->input('active_tab', 'general');
         $isPartialStep = $isStepSave;
@@ -143,10 +144,11 @@ class AdminActivityController extends Controller
             'map_url' => 'nullable|string',
             'is_active' => 'nullable|boolean',
             'is_featured' => 'nullable|boolean',
-        ], $this->locationValidationRules($requireLocation, $requireLocation), $this->pricingSettingsValidationRules(), $this->faqValidationRules(), $this->seoValidationRules(), $this->availabilityValidationRules(), $this->bookingInquiryToggleValidationRules()));
+        ], $this->locationValidationRules($requireLocation, $requireLocation), $this->pricingSettingsValidationRules(), $this->faqValidationRules(), $this->seoValidationRules('activities', $existingActivity?->id), $this->availabilityValidationRules(), $this->bookingInquiryToggleValidationRules()));
 
         // Ensure non-null column defaults during partial step saves
         $validated['title'] = $validated['title'] ?? $existingActivity?->title ?? 'Untitled Activity';
+        $this->finalizeNormalizedSlug($validated, $existingActivity?->slug);
         $validated['pricing_settings'] = $this->extractNormalizedPricingSettings($request, $existingActivity?->pricing_settings);
         $validated['availability'] = $this->extractNormalizedAvailability($request, $existingActivity?->availability);
         $validated['price'] = $this->deriveBasePriceFromAvailability(
@@ -211,6 +213,7 @@ class AdminActivityController extends Controller
     {
         return [
             'id' => $activity->id,
+            'slug' => $activity->slug,
             'edit_url' => route('admin.activities.edit', $activity->id),
             'update_url' => route('admin.activities.update', $activity->id),
             'images' => $activity->images ?? [],

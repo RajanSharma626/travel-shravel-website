@@ -42,7 +42,7 @@
         $errorTab = 'gallery';
     } elseif ($errors->hasAny(['faqs', 'faqs.*'])) {
         $errorTab = 'faq';
-    } elseif ($errors->hasAny(['seo', 'seo.*'])) {
+    } elseif ($errors->hasAny(['slug', 'seo', 'seo.*'])) {
         $errorTab = 'seo';
     }
     $validTabKeys = array_column($formTabs, 'key');
@@ -389,7 +389,8 @@
                     'model' => $activity ?? null,
                     'titleFieldId' => 'title',
                     'defaultTitle' => ($activity->title ?? 'Activity') . ' - Travel Shravel',
-                    'defaultCanonicalUrl' => !empty($activity?->slug) ? url('/activities/' . $activity->slug) : url('/activities'),
+                    'slugBaseUrl' => url('/activity'),
+                    'defaultCanonicalUrl' => !empty($activity?->slug) ? url('/activity/' . $activity->slug) : url('/activity'),
                 ])
             </div>
 
@@ -673,7 +674,7 @@
         if (fieldName.startsWith('highlights') || fieldName.startsWith('inclusions') || fieldName.startsWith('exclusions')) return 'features';
         if (fieldName.startsWith('images') || fieldName.startsWith('image_files') || fieldName === 'primary_image') return 'gallery';
         if (fieldName === 'faqs' || fieldName.startsWith('faqs.')) return 'faq';
-        if (fieldName.startsWith('seo')) return 'seo';
+        if (fieldName === 'slug' || fieldName.startsWith('seo')) return 'seo';
         return 'general';
     }
 
@@ -1313,6 +1314,7 @@
                         if (Array.isArray(data.activity.images)) syncSavedGallery(data.activity.images, data.activity.primary_image || '');
                         if (data.activity.availability !== undefined) window.syncSavedAvailability?.(data.activity.availability);
                         if (data.activity.seo) window.syncSavedSeoImages?.(data.activity.seo);
+                        if (typeof data.activity.slug === 'string') window.syncSavedSeoSlug?.(data.activity.slug);
                     }
 
                     showActivityToast(data.message || 'Changes saved successfully.', 'success');

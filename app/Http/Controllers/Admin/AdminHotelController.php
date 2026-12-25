@@ -119,6 +119,7 @@ class AdminHotelController extends Controller
      */
     private function prepareHotelData(Request $request, ?Hotel $existingHotel = null): array
     {
+        $this->prepareNormalizedSlugInput($request);
         $isStepSave = $request->boolean('step_save');
         $activeTab = $request->input('active_tab', 'general');
         $isPartialStep = $isStepSave;
@@ -147,10 +148,11 @@ class AdminHotelController extends Controller
             'existing_images.*' => 'nullable|string',
             'primary_image' => 'nullable|string',
             'map_url' => 'nullable|string',
-        ], $this->locationValidationRules($requireLocation, $requireLocation, false), $this->pricingSettingsValidationRules(), $this->faqValidationRules(), $this->seoValidationRules(), $this->availabilityValidationRules(), $this->bookingInquiryToggleValidationRules()));
+        ], $this->locationValidationRules($requireLocation, $requireLocation, false), $this->pricingSettingsValidationRules(), $this->faqValidationRules(), $this->seoValidationRules('hotels', $existingHotel?->id), $this->availabilityValidationRules(), $this->bookingInquiryToggleValidationRules()));
 
         // Ensure non-null column defaults during partial step saves
         $validated['name'] = $validated['name'] ?? $existingHotel?->name ?? 'Untitled Hotel';
+        $this->finalizeNormalizedSlug($validated, $existingHotel?->slug);
         $validated['stars'] = $validated['stars'] ?? $existingHotel?->stars ?? 3;
         $validated['pricing_settings'] = $this->extractNormalizedPricingSettings($request, $existingHotel?->pricing_settings);
         $validated['availability'] = $this->extractNormalizedAvailability($request, $existingHotel?->availability);
@@ -281,6 +283,7 @@ class AdminHotelController extends Controller
     {
         return [
             'id' => $hotel->id,
+            'slug' => $hotel->slug,
             'edit_url' => route('admin.hotels.edit', $hotel->id),
             'update_url' => route('admin.hotels.update', $hotel->id),
             'images' => $hotel->images ?? [],

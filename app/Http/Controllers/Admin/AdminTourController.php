@@ -120,21 +120,26 @@ class AdminTourController extends Controller
      */
     private function prepareTourData(Request $request, ?Tour $existingTour = null): array
     {
+        $this->prepareNormalizedSlugInput($request);
         $isStepSave = $request->boolean('step_save');
         $activeTab = $request->input('active_tab', 'general');
         $isPartialStep = $isStepSave;
 
-        // Strip completely empty itinerary rows before validation
+        // Strip completely empty itinerary rows and sanitize rich descriptions before validation
         $rawItinerary = $request->input('itinerary', []);
         $filteredItinerary = [];
         if (is_array($rawItinerary)) {
             foreach ($rawItinerary as $item) {
+                if (!is_array($item)) {
+                    continue;
+                }
                 $itemTitle = trim((string) ($item['title'] ?? ''));
-                $itemContent = trim((string) ($item['content'] ?? ''));
-                if ($itemTitle !== '' || $itemContent !== '') {
+                $cleanContent = $this->sanitizeTourRichHtml((string) ($item['content'] ?? ''));
+
+                if ($itemTitle !== '' || $cleanContent !== '') {
                     $filteredItinerary[] = [
                         'title' => $itemTitle,
-                        'content' => $itemContent,
+                        'content' => $cleanContent,
                     ];
                 }
             }
@@ -198,10 +203,11 @@ class AdminTourController extends Controller
             'map_url' => 'nullable|string',
             'is_active' => 'nullable|boolean',
             'is_featured' => 'nullable|boolean',
-        ], $this->locationValidationRules($requireLocation, $requireLocation), $this->pricingSettingsValidationRules(), $this->faqValidationRules(), $this->seoValidationRules(), $this->availabilityValidationRules(), $this->bookingInquiryToggleValidationRules()));
+        ], $this->locationValidationRules($requireLocation, $requireLocation), $this->pricingSettingsValidationRules(), $this->faqValidationRules(), $this->seoValidationRules('tours', $existingTour?->id), $this->availabilityValidationRules(), $this->bookingInquiryToggleValidationRules()));
 
         // Ensure non-null column defaults during partial step saves
         $validated['title'] = $validated['title'] ?? $existingTour?->title ?? 'Untitled Tour Package';
+        $this->finalizeNormalizedSlug($validated, $existingTour?->slug);
         if ($request->boolean('tour_type_submitted') || $request->has('tour_type')) {
             $parsedTourTypes = Tour::parseTourTypes($request->input('tour_type'));
             $validated['tour_type'] = !empty($parsedTourTypes) ? implode(', ', $parsedTourTypes) : null;
@@ -253,7 +259,7 @@ class AdminTourController extends Controller
         $validated['itinerary'] = $filteredItinerary;
         $validated['extras'] = $this->extractNormalizedExtras($request, $existingTour?->extras);
         $validated['packages'] = $this->extractNormalizedPackages($request, $existingTour?->packages);
-        $importantNote = trim((string) ($validated['important_note'] ?? ''));
+        $importantNote = $this->sanitizeTourRichHtml((string) ($validated['important_note'] ?? ''));
         $validated['important_note'] = $importantNote !== '' ? $importantNote : null;
         $validated['seo'] = $this->extractNormalizedSeo($request, 'tours/seo');
         $validated['faqs'] = $this->extractNormalizedFaqs($request, $existingTour?->faqs);
@@ -288,6 +294,17 @@ class AdminTourController extends Controller
         $validated['brochure_pdf'] = $this->resolveBrochurePdfUpload($request, $existingTour);
 
         return $validated;
+    }
+
+    private function sanitizeTourRichHtml(string $rawHtml): string
+    {
+        $allowedTags = '<p><br><b><strong><i><em><u><ul><ol><li><h2><h3><h4><a><blockquote>';
+        $cleanHtml = strip_tags(trim($rawHtml), $allowedTags);
+        $cleanHtml = preg_replace('/\son[a-z]+\s*=\s*(["\']).*?\1/i', '', (string) $cleanHtml);
+        $cleanHtml = trim((string) $cleanHtml);
+        $plainText = trim(html_entity_decode(strip_tags($cleanHtml), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+
+        return $plainText === '' ? '' : $cleanHtml;
     }
 
     private function resolveBrochurePdfUpload(Request $request, ?Tour $existingTour = null): ?string
@@ -488,6 +505,7 @@ class AdminTourController extends Controller
     {
         return [
             'id' => $tour->id,
+            'slug' => $tour->slug,
             'tour_type' => $tour->tour_type,
             'tour_types' => $tour->tour_types,
             'edit_url' => route('admin.tours.edit', $tour->id),

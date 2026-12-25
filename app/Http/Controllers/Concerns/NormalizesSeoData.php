@@ -3,15 +3,52 @@
 namespace App\Http\Controllers\Concerns;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 trait NormalizesSeoData
 {
     /**
-     * Validation rules for SEO meta tag inputs and uploaded social images.
+     * Normalize a submitted slug prior to validation.
      */
-    protected function seoValidationRules(): array
+    protected function prepareNormalizedSlugInput(Request $request): void
     {
-        return [
+        if (!$request->has('slug')) {
+            return;
+        }
+
+        $rawSlug = trim((string) $request->input('slug', ''));
+        if ($rawSlug === '') {
+            $request->merge(['slug' => null]);
+            return;
+        }
+
+        $slugified = Str::slug($rawSlug);
+        $request->merge(['slug' => $slugified !== '' ? $slugified : $rawSlug]);
+    }
+
+    /**
+     * Ensure validated slug preserves existing slug when omitted/blank on update,
+     * and omits empty slug on create so model boot auto-generation runs.
+     */
+    protected function finalizeNormalizedSlug(array &$validated, ?string $existingSlug = null): void
+    {
+        $submittedSlug = trim((string) ($validated['slug'] ?? ''));
+        if ($submittedSlug !== '') {
+            $validated['slug'] = $submittedSlug;
+        } elseif ($existingSlug !== null && $existingSlug !== '') {
+            $validated['slug'] = $existingSlug;
+        } else {
+            unset($validated['slug']);
+        }
+    }
+
+    /**
+     * Validation rules for SEO meta tag inputs, optional unique slug, and uploaded social images.
+     */
+    protected function seoValidationRules(?string $slugTable = null, ?int $ignoreId = null): array
+    {
+        $rules = [
             'seo' => 'nullable|array',
             'seo.meta_title' => 'nullable|string|max:255',
             'seo.meta_description' => 'nullable|string|max:500',
@@ -27,6 +64,18 @@ trait NormalizesSeoData
             'seo.twitter_image' => 'nullable|string|max:500',
             'seo_twitter_image_file' => 'nullable|image|max:4096',
         ];
+
+        if ($slugTable !== null) {
+            $rules['slug'] = [
+                'nullable',
+                'string',
+                'max:255',
+                'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/',
+                Rule::unique($slugTable, 'slug')->ignore($ignoreId),
+            ];
+        }
+
+        return $rules;
     }
 
     /**

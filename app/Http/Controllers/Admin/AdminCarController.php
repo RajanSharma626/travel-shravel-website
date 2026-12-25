@@ -61,6 +61,7 @@ class AdminCarController extends Controller
                     : $this->stepSavedMessage($activeTab),
                 'car' => [
                     'id' => $car->id,
+                    'slug' => $car->slug,
                     'edit_url' => route('admin.cars.edit', $car->id),
                     'update_url' => route('admin.cars.update', $car->id),
                     'images' => $car->images ?? [],
@@ -104,6 +105,7 @@ class AdminCarController extends Controller
                     : $this->stepSavedMessage($activeTab),
                 'car' => [
                     'id' => $car->id,
+                    'slug' => $car->slug,
                     'edit_url' => route('admin.cars.edit', $car->id),
                     'update_url' => route('admin.cars.update', $car->id),
                     'images' => $car->images ?? [],
@@ -122,6 +124,7 @@ class AdminCarController extends Controller
      */
     private function prepareCarData(Request $request, ?Car $existingCar = null): array
     {
+        $this->prepareNormalizedSlugInput($request);
         $isStepSave = $request->boolean('step_save');
         $activeTab = $request->input('active_tab', 'preview');
         $isPartialStep = $isStepSave && $activeTab !== 'preview';
@@ -145,10 +148,11 @@ class AdminCarController extends Controller
             'map_url' => 'nullable|string',
             'is_active' => 'nullable|boolean',
             'is_featured' => 'nullable|boolean',
-        ], $this->seoValidationRules()));
+        ], $this->seoValidationRules('cars', $existingCar?->id)));
 
         // Ensure non-null column defaults during partial step saves
         $validated['name'] = $validated['name'] ?? $existingCar?->name ?? 'Untitled Vehicle';
+        $this->finalizeNormalizedSlug($validated, $existingCar?->slug);
         $validated['category'] = $validated['category'] ?? $existingCar?->category ?? 'Sedan';
         $validated['price'] = $validated['price'] ?? $existingCar?->price ?? 0;
         $validated['passengers'] = $validated['passengers'] ?? $existingCar?->passengers ?? 4;

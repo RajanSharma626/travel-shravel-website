@@ -19,7 +19,9 @@
     $twitterImage = $seoData['twitter_image'] ?? '';
 
     $fallbackTitle = $defaultTitle ?? 'Travel Shravel';
-    $fallbackUrl = $defaultCanonicalUrl ?? url('/');
+    $slugValue = old('slug', $model->slug ?? '');
+    $resolvedSlugBaseUrl = rtrim((string) ($slugBaseUrl ?? url('/')), '/');
+    $fallbackUrl = $slugValue !== '' ? ($resolvedSlugBaseUrl . '/' . $slugValue) : ($defaultCanonicalUrl ?? $resolvedSlugBaseUrl);
 @endphp
 
 <div class="space-y-6">
@@ -36,6 +38,27 @@
         <h5 class="text-xs font-bold text-slate-700 uppercase tracking-wider border-b border-slate-100 pb-2">Standard Meta Tags</h5>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="md:col-span-2">
+                <div class="flex items-center justify-between gap-2 mb-1">
+                    <label for="seo_slug" class="block text-xs font-semibold text-slate-600">URL Slug</label>
+                    <button type="button" onclick="generateSeoSlugFromTitle()"
+                        class="text-[10px] font-semibold text-primary hover:text-blue-700 flex items-center gap-1 transition cursor-pointer">
+                        <i class="fa-solid fa-wand-magic-sparkles text-[10px]"></i> Generate from Title
+                    </button>
+                </div>
+                <div class="flex items-stretch border border-slate-200 rounded-lg overflow-hidden bg-white focus-within:ring-2 focus-within:ring-primary focus-within:border-transparent transition">
+                    <span class="flex items-center px-3 py-2 bg-slate-50 border-r border-slate-200 text-xs font-medium text-slate-500 whitespace-nowrap select-none shrink-0 max-w-[45%] truncate" title="{{ $resolvedSlugBaseUrl }}/">{{ $resolvedSlugBaseUrl }}/</span>
+                    <input type="text" name="slug" id="seo_slug" value="{{ $slugValue }}" maxlength="255"
+                        oninput="handleSeoSlugInput(this)" onblur="normalizeSeoSlugField(this)"
+                        placeholder="auto-generated-from-title"
+                        class="flex-1 min-w-0 px-3 py-2 text-xs text-slate-700 bg-transparent border-0 shadow-none outline-none focus:outline-none focus:ring-0">
+                </div>
+                <p class="text-[10px] text-slate-400 mt-1">Lowercase letters, numbers, and hyphens only. Leave blank to auto-generate.</p>
+                @error('slug')
+                    <p class="text-rose-500 text-[10px] mt-1">{{ $message }}</p>
+                @enderror
+            </div>
+
             <div class="md:col-span-2">
                 <div class="flex items-center justify-between mb-1">
                     <label for="seo_meta_title" class="block text-xs font-semibold text-slate-600">Meta Title</label>
@@ -180,20 +203,74 @@
 
 @push('scripts')
 <script>
+    function toSeoSlug(value) {
+        return String(value || '')
+            .toLowerCase()
+            .trim()
+            .replace(/&/g, ' and ')
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/^-+|-+$/g, '');
+    }
+
+    function handleSeoSlugInput(input) {
+        if (!input) return;
+        input.dataset.manual = input.value.trim() !== '' ? '1' : '';
+        updateSeoLivePreview();
+    }
+
+    function normalizeSeoSlugField(input) {
+        if (!input) return;
+        const raw = input.value.trim();
+        if (raw === '') {
+            updateSeoLivePreview();
+            return;
+        }
+        const normalized = toSeoSlug(raw);
+        if (normalized !== '') {
+            input.value = normalized;
+        }
+        updateSeoLivePreview();
+    }
+
+    function generateSeoSlugFromTitle() {
+        const primaryNameInput = document.getElementById(@json($titleFieldId ?? 'title'));
+        const slugInput = document.getElementById('seo_slug');
+        if (!slugInput) return;
+        const generated = toSeoSlug(primaryNameInput?.value || '');
+        slugInput.value = generated;
+        slugInput.dataset.manual = generated !== '' ? '1' : '';
+        updateSeoLivePreview();
+    }
+
+    function syncSavedSeoSlug(savedSlug) {
+        const slugInput = document.getElementById('seo_slug');
+        if (!slugInput || typeof savedSlug !== 'string') return;
+        slugInput.value = savedSlug;
+        updateSeoLivePreview();
+    }
+
     function updateSeoLivePreview() {
         const metaTitleInput = document.getElementById('seo_meta_title');
         const metaDescInput = document.getElementById('seo_meta_description');
         const primaryNameInput = document.getElementById(@json($titleFieldId ?? 'title'));
+        const slugInput = document.getElementById('seo_slug');
 
         const titleCountEl = document.getElementById('seo-meta-title-count');
         const descCountEl = document.getElementById('seo-meta-desc-count');
+        const serpUrlEl = document.getElementById('seo-serp-url');
         const serpTitleEl = document.getElementById('seo-serp-title');
         const serpDescEl = document.getElementById('seo-serp-desc');
 
         const metaTitle = (metaTitleInput?.value || '').trim();
         const metaDesc = (metaDescInput?.value || '').trim();
         const itemTitle = (primaryNameInput?.value || '').trim();
+        const rawSlug = (slugInput?.value || '').trim();
+        const resolvedSlug = rawSlug !== '' ? (toSeoSlug(rawSlug) || rawSlug) : toSeoSlug(itemTitle);
+        const baseUrl = @json($resolvedSlugBaseUrl);
 
+        if (serpUrlEl) {
+            serpUrlEl.textContent = resolvedSlug ? `${baseUrl}/${resolvedSlug}` : baseUrl;
+        }
         if (titleCountEl) titleCountEl.textContent = `${metaTitle.length} / 60 chars`;
         if (descCountEl) descCountEl.textContent = `${metaDesc.length} / 160 chars`;
         if (serpTitleEl) serpTitleEl.textContent = metaTitle || (itemTitle ? `${itemTitle} - Travel Shravel` : @json($fallbackTitle));

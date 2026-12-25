@@ -64,7 +64,7 @@
         $errorTab = 'gallery';
     } elseif ($errors->hasAny(['faqs', 'faqs.*'])) {
         $errorTab = 'faq';
-    } elseif ($errors->hasAny(['seo', 'seo.*'])) {
+    } elseif ($errors->hasAny(['slug', 'seo', 'seo.*'])) {
         $errorTab = 'seo';
     }
     $validTabKeys = array_column($formTabs, 'key');
@@ -597,7 +597,8 @@
                     'model' => $hotel ?? null,
                     'titleFieldId' => 'name',
                     'defaultTitle' => ($hotel->name ?? 'Hotel') . ' - Travel Shravel',
-                    'defaultCanonicalUrl' => !empty($hotel?->slug) ? url('/hotels/' . $hotel->slug) : url('/hotels'),
+                    'slugBaseUrl' => url('/hotel'),
+                    'defaultCanonicalUrl' => !empty($hotel?->slug) ? url('/hotel/' . $hotel->slug) : url('/hotel'),
                 ])
             </div>
 
@@ -938,7 +939,7 @@
         if (fieldName.startsWith('room_types') || fieldName.startsWith('room_type_images')) return 'rooms';
         if (fieldName.startsWith('existing_images') || fieldName.startsWith('image_files') || fieldName === 'primary_image') return 'gallery';
         if (fieldName === 'faqs' || fieldName.startsWith('faqs.')) return 'faq';
-        if (fieldName.startsWith('seo')) return 'seo';
+        if (fieldName === 'slug' || fieldName.startsWith('seo')) return 'seo';
         return 'general';
     }
 
@@ -1934,6 +1935,9 @@
                         }
                         if (data.hotel.seo) {
                             window.syncSavedSeoImages?.(data.hotel.seo);
+                        }
+                        if (typeof data.hotel.slug === 'string') {
+                            window.syncSavedSeoSlug?.(data.hotel.slug);
                         }
                     }
 

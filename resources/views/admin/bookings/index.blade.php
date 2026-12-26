@@ -11,6 +11,7 @@
     $inquiryStatusRoutePrefix = $isHotels ? 'admin.hotel-leads.status' : 'admin.tour-inquiries.status';
     $inquiryDestroyRoutePrefix = $isHotels ? 'admin.hotel-leads.destroy' : 'admin.tour-inquiries.destroy';
     $defaultTaxPercent = (float) ($moduleSettings['tax_percent'] ?? ($isHotels ? 18 : 0));
+    $hotelTaxSlabs = $isHotels ? ($moduleSettings['tax_slabs'] ?? []) : [];
 @endphp
 
 @section('title', "{$pluralTitle} Bookings & Leads")
@@ -524,7 +525,7 @@
                         class="w-full px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-primary">
                 </div>
                 <div>
-                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Tax ({{ $defaultTaxPercent }}%) (₹)</label>
+                    <label id="admin-booking-tax-label" class="block text-[11px] font-semibold text-slate-600 mb-1">Tax ({{ $defaultTaxPercent }}%) (₹)</label>
                     <input type="number" step="0.01" min="0" name="tax_amount" id="admin-booking-tax" value="{{ old('tax_amount') }}" oninput="syncAdminBookingTotalFromInputs()"
                         class="w-full px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-primary">
                 </div>
@@ -566,7 +567,9 @@
             $item->id => [
                 'price' => (float) $item->price,
                 'pricing_settings' => is_array($item->pricing_settings) ? $item->pricing_settings : [],
-                'room_types' => $isHotels && is_array($item->room_types) ? $item->room_types : [],
+                'room_types' => $isHotels && is_array($item->room_types)
+                    ? \App\Models\MasterDataItem::resolveHotelRooms($item->room_types)
+                    : [],
             ],
         ];
     })->toArray();
@@ -574,7 +577,32 @@
 <script>
     const bookingModule = @json($module);
     const defaultTaxPercent = {{ $defaultTaxPercent }};
+    const hotelTaxSlabs = @json($hotelTaxSlabs);
     const bookingItemsMap = @json($bookingItemsData);
+
+    function resolveAdminTaxPercent(roomNightRate) {
+        if (bookingModule !== 'hotels' || !Array.isArray(hotelTaxSlabs) || hotelTaxSlabs.length === 0) {
+            return defaultTaxPercent;
+        }
+        const rate = Math.max(0, Math.round((parseFloat(roomNightRate) || 0) * 100) / 100);
+        for (let i = 0; i < hotelTaxSlabs.length; i++) {
+            const minRate = parseFloat(hotelTaxSlabs[i].min_rate ?? 0) || 0;
+            const maxRaw = hotelTaxSlabs[i].max_rate;
+            const maxRate = (maxRaw === null || maxRaw === undefined || maxRaw === '') ? null : parseFloat(maxRaw);
+            if (rate >= minRate && (maxRate === null || rate <= maxRate)) {
+                return parseFloat(hotelTaxSlabs[i].tax_percent ?? defaultTaxPercent) || 0;
+            }
+        }
+        for (let i = 0; i < hotelTaxSlabs.length - 1; i++) {
+            const currMaxRaw = hotelTaxSlabs[i].max_rate;
+            const currMax = (currMaxRaw === null || currMaxRaw === undefined || currMaxRaw === '') ? null : parseFloat(currMaxRaw);
+            const nextMin = parseFloat(hotelTaxSlabs[i + 1].min_rate ?? 0) || 0;
+            if (currMax !== null && rate > currMax && rate < nextMin) {
+                return parseFloat(hotelTaxSlabs[i + 1].tax_percent ?? defaultTaxPercent) || 0;
+            }
+        }
+        return defaultTaxPercent;
+    }
 
     const bookingTabActiveClasses = ['bg-white', 'text-primary', 'font-bold', 'border-b-primary', 'border-x', 'border-t', 'border-x-slate-200', 'border-t-slate-200', 'shadow-sm'];
     const bookingTabInactiveClasses = ['border-transparent', 'text-slate-500', 'font-semibold', 'hover:text-slate-700'];
@@ -643,6 +671,7 @@
         const infants = parseInt(document.getElementById('admin-booking-infants')?.value || '0', 10) || 0;
 
         let subtotal = 0;
+        let applicableTaxPercent = defaultTaxPercent;
 
         if (bookingModule === 'hotels') {
             const cinVal = document.getElementById('admin-booking-checkin')?.value;
@@ -670,10 +699,13 @@
                 const c1Rate = parseFloat(pricing.child_2_5_price ?? pricing.child_price ?? 0) || 0;
                 const c2Rate = parseFloat(pricing.child_6_11_price ?? pricing.child_price ?? 0) || 0;
                 const iRate = parseFloat(pricing.infant_price ?? 0) || 0;
-                subtotal = nights * ((adults * aRate) + (c25 * c1Rate) + (c611 * c2Rate) + (infants * iRate));
+                const perNightSub = (adults * aRate) + (c25 * c1Rate) + (c611 * c2Rate) + (infants * iRate);
+                subtotal = nights * perNightSub;
+                applicableTaxPercent = resolveAdminTaxPercent(perNightSub / Math.max(1, rooms));
             } else {
                 const fixedRate = !customMatched && pricing.fixed_price ? parseFloat(pricing.fixed_price) : roomRate;
                 subtotal = fixedRate * nights * rooms;
+                applicableTaxPercent = resolveAdminTaxPercent(fixedRate);
             }
         } else {
             if (priceType === 'fixed') {
@@ -687,7 +719,11 @@
             }
         }
 
-        const taxAmount = subtotal * (defaultTaxPercent / 100);
+        const taxAmount = subtotal * (applicableTaxPercent / 100);
+        const taxLabel = document.getElementById('admin-booking-tax-label');
+        if (taxLabel) {
+            taxLabel.textContent = `Tax (${Math.round(applicableTaxPercent * 100) / 100}%) (₹)`;
+        }
         const subInput = document.getElementById('admin-booking-subtotal');
         const taxInput = document.getElementById('admin-booking-tax');
         if (subInput) subInput.value = subtotal.toFixed(2);

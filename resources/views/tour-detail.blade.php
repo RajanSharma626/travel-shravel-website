@@ -225,17 +225,21 @@
                             <ul class="space-y-4">
                                 @foreach ($tour->highlights as $index => $highlight)
                                     @php
+                                        $normalizedHighlight = (string) $highlight;
+                                        while (stripos($normalizedHighlight, '&amp;amp;') !== false) {
+                                            $normalizedHighlight = str_ireplace('&amp;amp;', '&amp;', $normalizedHighlight);
+                                        }
                                         $safeHighlight = preg_replace(
                                             '/<(b|strong|i|em|u)\b[^>]*>/i',
                                             '<$1>',
-                                            strip_tags((string) $highlight, '<b><strong><i><em><u>'),
+                                            strip_tags($normalizedHighlight, '<b><strong><i><em><u>'),
                                         );
                                     @endphp
-                                    <li class="bg-gray-50 p-5 rounded-2xl border border-gray-100 flex gap-4">
+                                    <li class="bg-gray-50 p-5 rounded-2xl border border-gray-100 flex gap-4 min-w-0">
                                         <div
                                             class="w-8 h-8 rounded-full bg-navy text-white flex-none flex items-center justify-center text-xs font-bold">
                                             {{ sprintf('%02d', $index + 1) }}</div>
-                                        <p class="text-gray-600 font-medium">{!! $safeHighlight !!}</p>
+                                        <p class="text-gray-600 font-medium min-w-0 flex-1 break-words [overflow-wrap:anywhere]">{!! $safeHighlight !!}</p>
                                     </li>
                                 @endforeach
                             </ul>
@@ -303,7 +307,7 @@
 
                                         @if (trim(strip_tags($safePkgHtml)) !== '')
                                             <div
-                                                class="prose prose-sm max-w-none text-gray-600 leading-relaxed [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_h3]:text-base [&_h3]:font-semibold [&_h3]:text-navy [&_h4]:text-sm [&_h4]:font-semibold [&_h4]:text-navy">
+                                                class="prose prose-sm max-w-none text-gray-600 leading-relaxed [&_p]:mb-2 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:mb-2 [&_ul_ul]:list-[circle] [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:mb-2 [&_ol_ol]:list-[lower-alpha] [&_h3]:text-base [&_h3]:font-semibold [&_h3]:text-navy [&_h4]:text-sm [&_h4]:font-semibold [&_h4]:text-navy [&_blockquote]:border-l-4 [&_blockquote]:border-[#0A4C95] [&_blockquote]:pl-4 [&_blockquote]:italic [&_a]:text-[#0A4C95] [&_a]:underline">
                                                 {!! $safePkgHtml !!}
                                             </div>
                                         @endif
@@ -395,9 +399,10 @@
                             <div
                                 class="space-y-3 relative before:absolute before:left-10 before:top-4 before:bottom-4 before:w-0.5 before:bg-gray-100 before:z-0">
                                 @foreach ($tour->itinerary as $i => $day)
-                                    <div class="relative z-10">
-                                        <button onclick="toggleDay({{ $i }})"
-                                            class="w-full bg-white border border-gray-100 rounded-2xl p-4 flex items-center justify-between hover:shadow-md transition-all text-left shadow-sm group">
+                                    <div id="day-card-{{ $i }}"
+                                        class="relative z-10 bg-white border border-gray-100 rounded-2xl shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden">
+                                        <button type="button" onclick="toggleDay({{ $i }})"
+                                            class="w-full p-4 flex items-center justify-between text-left hover:bg-gray-50/50 transition-colors group focus:outline-none cursor-pointer">
                                             <div class="flex items-center gap-4">
                                                 <div id="day-num-{{ $i }}"
                                                     class="w-12 h-12 rounded-xl bg-gray-50 text-navy font-bold flex flex-col items-center justify-center text-[10px] uppercase tracking-tighter group-hover:bg-navy group-hover:text-white transition-all shrink-0">
@@ -406,11 +411,11 @@
                                                 </div>
                                                 <h4 class="text-base font-semibold text-navy">{{ $day['title'] ?? '' }}</h4>
                                             </div>
-                                            <i class="fa-solid fa-chevron-down text-xs text-gray-300 transition-transform duration-300"
+                                            <i class="fa-solid fa-chevron-down text-xs text-gray-400 transition-transform duration-300"
                                                 id="day-icon-{{ $i }}"></i>
                                         </button>
                                         <div id="day-content-{{ $i }}"
-                                            class="max-h-0 overflow-hidden transition-all duration-300 ease-in-out pl-16 sm:pl-20">
+                                            class="max-h-0 overflow-hidden transition-all duration-300 ease-in-out bg-slate-50/40">
                                             @php
                                                 $rawDayContent = (string) ($day['content'] ?? '');
                                                 $dayHasHtml = preg_match('/<\s*(p|br|b|strong|i|em|u|ul|ol|li|h2|h3|h4|a|blockquote)\b/i', $rawDayContent) === 1;
@@ -419,7 +424,7 @@
                                                     : nl2br(e($rawDayContent));
                                             @endphp
                                             <div
-                                                class="p-5 text-sm text-gray-500 leading-relaxed border-l-2 border-[#0A4C95]/20 ml-2 prose prose-sm max-w-none [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_h3]:text-sm [&_h3]:font-semibold [&_h3]:text-navy [&_h4]:text-xs [&_h4]:font-semibold [&_h4]:text-navy [&_a]:text-[#0A4C95] [&_a]:underline">
+                                                class="px-4 sm:px-5 py-4 sm:pl-20 border-t border-gray-100 text-sm text-gray-600 leading-relaxed prose prose-sm max-w-none [&_p]:mb-2 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:mb-2 [&_ul_ul]:list-[circle] [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:mb-2 [&_ol_ol]:list-[lower-alpha] [&_h3]:text-sm [&_h3]:font-semibold [&_h3]:text-navy [&_h4]:text-xs [&_h4]:font-semibold [&_h4]:text-navy [&_blockquote]:border-l-2 [&_blockquote]:border-[#0A4C95]/40 [&_blockquote]:pl-3 [&_a]:text-[#0A4C95] [&_a]:underline">
                                                 {!! $safeDayHtml !!}
                                             </div>
                                         </div>
@@ -454,7 +459,7 @@
                     {{-- Included & Excluded --}}
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
                         @if (!empty($tour->inclusions) && is_array($tour->inclusions))
-                            <div>
+                            <div class="min-w-0">
                                 <h2 class="text-2xl font-semibold text-navy mb-8 flex items-center gap-3">
                                     <span class="w-2 h-8 bg-green-500 rounded-full"></span>
                                     Included
@@ -462,22 +467,26 @@
                                 <ul class="space-y-4">
                                     @foreach ($tour->inclusions as $item)
                                         @php
+                                            $normalizedItem = (string) $item;
+                                            while (stripos($normalizedItem, '&amp;amp;') !== false) {
+                                                $normalizedItem = str_ireplace('&amp;amp;', '&amp;', $normalizedItem);
+                                            }
                                             $safeItem = preg_replace(
                                                 '/<(b|strong|i|em|u)\b[^>]*>/i',
                                                 '<$1>',
-                                                strip_tags((string) $item, '<b><strong><i><em><u>'),
+                                                strip_tags($normalizedItem, '<b><strong><i><em><u>'),
                                             );
                                         @endphp
-                                        <li class="flex items-start gap-3">
-                                            <i class="fa-solid fa-circle-check text-green-500 mt-1"></i>
-                                            <span class="text-gray-600 font-medium">{!! $safeItem !!}</span>
+                                        <li class="flex items-start gap-3 min-w-0">
+                                            <i class="fa-solid fa-circle-check text-green-500 mt-1 shrink-0"></i>
+                                            <span class="text-gray-600 font-medium min-w-0 flex-1 break-words [overflow-wrap:anywhere]">{!! $safeItem !!}</span>
                                         </li>
                                     @endforeach
                                 </ul>
                             </div>
                         @endif
                         @if (!empty($tour->exclusions) && is_array($tour->exclusions))
-                            <div>
+                            <div class="min-w-0">
                                 <h2 class="text-2xl font-semibold text-navy mb-8 flex items-center gap-3">
                                     <span class="w-2 h-8 bg-red-400 rounded-full"></span>
                                     Excluded
@@ -485,15 +494,19 @@
                                 <ul class="space-y-4">
                                     @foreach ($tour->exclusions as $item)
                                         @php
+                                            $normalizedItem = (string) $item;
+                                            while (stripos($normalizedItem, '&amp;amp;') !== false) {
+                                                $normalizedItem = str_ireplace('&amp;amp;', '&amp;', $normalizedItem);
+                                            }
                                             $safeItem = preg_replace(
                                                 '/<(b|strong|i|em|u)\b[^>]*>/i',
                                                 '<$1>',
-                                                strip_tags((string) $item, '<b><strong><i><em><u>'),
+                                                strip_tags($normalizedItem, '<b><strong><i><em><u>'),
                                             );
                                         @endphp
-                                        <li class="flex items-start gap-3">
-                                            <i class="fa-solid fa-circle-xmark text-red-300 mt-1"></i>
-                                            <span class="text-gray-400 font-medium">{!! $safeItem !!}</span>
+                                        <li class="flex items-start gap-3 min-w-0">
+                                            <i class="fa-solid fa-circle-xmark text-red-300 mt-1 shrink-0"></i>
+                                            <span class="text-gray-400 font-medium min-w-0 flex-1 break-words [overflow-wrap:anywhere]">{!! $safeItem !!}</span>
                                         </li>
                                     @endforeach
                                 </ul>
@@ -1231,6 +1244,7 @@
         });
 
         function setDayExpanded(index, expanded) {
+            const card = document.getElementById(`day-card-${index}`);
             const content = document.getElementById(`day-content-${index}`);
             const icon = document.getElementById(`day-icon-${index}`);
             const num = document.getElementById(`day-num-${index}`);
@@ -1239,6 +1253,10 @@
             if (expanded) {
                 content.style.maxHeight = content.scrollHeight + "px";
                 if (icon) icon.style.transform = 'rotate(180deg)';
+                if (card) {
+                    card.classList.remove('border-gray-100', 'shadow-sm');
+                    card.classList.add('border-[#0A4C95]/40', 'shadow-md');
+                }
                 if (num) {
                     num.classList.remove('bg-gray-50', 'text-navy');
                     num.classList.add('bg-navy', 'text-white');
@@ -1246,6 +1264,10 @@
             } else {
                 content.style.maxHeight = null;
                 if (icon) icon.style.transform = 'rotate(0deg)';
+                if (card) {
+                    card.classList.remove('border-[#0A4C95]/40', 'shadow-md');
+                    card.classList.add('border-gray-100', 'shadow-sm');
+                }
                 if (num) {
                     num.classList.remove('bg-navy', 'text-white');
                     num.classList.add('bg-gray-50', 'text-navy');

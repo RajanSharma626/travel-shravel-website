@@ -93,6 +93,10 @@ class AdminSettingController extends Controller
         if ($module === 'hotels') {
             $rules['default_check_in_time'] = 'nullable|string|max:60';
             $rules['default_check_out_time'] = 'nullable|string|max:60';
+            $rules['tax_slabs'] = 'nullable|array';
+            $rules['tax_slabs.*.min_rate'] = 'required|numeric|min:0';
+            $rules['tax_slabs.*.max_rate'] = 'nullable|numeric|min:0|gte:tax_slabs.*.min_rate';
+            $rules['tax_slabs.*.tax_percent'] = 'required|numeric|min:0|max:50';
         } else {
             $rules['default_early_booking_days'] = 'nullable|integer|min:0|max:365';
         }
@@ -110,6 +114,9 @@ class AdminSettingController extends Controller
         if ($module === 'hotels') {
             $payload['default_check_in_time'] = trim((string) ($validated['default_check_in_time'] ?? '12:00 PM'));
             $payload['default_check_out_time'] = trim((string) ($validated['default_check_out_time'] ?? '11:00 AM'));
+            $payload['tax_slabs'] = $request->boolean('tax_slabs_submitted')
+                ? SiteSetting::normalizeHotelTaxSlabs($validated['tax_slabs'] ?? [])
+                : SiteSetting::moduleDefaults('hotels')['tax_slabs'];
         } else {
             $payload['default_early_booking_days'] = (int) ($validated['default_early_booking_days'] ?? 0);
             $payload['require_brochure_otp'] = $request->boolean('require_brochure_otp');

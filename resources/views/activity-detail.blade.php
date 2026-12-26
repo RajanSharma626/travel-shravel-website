@@ -174,9 +174,9 @@
                             @php
                                 $safeHighlight = preg_replace('/<(b|strong|i|em|u)\b[^>]*>/i', '<$1>', strip_tags((string) $highlight, '<b><strong><i><em><u>'));
                             @endphp
-                            <li class="bg-gray-50 p-5 rounded-2xl border border-gray-100 flex gap-4">
+                            <li class="bg-gray-50 p-5 rounded-2xl border border-gray-100 flex gap-4 min-w-0">
                                 <div class="w-8 h-8 rounded-full bg-navy text-white flex-none flex items-center justify-center text-xs font-bold">{{ sprintf('%02d', $index + 1) }}</div>
-                                <p class="text-gray-600 font-medium">{!! $safeHighlight !!}</p>
+                                <p class="text-gray-600 font-medium min-w-0 flex-1 break-words [overflow-wrap:anywhere]">{!! $safeHighlight !!}</p>
                             </li>
                             @endforeach
                         </ul>
@@ -186,7 +186,7 @@
                     {{-- Included & Excluded --}}
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
                         @if(!empty($activity->inclusions) && is_array($activity->inclusions))
-                        <div>
+                        <div class="min-w-0">
                             <h2 class="text-2xl font-semibold text-navy mb-8 flex items-center gap-3">
                                 <span class="w-2 h-8 bg-green-500 rounded-full"></span>
                                 Included
@@ -194,18 +194,22 @@
                             <ul class="space-y-4">
                                 @foreach($activity->inclusions as $item)
                                     @php
-                                        $safeItem = preg_replace('/<(b|strong|i|em|u)\b[^>]*>/i', '<$1>', strip_tags((string) $item, '<b><strong><i><em><u>'));
+                                        $normalizedItem = (string) $item;
+                                        while (stripos($normalizedItem, '&amp;amp;') !== false) {
+                                            $normalizedItem = str_ireplace('&amp;amp;', '&amp;', $normalizedItem);
+                                        }
+                                        $safeItem = preg_replace('/<(b|strong|i|em|u)\b[^>]*>/i', '<$1>', strip_tags($normalizedItem, '<b><strong><i><em><u>'));
                                     @endphp
-                                    <li class="flex items-start gap-3">
-                                        <i class="fa-solid fa-circle-check text-green-500 mt-1"></i>
-                                        <span class="text-gray-600 font-medium">{!! $safeItem !!}</span>
+                                    <li class="flex items-start gap-3 min-w-0">
+                                        <i class="fa-solid fa-circle-check text-green-500 mt-1 shrink-0"></i>
+                                        <span class="text-gray-600 font-medium min-w-0 flex-1 break-words [overflow-wrap:anywhere]">{!! $safeItem !!}</span>
                                     </li>
                                 @endforeach
                             </ul>
                         </div>
                         @endif
                         @if(!empty($activity->exclusions) && is_array($activity->exclusions))
-                        <div>
+                        <div class="min-w-0">
                             <h2 class="text-2xl font-semibold text-navy mb-8 flex items-center gap-3">
                                 <span class="w-2 h-8 bg-red-400 rounded-full"></span>
                                 Excluded
@@ -213,11 +217,15 @@
                             <ul class="space-y-4">
                                 @foreach($activity->exclusions as $item)
                                     @php
-                                        $safeItem = preg_replace('/<(b|strong|i|em|u)\b[^>]*>/i', '<$1>', strip_tags((string) $item, '<b><strong><i><em><u>'));
+                                        $normalizedItem = (string) $item;
+                                        while (stripos($normalizedItem, '&amp;amp;') !== false) {
+                                            $normalizedItem = str_ireplace('&amp;amp;', '&amp;', $normalizedItem);
+                                        }
+                                        $safeItem = preg_replace('/<(b|strong|i|em|u)\b[^>]*>/i', '<$1>', strip_tags($normalizedItem, '<b><strong><i><em><u>'));
                                     @endphp
-                                    <li class="flex items-start gap-3">
-                                        <i class="fa-solid fa-circle-xmark text-red-300 mt-1"></i>
-                                        <span class="text-gray-400 font-medium">{!! $safeItem !!}</span>
+                                    <li class="flex items-start gap-3 min-w-0">
+                                        <i class="fa-solid fa-circle-xmark text-red-300 mt-1 shrink-0"></i>
+                                        <span class="text-gray-400 font-medium min-w-0 flex-1 break-words [overflow-wrap:anywhere]">{!! $safeItem !!}</span>
                                     </li>
                                 @endforeach
                             </ul>

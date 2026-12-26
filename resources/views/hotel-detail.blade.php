@@ -264,8 +264,11 @@
                         </h2>
                         @php
                             $hotelDisplayPrice = (float) ($hotel->display_price ?? 0);
-                            $roomList = !empty($hotel->room_types) && is_array($hotel->room_types) && count($hotel->room_types) > 0
-                                ? $hotel->room_types
+                            $resolvedRooms = !empty($hotel->room_types) && is_array($hotel->room_types)
+                                ? \App\Models\MasterDataItem::resolveHotelRooms($hotel->room_types)
+                                : [];
+                            $roomList = count($resolvedRooms) > 0
+                                ? $resolvedRooms
                                 : [
                                     ['name' => 'Deluxe Room', 'price' => $hotelDisplayPrice, 'capacity' => '2 Adults', 'description' => 'Comfortable and spacious room with modern amenities.'],
                                     ['name' => 'Premium Suite', 'price' => round($hotelDisplayPrice * 1.4), 'capacity' => '2 Adults, 1 Child', 'description' => 'Luxury suite featuring extra living space and premium views.']
@@ -275,19 +278,44 @@
                             @foreach($roomList as $index => $room)
                             @php
                                 $rName = is_array($room) ? ($room['name'] ?? 'Deluxe Room') : (string)$room;
-                                $rPrice = is_array($room) && isset($room['price']) ? (float)$room['price'] : ($index === 0 ? $hotelDisplayPrice : round($hotelDisplayPrice * 1.35));
-                                $rCapacity = is_array($room) && isset($room['capacity']) ? $room['capacity'] : '2 Guests';
-                                $rDesc = is_array($room) && isset($room['description']) ? $room['description'] : 'Spacious room equipped with contemporary decor and high quality comfort.';
-                                $rImg = (!empty($room['image']))
-                                    ? $room['image']
-                                    : ((!empty($hotel->images) && isset($hotel->images[$index + 1])) 
-                                        ? $hotel->images[$index + 1] 
+                                $rPrice = is_array($room) && isset($room['price']) && $room['price'] !== ''
+                                    ? (float)$room['price']
+                                    : ($index === 0 ? $hotelDisplayPrice : round($hotelDisplayPrice * 1.35));
+                                $rCapacity = is_array($room) && !empty($room['capacity'])
+                                    ? $room['capacity']
+                                    : '2 Guests';
+                                $rDesc = is_array($room) && !empty($room['description'])
+                                    ? $room['description']
+                                    : 'Spacious room equipped with contemporary decor and high quality comfort.';
+                                $rGallery = is_array($room) && is_array($room['gallery'] ?? null)
+                                    ? array_values(array_filter($room['gallery']))
+                                    : [];
+                                if (!empty($room['image']) && !in_array($room['image'], $rGallery, true)) {
+                                    array_unshift($rGallery, $room['image']);
+                                }
+                                $rImg = !empty($rGallery[0])
+                                    ? $rGallery[0]
+                                    : ((!empty($hotel->images) && isset($hotel->images[$index + 1]))
+                                        ? $hotel->images[$index + 1]
                                         : ($hotel->primary_image ?: 'https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=600&q=80'));
                                 $isSelected = ($index === 0);
                             @endphp
                             <div id="room-card-{{ $index }}" class="room-card-item rounded-2xl border transition-all duration-300 overflow-hidden flex flex-col sm:flex-row group {{ $isSelected ? 'border-[#0A4C95] ring-2 ring-[#0A4C95]/20 bg-blue-50/20 shadow-md' : 'border-gray-200 bg-gray-50/70 hover:shadow-lg' }}">
-                                <div class="sm:w-1/3 h-48 sm:h-auto overflow-hidden relative">
-                                    <img src="{{ $rImg }}" alt="{{ $rName }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+                                <div class="sm:w-1/3 flex flex-col bg-gray-100">
+                                    <div class="h-48 sm:flex-1 overflow-hidden relative">
+                                        <img id="room-main-img-{{ $index }}" src="{{ $rImg }}" alt="{{ $rName }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+                                    </div>
+                                    @if (count($rGallery) > 1)
+                                        <div class="flex items-center gap-1.5 p-2 bg-white border-t border-gray-200/70 overflow-x-auto">
+                                            @foreach ($rGallery as $gUrl)
+                                                <button type="button"
+                                                    onclick="document.getElementById('room-main-img-{{ $index }}').src = '{{ addslashes($gUrl) }}'"
+                                                    class="w-11 h-8 rounded-md overflow-hidden border border-gray-200 hover:border-[#0A4C95] shrink-0 transition cursor-pointer">
+                                                    <img src="{{ $gUrl }}" alt="{{ $rName }}" class="w-full h-full object-cover">
+                                                </button>
+                                            @endforeach
+                                        </div>
+                                    @endif
                                 </div>
                                 <div class="p-6 sm:w-2/3 flex flex-col justify-between">
                                     <div>
@@ -297,7 +325,15 @@
                                                 <i class="fa-solid fa-circle-check text-xs"></i> Selected
                                             </span>
                                         </div>
-                                        <p class="text-sm text-gray-500 mb-4">{{ $rDesc }}</p>
+                                        @php
+                                            $roomDescHasHtml = preg_match('/<\s*(p|br|b|strong|i|em|u|ul|ol|li|h2|h3|h4|a|blockquote)\b/i', (string) $rDesc) === 1;
+                                            $safeRoomDescHtml = $roomDescHasHtml
+                                                ? preg_replace('/\son[a-z]+\s*=\s*(["\']).*?\1/i', '', strip_tags((string) $rDesc, '<p><br><b><strong><i><em><u><ul><ol><li><h2><h3><h4><a><blockquote>'))
+                                                : nl2br(e((string) $rDesc));
+                                        @endphp
+                                        <div class="text-sm text-gray-500 mb-4 leading-relaxed [&_p]:mb-1.5 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:mb-1.5 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:mb-1.5 [&_h3]:text-base [&_h3]:font-semibold [&_h3]:text-navy [&_h4]:text-sm [&_h4]:font-semibold [&_h4]:text-navy [&_blockquote]:border-l-2 [&_blockquote]:border-[#0A4C95]/40 [&_blockquote]:pl-3 [&_a]:text-[#0A4C95] [&_a]:underline">
+                                            {!! $safeRoomDescHtml !!}
+                                        </div>
                                         <div class="flex flex-wrap gap-3 mb-4">
                                             <span class="text-xs text-gray-500 flex items-center gap-1"><i class="fa-solid fa-user-group text-[#0A4C95]"></i> {{ $rCapacity }}</span>
                                             <span class="text-xs text-gray-500 flex items-center gap-1"><i class="fa-solid fa-bed text-[#0A4C95]"></i> Premium Bedding</span>
@@ -399,7 +435,9 @@
                             $disableChildBooking = !empty($hotelPricing['disable_child_booking']);
                             $disableInfantBooking = !empty($hotelPricing['disable_infant_booking']);
                             $hotelModuleSettings = \App\Models\SiteSetting::getModuleSettings('hotels');
-                            $hotelTaxPercent = max(0.0, (float) ($hotelModuleSettings['tax_percent'] ?? 18));
+                            $hotelTaxSlabs = $hotelModuleSettings['tax_slabs'] ?? [];
+                            $hotelFallbackTaxPercent = max(0.0, (float) ($hotelModuleSettings['tax_percent'] ?? 18));
+                            $hotelTaxPercent = \App\Models\SiteSetting::resolveHotelTaxPercent((float) $hotelDisplayPrice, $hotelModuleSettings);
                             $showBook = (bool) ($hotel->enable_booking ?? true);
                             $showInquiry = (bool) ($hotel->enable_inquiry ?? true);
                         @endphp
@@ -519,7 +557,7 @@
                                         <span id="calc-subtotal">₹{{ number_format($hotelDisplayPrice, 2) }}</span>
                                     </div>
                                     <div class="flex justify-between text-sm text-gray-600 mb-4 pb-4 border-b border-gray-200">
-                                        <span>Taxes &amp; GST ({{ rtrim(rtrim(number_format($hotelTaxPercent, 2), '0'), '.') }}%)</span>
+                                        <span id="calc-tax-label">Taxes &amp; GST ({{ rtrim(rtrim(number_format($hotelTaxPercent, 2), '0'), '.') }}%)</span>
                                         <span id="calc-taxes">₹{{ number_format($hotelDisplayPrice * ($hotelTaxPercent / 100), 2) }}</span>
                                     </div>
                                     <div class="flex justify-between font-bold text-navy text-lg">
@@ -855,8 +893,39 @@
 
         const hotelAvailabilityMap = @json($hotel->availability ?? []);
         const hotelPricingSettings = @json($hotel->pricing_settings ?? []);
+        const hotelTaxSlabs = @json($hotelTaxSlabs);
+        const hotelFallbackTaxPercent = {{ $hotelFallbackTaxPercent }};
         const isByPersonHotelPricing = (hotelPricingSettings && hotelPricingSettings.price_type === 'by_person');
         let customRoomSelected = false;
+
+        function resolveHotelTaxPercent(roomNightRate) {
+            const slabs = Array.isArray(hotelTaxSlabs) ? hotelTaxSlabs : [];
+            if (slabs.length === 0) return hotelFallbackTaxPercent;
+
+            const rate = Math.max(0, Math.round((parseFloat(roomNightRate) || 0) * 100) / 100);
+            for (let i = 0; i < slabs.length; i++) {
+                const minRate = parseFloat(slabs[i].min_rate ?? 0) || 0;
+                const maxRaw = slabs[i].max_rate;
+                const maxRate = (maxRaw === null || maxRaw === undefined || maxRaw === '') ? null : parseFloat(maxRaw);
+                if (rate >= minRate && (maxRate === null || rate <= maxRate)) {
+                    return parseFloat(slabs[i].tax_percent ?? hotelFallbackTaxPercent) || 0;
+                }
+            }
+            for (let i = 0; i < slabs.length - 1; i++) {
+                const currMaxRaw = slabs[i].max_rate;
+                const currMax = (currMaxRaw === null || currMaxRaw === undefined || currMaxRaw === '') ? null : parseFloat(currMaxRaw);
+                const nextMin = parseFloat(slabs[i + 1].min_rate ?? 0) || 0;
+                if (currMax !== null && rate > currMax && rate < nextMin) {
+                    return parseFloat(slabs[i + 1].tax_percent ?? hotelFallbackTaxPercent) || 0;
+                }
+            }
+            return hotelFallbackTaxPercent;
+        }
+
+        function formatTaxPercentLabel(pct) {
+            const rounded = Math.round((parseFloat(pct) || 0) * 100) / 100;
+            return String(rounded);
+        }
 
         function getNightRateForDate(ymd, fallbackRate) {
             const entry = ymd && hotelAvailabilityMap && !Array.isArray(hotelAvailabilityMap)
@@ -922,6 +991,7 @@
             const checkinInput = document.getElementById('checkin-picker');
             let nightsUnavailable = false;
             let subtotal = 0;
+            const nightSubtotals = [];
 
             if (checkinInput && checkinInput.value) {
                 const start = new Date(checkinInput.value + 'T00:00:00');
@@ -934,17 +1004,25 @@
                     const ymd = `${y}-${m}-${d}`;
                     const dayInfo = getNightRateForDate(ymd, activeRoomRate);
                     if (!dayInfo.available) nightsUnavailable = true;
-                    if (usePersonMode) {
-                        subtotal += (adults * dayInfo.adultRate) + (children2to5 * dayInfo.child2to5Rate) + (children6to11 * dayInfo.child6to11Rate) + (infants * dayInfo.infantRate);
-                    } else {
-                        subtotal += dayInfo.rate * rooms;
-                    }
+                    const nightSub = usePersonMode
+                        ? ((adults * dayInfo.adultRate) + (children2to5 * dayInfo.child2to5Rate) + (children6to11 * dayInfo.child6to11Rate) + (infants * dayInfo.infantRate))
+                        : (dayInfo.rate * rooms);
+                    subtotal += nightSub;
+                    nightSubtotals.push(nightSub);
                 }
             } else if (usePersonMode) {
                 const baseInfo = getNightRateForDate('', activeRoomRate);
-                subtotal = nights * ((adults * baseInfo.adultRate) + (children2to5 * baseInfo.child2to5Rate) + (children6to11 * baseInfo.child6to11Rate) + (infants * baseInfo.infantRate));
+                const oneNight = (adults * baseInfo.adultRate) + (children2to5 * baseInfo.child2to5Rate) + (children6to11 * baseInfo.child6to11Rate) + (infants * baseInfo.infantRate);
+                for (let n = 0; n < nights; n++) {
+                    subtotal += oneNight;
+                    nightSubtotals.push(oneNight);
+                }
             } else {
-                subtotal = activeRoomRate * nights * rooms;
+                const oneNight = activeRoomRate * rooms;
+                for (let n = 0; n < nights; n++) {
+                    subtotal += oneNight;
+                    nightSubtotals.push(oneNight);
+                }
             }
 
             const bookBtn = document.getElementById('hotel-book-submit-btn');
@@ -953,13 +1031,27 @@
                 bookBtn.innerText = nightsUnavailable ? 'UNAVAILABLE ON SELECTED DATES' : 'BOOK NOW';
             }
 
-            const taxes = subtotal * ({{ $hotelTaxPercent }} / 100);
+            let taxes = 0;
+            const roomDivisor = Math.max(1, rooms);
+            nightSubtotals.forEach(function(nightSub) {
+                const nightTaxPct = resolveHotelTaxPercent(nightSub / roomDivisor);
+                taxes += nightSub * (nightTaxPct / 100);
+            });
+            taxes = Math.round(taxes * 100) / 100;
+            const effectiveTaxPct = subtotal > 0
+                ? ((taxes / subtotal) * 100)
+                : resolveHotelTaxPercent(activeRoomRate);
             const total = subtotal + taxes;
 
             const breakdownEl = document.getElementById('calc-breakdown');
             const subtotalEl = document.getElementById('calc-subtotal');
+            const taxLabelEl = document.getElementById('calc-tax-label');
             const taxesEl = document.getElementById('calc-taxes');
             const totalEl = document.getElementById('calc-total');
+
+            if (taxLabelEl) {
+                taxLabelEl.innerText = `Taxes & GST (${formatTaxPercentLabel(effectiveTaxPct)}%)`;
+            }
 
             if (breakdownEl) {
                 if (usePersonMode) {

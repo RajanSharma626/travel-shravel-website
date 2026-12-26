@@ -165,10 +165,22 @@ class AdminModuleBookingController extends Controller
         }
 
         $subtotal = $request->filled('subtotal') ? round((float) $validated['subtotal'], 2) : $calc['subtotal'];
-        $taxPercent = max(0.0, (float) ($settings['tax_percent'] ?? ($module === 'hotels' ? 18 : 0)));
-        $taxAmount = $request->filled('tax_amount')
-            ? round((float) $validated['tax_amount'], 2)
-            : round($subtotal * ($taxPercent / 100), 2);
+        if ($request->filled('tax_amount')) {
+            $taxAmount = round((float) $validated['tax_amount'], 2);
+        } elseif ($module === 'hotels') {
+            if ($request->filled('subtotal')) {
+                $nights = max(1, (int) ($calc['nights'] ?? 1));
+                $rooms = max(1, (int) ($validated['rooms'] ?? 1));
+                $perRoomNightRate = $subtotal / ($nights * $rooms);
+                $slabPercent = SiteSetting::resolveHotelTaxPercent($perRoomNightRate, $settings);
+                $taxAmount = round($subtotal * ($slabPercent / 100), 2);
+            } else {
+                $taxAmount = round((float) ($calc['tax_amount'] ?? 0), 2);
+            }
+        } else {
+            $taxPercent = max(0.0, (float) ($settings['tax_percent'] ?? 0));
+            $taxAmount = round($subtotal * ($taxPercent / 100), 2);
+        }
         $totalAmount = round($subtotal + $taxAmount, 2);
 
         Booking::create([
@@ -201,8 +213,10 @@ class AdminModuleBookingController extends Controller
             ->with('success', ($module === 'hotels' ? 'Hotel' : 'Tour') . ' booking added successfully!');
     }
 
-    public function updateStatus(Request $request, string $module, int $bookingId)
+    public function updateStatus(Request $request)
     {
+        $module = (string) $request->route('module');
+        $bookingId = (int) $request->route('id');
         abort_unless(in_array($module, Booking::MODULES, true), 404);
 
         $validated = $request->validate([
@@ -215,8 +229,10 @@ class AdminModuleBookingController extends Controller
         return back()->with('success', "Booking {$booking->booking_code} status updated.");
     }
 
-    public function destroy(string $module, int $bookingId)
+    public function destroy(Request $request)
     {
+        $module = (string) $request->route('module');
+        $bookingId = (int) $request->route('id');
         abort_unless(in_array($module, Booking::MODULES, true), 404);
 
         $booking = Booking::where('module', $module)->findOrFail($bookingId);
@@ -228,8 +244,10 @@ class AdminModuleBookingController extends Controller
             ->with('success', 'Booking deleted successfully!');
     }
 
-    public function updateInquiryStatus(Request $request, string $module, int $inquiryId)
+    public function updateInquiryStatus(Request $request)
     {
+        $module = (string) $request->route('module');
+        $inquiryId = (int) $request->route('id');
         abort_unless(in_array($module, Booking::MODULES, true), 404);
 
         $validated = $request->validate([
@@ -245,8 +263,10 @@ class AdminModuleBookingController extends Controller
             ->with('success', 'Lead status updated.');
     }
 
-    public function destroyInquiry(string $module, int $inquiryId)
+    public function destroyInquiry(Request $request)
     {
+        $module = (string) $request->route('module');
+        $inquiryId = (int) $request->route('id');
         abort_unless(in_array($module, Booking::MODULES, true), 404);
 
         $inquiry = ModuleInquiry::where('module', $module)->findOrFail($inquiryId);

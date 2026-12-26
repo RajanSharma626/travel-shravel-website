@@ -21,19 +21,27 @@ class AdminMasterDataController extends Controller
             'code_label' => 'State / Region',
             'code_placeholder' => 'e.g. Jammu & Kashmir',
         ],
+        'room_types' => [
+            'label' => 'Room Types',
+            'placeholder' => 'e.g. Deluxe Room, Super Deluxe, Executive Suite',
+            'code_label' => 'Default Capacity / Tag',
+            'code_placeholder' => 'e.g. 2 Adults',
+        ],
     ];
 
     public function index(Request $request, ?string $moduleScope = null)
     {
         $this->seedDefaultsIfEmpty();
 
-        $allowedScopes = ['hotels', 'tours', 'destinations'];
+        $allowedScopes = ['hotels', 'tours', 'destinations', 'hotel_rooms'];
         $moduleScope = in_array($moduleScope, $allowedScopes, true)
             ? $moduleScope
             : (in_array($request->query('module_scope'), $allowedScopes, true) ? $request->query('module_scope') : null);
 
         $categories = self::CATEGORIES;
-        if ($moduleScope === 'destinations' || $moduleScope === 'hotels') {
+        if ($moduleScope === 'hotel_rooms') {
+            $categories = array_intersect_key($categories, array_flip(['room_types']));
+        } elseif ($moduleScope === 'destinations' || $moduleScope === 'hotels') {
             $categories = array_intersect_key($categories, array_flip(['destinations']));
         } else {
             // Move Destinations out of Master Data (and Tours Master DB) into its own section
@@ -94,23 +102,43 @@ class AdminMasterDataController extends Controller
             'country' => 'nullable|string|max:120',
             'locations' => 'nullable|array',
             'locations.*' => 'nullable|string|max:120',
+            'price' => 'nullable|numeric|min:0',
+            'capacity' => 'nullable|string|max:120',
+            'description' => 'nullable|string|max:20000',
+            'existing_gallery' => 'nullable|array',
+            'existing_gallery.*' => 'nullable|string|max:500',
+            'room_gallery_files' => 'nullable|array',
+            'room_gallery_files.*' => 'nullable|image|max:4096',
             'is_active' => 'nullable|boolean',
         ]);
 
         $maxOrder = (int) MasterDataItem::where('category', $validated['category'])->max('sort_order');
 
         $isDestination = $validated['category'] === 'destinations';
+        $isRoomType = $validated['category'] === 'room_types';
         $country = trim((string) ($validated['country'] ?? ''));
         $locations = $this->normalizeLocations($request->input('locations', []));
+
+        $meta = null;
+        $codeVal = trim((string) ($validated['code'] ?? '')) ?: null;
+
+        if ($isDestination) {
+            $codeVal = $country ?: null;
+            $meta = [
+                'country' => $country ?: null,
+                'locations' => $locations,
+            ];
+        } elseif ($isRoomType) {
+            $roomMeta = $this->extractRoomTypeMeta($request, $validated);
+            $codeVal = $roomMeta['capacity'] ?: null;
+            $meta = $roomMeta;
+        }
 
         MasterDataItem::create([
             'category' => $validated['category'],
             'name' => trim($validated['name']),
-            'code' => $isDestination ? ($country ?: null) : (trim((string) ($validated['code'] ?? '')) ?: null),
-            'meta' => $isDestination ? [
-                'country' => $country ?: null,
-                'locations' => $locations,
-            ] : null,
+            'code' => $codeVal,
+            'meta' => $meta,
             'sort_order' => $maxOrder + 1,
             'is_active' => $request->boolean('is_active', true),
         ]);
@@ -129,20 +157,40 @@ class AdminMasterDataController extends Controller
             'country' => 'nullable|string|max:120',
             'locations' => 'nullable|array',
             'locations.*' => 'nullable|string|max:120',
+            'price' => 'nullable|numeric|min:0',
+            'capacity' => 'nullable|string|max:120',
+            'description' => 'nullable|string|max:20000',
+            'existing_gallery' => 'nullable|array',
+            'existing_gallery.*' => 'nullable|string|max:500',
+            'room_gallery_files' => 'nullable|array',
+            'room_gallery_files.*' => 'nullable|image|max:4096',
             'is_active' => 'nullable|boolean',
         ]);
 
         $isDestination = $item->category === 'destinations';
+        $isRoomType = $item->category === 'room_types';
         $country = trim((string) ($validated['country'] ?? ''));
         $locations = $this->normalizeLocations($request->input('locations', []));
 
-        $item->update([
-            'name' => trim($validated['name']),
-            'code' => $isDestination ? ($country ?: null) : (trim((string) ($validated['code'] ?? '')) ?: null),
-            'meta' => $isDestination ? [
+        $meta = $item->meta;
+        $codeVal = trim((string) ($validated['code'] ?? '')) ?: null;
+
+        if ($isDestination) {
+            $codeVal = $country ?: null;
+            $meta = [
                 'country' => $country ?: null,
                 'locations' => $locations,
-            ] : $item->meta,
+            ];
+        } elseif ($isRoomType) {
+            $roomMeta = $this->extractRoomTypeMeta($request, $validated);
+            $codeVal = $roomMeta['capacity'] ?: null;
+            $meta = $roomMeta;
+        }
+
+        $item->update([
+            'name' => trim($validated['name']),
+            'code' => $codeVal,
+            'meta' => $meta,
             'is_active' => $request->has('is_active') ? $request->boolean('is_active') : $item->is_active,
         ]);
 
@@ -163,6 +211,9 @@ class AdminMasterDataController extends Controller
     private function redirectAfterMutation(Request $request, string $category)
     {
         $moduleScope = $request->input('module_scope');
+        if ($moduleScope === 'hotel_rooms') {
+            return redirect()->route('admin.hotels.rooms');
+        }
         if ($moduleScope === 'destinations') {
             return redirect()->route('admin.destinations.index');
         }
@@ -174,6 +225,36 @@ class AdminMasterDataController extends Controller
         }
 
         return redirect()->route('admin.master-data.index', ['tab' => $category]);
+    }
+
+    private function extractRoomTypeMeta(Request $request, array $validated): array
+    {
+        $existing = is_array($request->input('existing_gallery'))
+            ? array_values(array_filter(array_map(fn ($v) => trim((string) $v), $request->input('existing_gallery'))))
+            : [];
+
+        if ($request->hasFile('room_gallery_files')) {
+            foreach ($request->file('room_gallery_files') as $file) {
+                if ($file && $file->isValid()) {
+                    $path = $file->store('hotels/rooms', 'public');
+                    $existing[] = asset('storage/' . $path);
+                }
+            }
+        }
+
+        $allowedTags = '<p><br><b><strong><i><em><u><ul><ol><li><h2><h3><h4><a><blockquote>';
+        $rawDesc = trim((string) ($validated['description'] ?? ''));
+        $cleanDesc = strip_tags($rawDesc, $allowedTags);
+        $cleanDesc = preg_replace('/\son[a-z]+\s*=\s*(["\']).*?\1/i', '', (string) $cleanDesc);
+        $cleanDesc = trim((string) $cleanDesc);
+        $plainDesc = trim(html_entity_decode(strip_tags($cleanDesc), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+
+        return [
+            'price' => isset($validated['price']) && $validated['price'] !== '' ? round((float) $validated['price'], 2) : null,
+            'capacity' => trim((string) ($validated['capacity'] ?? '')) ?: null,
+            'description' => $plainDesc !== '' ? $cleanDesc : null,
+            'gallery' => array_values(array_unique($existing)),
+        ];
     }
 
     private function normalizeLocations($rawLocations): array

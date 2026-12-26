@@ -50,29 +50,50 @@
         const template = document.createElement('template');
         template.innerHTML = html || '';
         const allowedTags = new Set(['P', 'BR', 'B', 'STRONG', 'I', 'EM', 'U', 'UL', 'OL', 'LI', 'H2', 'H3', 'H4', 'A', 'BLOCKQUOTE']);
+        const indentableTags = new Set(['P', 'H2', 'H3', 'H4', 'BLOCKQUOTE', 'UL', 'OL', 'LI']);
+        const cleanIndentStyle = typeof window.sanitizeIndentStyleAttr === 'function'
+            ? window.sanitizeIndentStyleAttr
+            : function() { return ''; };
 
         function cleanNode(node) {
             Array.from(node.childNodes).forEach(function(child) {
                 if (child.nodeType === Node.ELEMENT_NODE) {
-                    if (!allowedTags.has(child.tagName)) {
-                        const textNode = document.createTextNode(child.textContent || '');
-                        child.replaceWith(textNode);
+                    let target = child;
+                    if (target.tagName === 'DIV') {
+                        const p = document.createElement('p');
+                        const safeStyle = cleanIndentStyle(target.getAttribute('style'));
+                        if (safeStyle) p.setAttribute('style', safeStyle);
+                        while (target.firstChild) p.appendChild(target.firstChild);
+                        target.replaceWith(p);
+                        target = p;
+                    }
+
+                    if (!allowedTags.has(target.tagName)) {
+                        const textNode = document.createTextNode(target.textContent || '');
+                        target.replaceWith(textNode);
                     } else {
-                        Array.from(child.attributes).forEach(function(attr) {
+                        Array.from(target.attributes).forEach(function(attr) {
                             const name = attr.name.toLowerCase();
-                            if (child.tagName === 'A' && name === 'href') {
+                            if (target.tagName === 'A' && name === 'href') {
                                 const val = attr.value.trim();
                                 if (!/^https?:\/\//i.test(val) && !val.startsWith('/')) {
-                                    child.removeAttribute(attr.name);
+                                    target.removeAttribute(attr.name);
                                 } else {
-                                    child.setAttribute('target', '_blank');
-                                    child.setAttribute('rel', 'noopener noreferrer');
+                                    target.setAttribute('target', '_blank');
+                                    target.setAttribute('rel', 'noopener noreferrer');
                                 }
-                            } else if (!(child.tagName === 'A' && (name === 'target' || name === 'rel'))) {
-                                child.removeAttribute(attr.name);
+                            } else if (name === 'style' && indentableTags.has(target.tagName)) {
+                                const safeStyle = cleanIndentStyle(attr.value);
+                                if (safeStyle) {
+                                    target.setAttribute('style', safeStyle);
+                                } else {
+                                    target.removeAttribute(attr.name);
+                                }
+                            } else if (!(target.tagName === 'A' && (name === 'target' || name === 'rel'))) {
+                                target.removeAttribute(attr.name);
                             }
                         });
-                        cleanNode(child);
+                        cleanNode(target);
                     }
                 }
             });
@@ -259,13 +280,16 @@
                                     <button type="button" data-package-cmd="insertUnorderedList" title="Bullet List" class="w-7 h-7 rounded-md flex items-center justify-center text-slate-600 hover:bg-slate-200/70 transition cursor-pointer"><i class="fa-solid fa-list-ul text-[11px]"></i></button>
                                     <button type="button" data-package-cmd="insertOrderedList" title="Numbered List" class="w-7 h-7 rounded-md flex items-center justify-center text-slate-600 hover:bg-slate-200/70 transition cursor-pointer"><i class="fa-solid fa-list-ol text-[11px]"></i></button>
                                     <div class="w-px h-4 bg-slate-200 mx-1"></div>
+                                    <button type="button" data-package-indent="2" title="Increase Indent (Tab)" class="w-7 h-7 rounded-md flex items-center justify-center text-slate-600 hover:bg-slate-200/70 transition cursor-pointer"><i class="fa-solid fa-indent text-[11px]"></i></button>
+                                    <button type="button" data-package-indent="-2" title="Decrease Indent (Shift+Tab)" class="w-7 h-7 rounded-md flex items-center justify-center text-slate-600 hover:bg-slate-200/70 transition cursor-pointer"><i class="fa-solid fa-outdent text-[11px]"></i></button>
+                                    <div class="w-px h-4 bg-slate-200 mx-1"></div>
                                     <button type="button" data-package-link title="Insert Link" class="w-7 h-7 rounded-md flex items-center justify-center text-slate-600 hover:bg-slate-200/70 transition cursor-pointer"><i class="fa-solid fa-link text-[11px]"></i></button>
                                     <button type="button" data-package-cmd="removeFormat" title="Clear Formatting" class="w-7 h-7 rounded-md flex items-center justify-center text-slate-600 hover:bg-slate-200/70 transition cursor-pointer"><i class="fa-solid fa-eraser text-[11px]"></i></button>
                                     <button type="button" data-package-cmd="undo" title="Undo" class="w-7 h-7 rounded-md flex items-center justify-center text-slate-600 hover:bg-slate-200/70 transition cursor-pointer"><i class="fa-solid fa-rotate-left text-[11px]"></i></button>
                                     <button type="button" data-package-cmd="redo" title="Redo" class="w-7 h-7 rounded-md flex items-center justify-center text-slate-600 hover:bg-slate-200/70 transition cursor-pointer"><i class="fa-solid fa-rotate-right text-[11px]"></i></button>
                                 </div>
                                 <div class="relative">
-                                    <div class="package-description-editor min-h-[120px] max-h-[260px] overflow-y-auto px-3.5 py-2.5 text-xs text-slate-700 leading-relaxed outline-none"
+                                    <div class="package-description-editor min-h-[120px] max-h-[260px] overflow-y-auto px-3.5 py-2.5 text-xs text-slate-700 leading-relaxed outline-none [&_p]:mb-2 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:mb-2 [&_ul_ul]:list-[circle] [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:mb-2 [&_ol_ol]:list-[lower-alpha] [&_h3]:text-sm [&_h3]:font-bold [&_h4]:text-xs [&_h4]:font-bold [&_blockquote]:border-l-2 [&_blockquote]:border-primary/40 [&_blockquote]:pl-3 [&_blockquote]:my-2 [&_a]:text-primary [&_a]:underline"
                                         contenteditable="true"></div>
                                     <div class="package-description-placeholder pointer-events-none absolute top-2.5 left-3.5 text-xs text-slate-400">
                                         Describe hotel standards, meals, transfers, sightseeing included in this tier...
@@ -339,6 +363,14 @@
             editorEl.addEventListener('blur', function() {
                 syncPackageCardEditor(card);
             });
+            editorEl.addEventListener('keydown', function(e) {
+                if (e.key === 'Tab') {
+                    e.preventDefault();
+                    window.adjustRichBlockIndent?.(editorEl, e.shiftKey ? -2 : 2, function() {
+                        syncPackageCardEditor(card);
+                    });
+                }
+            });
             editorEl.addEventListener('paste', function(e) {
                 const html = e.clipboardData?.getData('text/html');
                 if (html) {
@@ -350,10 +382,21 @@
         }
 
         card.querySelectorAll('[data-package-cmd]').forEach(function(btn) {
+            btn.addEventListener('mousedown', function(e) { e.preventDefault(); });
             btn.addEventListener('click', function() {
                 editorEl?.focus();
                 document.execCommand(btn.getAttribute('data-package-cmd'), false, null);
                 syncPackageCardEditor(card);
+            });
+        });
+
+        card.querySelectorAll('[data-package-indent]').forEach(function(btn) {
+            btn.addEventListener('mousedown', function(e) { e.preventDefault(); });
+            btn.addEventListener('click', function() {
+                const delta = parseFloat(btn.getAttribute('data-package-indent') || '0') || 0;
+                window.adjustRichBlockIndent?.(editorEl, delta, function() {
+                    syncPackageCardEditor(card);
+                });
             });
         });
 
@@ -363,6 +406,7 @@
             syncPackageCardEditor(card);
         });
 
+        card.querySelector('[data-package-link]')?.addEventListener('mousedown', function(e) { e.preventDefault(); });
         card.querySelector('[data-package-link]')?.addEventListener('click', function() {
             const url = prompt('Enter URL (https://... or /path):');
             if (url && (/^https?:\/\//i.test(url.trim()) || url.trim().startsWith('/'))) {

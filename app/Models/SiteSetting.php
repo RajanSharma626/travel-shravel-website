@@ -100,6 +100,11 @@ class SiteSetting extends Model
         if ($module === 'hotels') {
             return [
                 'tax_percent' => 18,
+                'tax_slabs' => [
+                    ['min_rate' => 0, 'max_rate' => 1000, 'tax_percent' => 0],
+                    ['min_rate' => 1001, 'max_rate' => 7500, 'tax_percent' => 12],
+                    ['min_rate' => 7501, 'max_rate' => null, 'tax_percent' => 18],
+                ],
                 'default_check_in_time' => '12:00 PM',
                 'default_check_out_time' => '11:00 AM',
                 'default_booking_status' => 'pending',
@@ -120,12 +125,88 @@ class SiteSetting extends Model
         ];
     }
 
+    public static function normalizeHotelTaxSlabs($rawSlabs): array
+    {
+        if (!is_array($rawSlabs)) {
+            return [];
+        }
+
+        $slabs = [];
+        foreach ($rawSlabs as $row) {
+            if (!is_array($row)) {
+                continue;
+            }
+            $hasTax = isset($row['tax_percent']) && $row['tax_percent'] !== '' && is_numeric($row['tax_percent']);
+            $hasMin = isset($row['min_rate']) && $row['min_rate'] !== '' && is_numeric($row['min_rate']);
+            if (!$hasTax && !$hasMin) {
+                continue;
+            }
+
+            $minRate = $hasMin ? max(0.0, round((float) $row['min_rate'], 2)) : 0.0;
+            $maxRate = (isset($row['max_rate']) && $row['max_rate'] !== '' && is_numeric($row['max_rate']))
+                ? max($minRate, round((float) $row['max_rate'], 2))
+                : null;
+            $taxPercent = $hasTax ? max(0.0, min(50.0, round((float) $row['tax_percent'], 2))) : 0.0;
+
+            $slabs[] = [
+                'min_rate' => $minRate,
+                'max_rate' => $maxRate,
+                'tax_percent' => $taxPercent,
+            ];
+        }
+
+        usort($slabs, function (array $a, array $b): int {
+            if ($a['min_rate'] !== $b['min_rate']) {
+                return $a['min_rate'] <=> $b['min_rate'];
+            }
+            $aMax = $a['max_rate'] ?? INF;
+            $bMax = $b['max_rate'] ?? INF;
+
+            return $aMax <=> $bMax;
+        });
+
+        return array_values($slabs);
+    }
+
+    public static function resolveHotelTaxPercent(float $roomNightRate, ?array $settings = null): float
+    {
+        $settings = $settings ?? self::getModuleSettings('hotels');
+        $fallback = max(0.0, (float) ($settings['tax_percent'] ?? 18));
+        $slabs = self::normalizeHotelTaxSlabs($settings['tax_slabs'] ?? []);
+        if (empty($slabs)) {
+            return $fallback;
+        }
+
+        $rate = max(0.0, round($roomNightRate, 2));
+        foreach ($slabs as $slab) {
+            if ($rate >= $slab['min_rate'] && ($slab['max_rate'] === null || $rate <= $slab['max_rate'])) {
+                return (float) $slab['tax_percent'];
+            }
+        }
+
+        // Handle fractional gap between consecutive integer slabs (e.g. 1000.50 between 0-1000 and 1001-7500)
+        for ($i = 0; $i < count($slabs) - 1; $i++) {
+            $currMax = $slabs[$i]['max_rate'];
+            $nextMin = $slabs[$i + 1]['min_rate'];
+            if ($currMax !== null && $rate > $currMax && $rate < $nextMin) {
+                return (float) $slabs[$i + 1]['tax_percent'];
+            }
+        }
+
+        return $fallback;
+    }
+
     public static function getModuleSettings(string $module): array
     {
         $setting = self::first();
         $column = $module === 'hotels' ? 'hotel_settings' : 'tour_settings';
         $saved = $setting ? ($setting->{$column} ?? []) : [];
+        $merged = array_merge(self::moduleDefaults($module), is_array($saved) ? $saved : []);
 
-        return array_merge(self::moduleDefaults($module), is_array($saved) ? $saved : []);
+        if ($module === 'hotels') {
+            $merged['tax_slabs'] = self::normalizeHotelTaxSlabs($merged['tax_slabs'] ?? []);
+        }
+
+        return $merged;
     }
 }

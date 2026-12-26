@@ -12,11 +12,41 @@
         }
     }
 
-    $roomTypes = old('room_types', $isEdit ? ($hotel->room_types ?? []) : [
-        ['name' => 'Deluxe Room', 'price' => '3999', 'capacity' => '2 Adults', 'description' => 'Comfortable room with garden/mountain views and modern amenities.'],
-    ]);
-    if (!is_array($roomTypes)) {
-        $roomTypes = [];
+    $masterRoomTypes = \App\Models\MasterDataItem::activeRoomTypes();
+    $masterRoomIdsByNameLower = [];
+    foreach ($masterRoomTypes as $mrt) {
+        $masterRoomIdsByNameLower[mb_strtolower($mrt['name'])] = (int) $mrt['id'];
+    }
+
+    $savedHotelRooms = $isEdit && is_array($hotel->room_types ?? null) ? $hotel->room_types : [];
+    $selectedRoomTypeIds = [];
+
+    if (old('rooms_selection_submitted')) {
+        $selectedRoomTypeIds = array_values(array_unique(array_map(
+            'intval',
+            is_array(old('selected_room_type_ids')) ? old('selected_room_type_ids') : []
+        )));
+    } else {
+        foreach ($savedHotelRooms as $sr) {
+            if (is_string($sr)) {
+                $srName = trim($sr);
+                if ($srName !== '' && isset($masterRoomIdsByNameLower[mb_strtolower($srName)])) {
+                    $selectedRoomTypeIds[] = $masterRoomIdsByNameLower[mb_strtolower($srName)];
+                }
+                continue;
+            }
+            if (!is_array($sr)) {
+                continue;
+            }
+            $srId = isset($sr['room_type_id']) && $sr['room_type_id'] !== '' ? (int) $sr['room_type_id'] : null;
+            $srName = trim((string) ($sr['name'] ?? ''));
+            if ($srId && collect($masterRoomTypes)->contains(fn ($m) => (int) $m['id'] === $srId)) {
+                $selectedRoomTypeIds[] = $srId;
+            } elseif ($srName !== '' && isset($masterRoomIdsByNameLower[mb_strtolower($srName)])) {
+                $selectedRoomTypeIds[] = $masterRoomIdsByNameLower[mb_strtolower($srName)];
+            }
+        }
+        $selectedRoomTypeIds = array_values(array_unique($selectedRoomTypeIds));
     }
 
     $checkInTimeVal = old('check_in_time', $isEdit ? ($hotel->check_in_time ?? '12:00 PM') : '12:00 PM');
@@ -58,7 +88,7 @@
         $errorTab = 'pricing';
     } elseif ($errors->hasAny(['amenities', 'amenities.*', 'hotel_rules', 'hotel_rules.*.title', 'hotel_rules.*.description'])) {
         $errorTab = 'amenities';
-    } elseif ($errors->hasAny(['room_types', 'room_types.*', 'room_type_images', 'room_type_images.*'])) {
+    } elseif ($errors->hasAny(['selected_room_type_ids', 'selected_room_type_ids.*', 'room_types', 'room_types.*'])) {
         $errorTab = 'rooms';
     } elseif ($errors->hasAny(['existing_images', 'existing_images.*', 'image_files', 'image_files.*', 'primary_image'])) {
         $errorTab = 'gallery';
@@ -456,71 +486,109 @@
 
             {{-- TAB 4: ROOMS --}}
             <div data-hotel-panel="rooms" class="hotel-tab-panel space-y-5 {{ $initialTab === 'rooms' ? '' : 'hidden' }}">
-                <div class="flex justify-end">
-                    <button type="button" onclick="addRoomType()" class="px-3 py-1.5 bg-primary text-white hover:bg-blue-700 text-[11px] font-bold rounded-lg flex items-center gap-1 transition shadow-sm cursor-pointer">
-                        <i class="fa-solid fa-plus"></i> Add Room Category
-                    </button>
+                <input type="hidden" name="rooms_selection_submitted" value="1">
+
+                <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
+                    <div>
+                        <h4 class="text-xs font-bold text-slate-800 flex items-center gap-2">
+                            <span>Choose Rooms</span>
+                            <span id="chosen-rooms-count-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-primary">
+                                {{ count($selectedRoomTypeIds) }} Selected
+                            </span>
+                        </h4>
+                        <p class="text-[11px] text-slate-400 mt-0.5">Select rooms from your <a href="{{ route('admin.hotels.rooms') }}" target="_blank" class="text-primary font-semibold hover:underline">Hotels → Rooms</a> data. All prices, capacity, descriptions, and galleries come directly from Rooms Data.</p>
+                    </div>
+                    <a href="{{ route('admin.hotels.rooms') }}" target="_blank"
+                        class="px-3 py-1.5 bg-white border border-slate-200 hover:border-primary/40 hover:text-primary text-slate-600 text-[11px] font-semibold rounded-lg inline-flex items-center gap-1.5 transition shadow-xs">
+                        <i class="fa-solid fa-door-open text-[10px]"></i> Manage Rooms
+                    </a>
                 </div>
 
-                <div id="room-types-container" class="space-y-4">
-                    @foreach ($roomTypes as $idx => $room)
-                        @php
-                            $rName = is_array($room) ? ($room['name'] ?? '') : (string) $room;
-                            $rPrice = is_array($room) && isset($room['price']) ? $room['price'] : '';
-                            $rCapacity = is_array($room) && isset($room['capacity']) ? $room['capacity'] : '2 Adults';
-                            $rDesc = is_array($room) && isset($room['description']) ? $room['description'] : '';
-                            $rImg = is_array($room) ? ($room['existing_image'] ?? ($room['image'] ?? '')) : '';
-                        @endphp
-                        <div class="room-type-card bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3 relative" id="room-card-{{ $idx }}">
-                            <div class="flex items-center justify-between">
-                                <span class="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
-                                    <i class="fa-solid fa-door-open text-slate-400"></i> Room Category #<span class="room-index">{{ $loop->iteration }}</span>
-                                </span>
-                                <button type="button" onclick="removeRoomType('room-card-{{ $idx }}')" class="text-rose-500 hover:text-rose-700 text-xs font-semibold flex items-center gap-1 cursor-pointer">
-                                    <i class="fa-solid fa-trash-can"></i> Remove
-                                </button>
-                            </div>
-
-                            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
-                                <div class="sm:col-span-2">
-                                    <label class="block text-[10px] font-semibold text-slate-500 mb-1">Room Name <span class="text-rose-500">*</span></label>
-                                    <input type="text" name="room_types[{{ $idx }}][name]" value="{{ $rName }}" required placeholder="e.g. Deluxe Room"
-                                        class="room-name-input w-full px-3 py-2 border border-slate-200 rounded-lg text-xs outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition bg-white">
-                                </div>
-                                <div>
-                                    <label class="block text-[10px] font-semibold text-slate-500 mb-1">Price / Night (₹) <span class="text-rose-500">*</span></label>
-                                    <input type="number" step="0.01" min="0" name="room_types[{{ $idx }}][price]" value="{{ $rPrice }}" required placeholder="e.g. 3999"
-                                        class="room-price-input w-full px-3 py-2 border border-slate-200 rounded-lg text-xs outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition bg-white">
-                                </div>
-                                <div>
-                                    <label class="block text-[10px] font-semibold text-slate-500 mb-1">Guests / Capacity</label>
-                                    <input type="text" name="room_types[{{ $idx }}][capacity]" value="{{ $rCapacity }}" placeholder="e.g. 2 Adults"
-                                        class="room-capacity-input w-full px-3 py-2 border border-slate-200 rounded-lg text-xs outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition bg-white">
-                                </div>
-                                <div class="sm:col-span-2">
-                                    <label class="block text-[10px] font-semibold text-slate-500 mb-1">Bed &amp; Feature Details</label>
-                                    <input type="text" name="room_types[{{ $idx }}][description]" value="{{ $rDesc }}" placeholder="e.g. 1 King Bed, Mountain View"
-                                        class="room-desc-input w-full px-3 py-2 border border-slate-200 rounded-lg text-xs outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition bg-white">
-                                </div>
-                                <div class="sm:col-span-2">
-                                    <label class="block text-[10px] font-semibold text-slate-500 mb-1">Room Photo</label>
-                                    <div class="flex items-center gap-3">
-                                        <div class="w-16 h-11 rounded-lg bg-white border border-slate-200 overflow-hidden flex items-center justify-center shrink-0" id="room-preview-box-{{ $idx }}">
-                                            @if ($rImg)
-                                                <img src="{{ $rImg }}" class="w-full h-full object-cover">
-                                            @else
-                                                <i class="fa-regular fa-image text-slate-300 text-base"></i>
-                                            @endif
-                                        </div>
-                                        <input type="hidden" name="room_types[{{ $idx }}][existing_image]" value="{{ $rImg }}" class="room-existing-image-input">
-                                        <input type="file" name="room_type_images[{{ $idx }}]" accept="image/*" onchange="previewRoomImage(this, {{ $idx }})"
-                                            class="room-file-input text-[11px] text-slate-500 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[10px] file:font-semibold file:bg-blue-50 file:text-primary hover:file:bg-blue-100 transition cursor-pointer">
-                                    </div>
-                                </div>
+                @if (count($masterRoomTypes) === 0)
+                    <div class="p-6 rounded-xl bg-amber-50/70 border border-amber-200 text-amber-900 text-xs flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-2.5">
+                            <i class="fa-solid fa-circle-info text-amber-600 text-base"></i>
+                            <div>
+                                <p class="font-bold">No rooms added yet in Rooms Data</p>
+                                <p class="text-[11px] text-amber-800/90 mt-0.5">First add rooms (name, price, capacity, description, gallery) in <strong>Hotels → Rooms</strong>, then choose them here.</p>
                             </div>
                         </div>
-                    @endforeach
-                </div>
+                        <a href="{{ route('admin.hotels.rooms') }}"
+                            class="px-3.5 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-lg text-[11px] font-semibold transition inline-flex items-center gap-1.5 shadow-xs">
+                            <i class="fa-solid fa-plus text-[10px]"></i> Add Rooms in Rooms Menu
+                        </a>
+                    </div>
+                @else
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="relative flex-1 min-w-[200px] max-w-sm">
+                            <i class="fa-solid fa-magnifying-glass text-[11px] text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                            <input type="text" id="choose-rooms-search" oninput="filterChosenRooms(this.value)"
+                                placeholder="Search rooms by name or capacity..."
+                                class="w-full pl-8 pr-3 py-1.5 border border-slate-200 rounded-lg text-xs outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition bg-white">
+                        </div>
+                        <div class="flex items-center gap-2 text-[11px]">
+                            <button type="button" onclick="toggleAllVisibleRooms(true)" class="px-2.5 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold transition cursor-pointer">Select All</button>
+                            <button type="button" onclick="toggleAllVisibleRooms(false)" class="px-2.5 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold transition cursor-pointer">Clear</button>
+                        </div>
+                    </div>
+
+                    <div id="choose-rooms-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                        @foreach ($masterRoomTypes as $mrt)
+                            @php
+                                $isChecked = in_array((int) $mrt['id'], $selectedRoomTypeIds, true);
+                                $mGalleryCount = is_array($mrt['gallery'] ?? null) ? count($mrt['gallery']) : 0;
+                                $mThumb = $mrt['primary_image'] ?? '';
+                            @endphp
+                            <label data-choose-room-card data-room-search="{{ mb_strtolower($mrt['name'] . ' ' . ($mrt['capacity'] ?? '') . ' ' . ($mrt['description'] ?? '')) }}"
+                                class="choose-room-card flex items-start gap-3 p-3.5 rounded-xl border transition cursor-pointer select-none {{ $isChecked ? 'border-primary bg-blue-50/40 ring-1 ring-primary/20 shadow-xs' : 'border-slate-200 bg-white hover:border-slate-300' }}">
+                                <input type="checkbox" name="selected_room_type_ids[]" value="{{ $mrt['id'] }}"
+                                    {{ $isChecked ? 'checked' : '' }}
+                                    onchange="updateChosenRoomsUI()"
+                                    class="choose-room-checkbox mt-1 rounded border-slate-300 text-primary focus:ring-primary cursor-pointer shrink-0">
+
+                                <div class="w-16 h-14 rounded-lg bg-slate-100 border border-slate-200 overflow-hidden flex items-center justify-center shrink-0 relative">
+                                    @if ($mThumb)
+                                        <img src="{{ $mThumb }}" alt="{{ $mrt['name'] }}" class="w-full h-full object-cover">
+                                    @else
+                                        <i class="fa-solid fa-door-open text-slate-300 text-base"></i>
+                                    @endif
+                                    @if ($mGalleryCount > 1)
+                                        <span class="absolute bottom-0.5 right-0.5 px-1 py-0.5 rounded bg-slate-900/75 text-white text-[8px] font-bold leading-none">{{ $mGalleryCount }}</span>
+                                    @endif
+                                </div>
+
+                                <div class="flex-1 min-w-0">
+                                    <div class="flex items-start justify-between gap-2">
+                                        <p class="text-xs font-bold text-slate-800 truncate">{{ $mrt['name'] }}</p>
+                                        @if ($mrt['price'] !== null)
+                                            <span class="text-xs font-bold text-primary shrink-0">₹{{ number_format((float) $mrt['price'], fmod((float) $mrt['price'], 1) === 0.0 ? 0 : 2) }}<span class="text-[10px] font-normal text-slate-400">/nt</span></span>
+                                        @endif
+                                    </div>
+                                    <div class="flex flex-wrap items-center gap-2 mt-1">
+                                        @if (!empty($mrt['capacity']))
+                                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-semibold">
+                                                <i class="fa-solid fa-user-group text-[9px] text-slate-400"></i> {{ $mrt['capacity'] }}
+                                            </span>
+                                        @endif
+                                        @if ($mGalleryCount > 0)
+                                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-50 text-primary text-[10px] font-semibold">
+                                                <i class="fa-regular fa-images text-[9px]"></i> {{ $mGalleryCount }} {{ $mGalleryCount === 1 ? 'photo' : 'photos' }}
+                                            </span>
+                                        @endif
+                                    </div>
+                                    @if (!empty($mrt['description']))
+                                        @php
+                                            $mrtPlainDesc = trim(html_entity_decode(strip_tags((string) $mrt['description']), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+                                        @endphp
+                                        @if ($mrtPlainDesc !== '')
+                                            <p class="text-[11px] text-slate-500 mt-1.5 line-clamp-2 leading-relaxed">{{ $mrtPlainDesc }}</p>
+                                        @endif
+                                    @endif
+                                </div>
+                            </label>
+                        @endforeach
+                    </div>
+                @endif
             </div>
 
             {{-- TAB 6: PHOTO GALLERY --}}
@@ -679,7 +747,6 @@
     const savedHotelPrice = {{ (float) ($hotel->price ?? 0) }};
 
     let customRuleCounter = {{ count($customRules) + 2 }};
-    let roomCounter = {{ count($roomTypes) }};
     let galleryCardCounter = {{ count($existingImages) }};
     let selectedLocalFiles = [];
     let serverMediaFiles = [];
@@ -894,23 +961,6 @@
         if (!panel) return true;
 
         if (tabKey === 'rooms') {
-            const cards = Array.from(panel.querySelectorAll('.room-type-card'));
-            for (const card of cards) {
-                const nameEl = card.querySelector('.room-name-input');
-                const priceEl = card.querySelector('.room-price-input');
-                if (nameEl && !nameEl.value.trim()) {
-                    goToHotelTab('rooms');
-                    nameEl.focus();
-                    nameEl.reportValidity();
-                    return false;
-                }
-                if (priceEl && (priceEl.value === '' || parseFloat(priceEl.value) < 0)) {
-                    goToHotelTab('rooms');
-                    priceEl.focus();
-                    priceEl.reportValidity();
-                    return false;
-                }
-            }
             return true;
         }
 
@@ -936,7 +986,7 @@
         if (['country', 'city', 'location', 'state', 'address', 'map_url'].includes(fieldName) || fieldName.startsWith('location.')) return 'location';
         if (fieldName === 'price' || fieldName.startsWith('pricing_settings') || fieldName === 'availability_json' || fieldName.startsWith('availability')) return 'pricing';
         if (fieldName.startsWith('amenities') || fieldName.startsWith('hotel_rules')) return 'amenities';
-        if (fieldName.startsWith('room_types') || fieldName.startsWith('room_type_images')) return 'rooms';
+        if (fieldName.startsWith('selected_room_type_ids') || fieldName.startsWith('room_types')) return 'rooms';
         if (fieldName.startsWith('existing_images') || fieldName.startsWith('image_files') || fieldName === 'primary_image') return 'gallery';
         if (fieldName === 'faqs' || fieldName.startsWith('faqs.')) return 'faq';
         if (fieldName === 'slug' || fieldName.startsWith('seo')) return 'seo';
@@ -963,17 +1013,39 @@
         if (primaryImage) setAsPrimary(primaryImage);
     }
 
-    function syncSavedRooms(savedRooms) {
-        if (!Array.isArray(savedRooms)) return;
-        const cards = Array.from(document.querySelectorAll('#room-types-container .room-type-card'));
-        cards.forEach(function(card, idx) {
-            const fileInput = card.querySelector('.room-file-input');
-            const existingInput = card.querySelector('.room-existing-image-input');
-            if (savedRooms[idx] && savedRooms[idx].image && existingInput) {
-                existingInput.value = savedRooms[idx].image;
-            }
-            if (fileInput) fileInput.value = '';
+    function updateChosenRoomsUI() {
+        const checkboxes = Array.from(document.querySelectorAll('.choose-room-checkbox'));
+        let checkedCount = 0;
+        checkboxes.forEach(function(cb) {
+            if (cb.checked) checkedCount++;
+            const card = cb.closest('.choose-room-card');
+            if (!card) return;
+            card.classList.toggle('border-primary', cb.checked);
+            card.classList.toggle('bg-blue-50/40', cb.checked);
+            card.classList.toggle('ring-1', cb.checked);
+            card.classList.toggle('ring-primary/20', cb.checked);
+            card.classList.toggle('shadow-xs', cb.checked);
+            card.classList.toggle('border-slate-200', !cb.checked);
         });
+        const badge = document.getElementById('chosen-rooms-count-badge');
+        if (badge) {
+            badge.textContent = `${checkedCount} Selected`;
+        }
+    }
+
+    function filterChosenRooms(query) {
+        const needle = String(query || '').trim().toLowerCase();
+        document.querySelectorAll('[data-choose-room-card]').forEach(function(card) {
+            const haystack = card.getAttribute('data-room-search') || '';
+            card.classList.toggle('hidden', needle !== '' && !haystack.includes(needle));
+        });
+    }
+
+    function toggleAllVisibleRooms(selectState) {
+        document.querySelectorAll('[data-choose-room-card]:not(.hidden) .choose-room-checkbox').forEach(function(cb) {
+            cb.checked = !!selectState;
+        });
+        updateChosenRoomsUI();
     }
 
     // Rules management
@@ -1063,96 +1135,7 @@
         });
     }
 
-    // Room Categories management
-    function addRoomType() {
-        const container = document.getElementById('room-types-container');
-        const idIndex = roomCounter++;
-        const cardId = `room-card-${idIndex}`;
-        const defaultPrice = document.getElementById('price')?.value || '3999';
-        const html = `
-            <div class="room-type-card bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3 relative" id="${cardId}">
-                <div class="flex items-center justify-between">
-                    <span class="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
-                        <i class="fa-solid fa-door-open text-slate-400"></i> Room Category #<span class="room-index">1</span>
-                    </span>
-                    <button type="button" onclick="removeRoomType('${cardId}')" class="text-rose-500 hover:text-rose-700 text-xs font-semibold flex items-center gap-1 cursor-pointer">
-                        <i class="fa-solid fa-trash-can"></i> Remove
-                    </button>
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
-                    <div class="sm:col-span-2">
-                        <label class="block text-[10px] font-semibold text-slate-500 mb-1">Room Name <span class="text-rose-500">*</span></label>
-                        <input type="text" name="room_types[${idIndex}][name]" required placeholder="e.g. Executive Suite"
-                            class="room-name-input w-full px-3 py-2 border border-slate-200 rounded-lg text-xs outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition bg-white">
-                    </div>
-                    <div>
-                        <label class="block text-[10px] font-semibold text-slate-500 mb-1">Price / Night (₹) <span class="text-rose-500">*</span></label>
-                        <input type="number" step="0.01" min="0" name="room_types[${idIndex}][price]" value="${escapeHtml(defaultPrice)}" required placeholder="e.g. 5999"
-                            class="room-price-input w-full px-3 py-2 border border-slate-200 rounded-lg text-xs outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition bg-white">
-                    </div>
-                    <div>
-                        <label class="block text-[10px] font-semibold text-slate-500 mb-1">Guests / Capacity</label>
-                        <input type="text" name="room_types[${idIndex}][capacity]" value="2 Adults" placeholder="e.g. 2 Adults"
-                            class="room-capacity-input w-full px-3 py-2 border border-slate-200 rounded-lg text-xs outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition bg-white">
-                    </div>
-                    <div class="sm:col-span-2">
-                        <label class="block text-[10px] font-semibold text-slate-500 mb-1">Bed &amp; Feature Details</label>
-                        <input type="text" name="room_types[${idIndex}][description]" placeholder="e.g. King Bed, Private Balcony"
-                            class="room-desc-input w-full px-3 py-2 border border-slate-200 rounded-lg text-xs outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition bg-white">
-                    </div>
-                    <div class="sm:col-span-2">
-                        <label class="block text-[10px] font-semibold text-slate-500 mb-1">Room Photo</label>
-                        <div class="flex items-center gap-3">
-                            <div class="w-16 h-11 rounded-lg bg-white border border-slate-200 overflow-hidden flex items-center justify-center shrink-0" id="room-preview-box-${idIndex}">
-                                <i class="fa-regular fa-image text-slate-300 text-base"></i>
-                            </div>
-                            <input type="hidden" name="room_types[${idIndex}][existing_image]" value="" class="room-existing-image-input">
-                            <input type="file" name="room_type_images[${idIndex}]" accept="image/*" onchange="previewRoomImage(this, ${idIndex})"
-                                class="room-file-input text-[11px] text-slate-500 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[10px] file:font-semibold file:bg-blue-50 file:text-primary hover:file:bg-blue-100 transition cursor-pointer">
-                        </div>
-                    </div>
-                </div>
-            </div>
-        `;
-        container.insertAdjacentHTML('beforeend', html);
-        reindexRooms();
-    }
-
-    async function removeRoomType(cardId) {
-        const el = document.getElementById(cardId);
-        if (!el) return;
-        const roomName = el.querySelector('.room-name-input')?.value?.trim() || '';
-        const confirmed = typeof window.confirmAdminRemove === 'function'
-            ? await window.confirmAdminRemove({
-                title: 'Remove Room Category',
-                message: 'Are you sure you want to remove this room category?',
-                item: roomName,
-            })
-            : window.confirm('Are you sure you want to remove this room category?');
-        if (!confirmed) return;
-
-        el.remove();
-        reindexRooms();
-    }
-
-    function reindexRooms() {
-        document.querySelectorAll('#room-types-container .room-type-card').forEach(function(card, idx) {
-            const el = card.querySelector('.room-index');
-            if (el) el.textContent = idx + 1;
-        });
-    }
-
-    function previewRoomImage(input, idx) {
-        const box = document.getElementById(`room-preview-box-${idx}`);
-        if (!box) return;
-        const file = input.files && input.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = function(e) {
-            box.innerHTML = `<img src="${e.target.result}" class="w-full h-full object-cover">`;
-        };
-        reader.readAsDataURL(file);
-    }
+    // Room selection relies on Rooms Data managed under Hotels -> Rooms.
 
     // Gallery & Server Media Picker
     function resolveClientImageSrc(url) {
@@ -1926,9 +1909,6 @@
                         }
                         if (Array.isArray(data.hotel.images)) {
                             syncSavedGallery(data.hotel.images, data.hotel.primary_image || '');
-                        }
-                        if (Array.isArray(data.hotel.room_types)) {
-                            syncSavedRooms(data.hotel.room_types);
                         }
                         if (data.hotel.availability) {
                             window.syncSavedAvailability?.(data.hotel.availability);

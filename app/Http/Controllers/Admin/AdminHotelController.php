@@ -140,6 +140,9 @@ class AdminHotelController extends Controller
             'is_active' => 'nullable|boolean',
             'is_featured' => 'nullable|boolean',
             'amenities' => 'nullable|array',
+            'rooms_selection_submitted' => 'nullable|boolean',
+            'selected_room_type_ids' => 'nullable|array',
+            'selected_room_type_ids.*' => 'nullable|integer',
             'room_types' => 'nullable|array',
             'hotel_rules' => 'nullable|array',
             'hotel_rules.*.title' => 'nullable|string|max:255',
@@ -204,44 +207,81 @@ class AdminHotelController extends Controller
         }
         $validated['hotel_rules'] = !empty($processedRules) ? $processedRules : null;
 
-        // Process structured room types with images and pricing
-        $rawRoomTypes = $request->input('room_types', []);
+        // Resolve selected room types from MasterDataItem (Hotels -> Rooms), or preserve direct room_types payloads
         $processedRooms = [];
-        $roomFiles = $request->file('room_type_images', []);
-
-        if (is_array($rawRoomTypes)) {
-            foreach ($rawRoomTypes as $idx => $roomData) {
-                if (is_string($roomData)) {
-                    if (trim($roomData) !== '') {
-                        $processedRooms[] = [
-                            'name' => trim($roomData),
-                            'price' => (float) ($validated['price'] ?? 0),
-                            'capacity' => '2 Adults',
-                            'description' => 'Comfortable and spacious room with modern amenities.',
-                            'image' => null,
-                        ];
-                    }
+        if ($request->boolean('rooms_selection_submitted')) {
+            $selectedIds = array_values(array_unique(array_filter(
+                array_map('intval', is_array($request->input('selected_room_type_ids')) ? $request->input('selected_room_type_ids') : []),
+                fn ($id) => $id > 0
+            )));
+            $activeById = [];
+            foreach (\App\Models\MasterDataItem::activeRoomTypes() as $rt) {
+                $activeById[(int) $rt['id']] = $rt;
+            }
+            foreach ($selectedIds as $rtId) {
+                if (!isset($activeById[$rtId])) {
                     continue;
                 }
-
-                if (empty($roomData['name']) && empty($roomData['price'])) {
-                    continue;
-                }
-
-                $room = [
-                    'name' => $roomData['name'] ?? 'Deluxe Room',
-                    'price' => !empty($roomData['price']) ? (float) $roomData['price'] : (float) ($validated['price'] ?? 0),
-                    'capacity' => !empty($roomData['capacity']) ? $roomData['capacity'] : '2 Adults',
-                    'description' => $roomData['description'] ?? 'Comfortable and spacious room with modern amenities.',
-                    'image' => $roomData['existing_image'] ?? null,
+                $rt = $activeById[$rtId];
+                $processedRooms[] = [
+                    'room_type_id' => (int) $rt['id'],
+                    'name' => $rt['name'],
+                    'price' => $rt['price'] !== null ? (float) $rt['price'] : (float) ($validated['price'] ?? 0),
+                    'capacity' => $rt['capacity'] !== '' ? $rt['capacity'] : '2 Adults',
+                    'description' => $rt['description'] !== '' ? $rt['description'] : 'Comfortable and spacious room with modern amenities.',
+                    'image' => $rt['primary_image'] !== '' ? $rt['primary_image'] : null,
+                    'gallery' => $rt['gallery'],
                 ];
+            }
+        } else {
+            $rawRoomTypes = $request->input('room_types', []);
+            $roomFiles = $request->file('room_type_images', []);
 
-                if (isset($roomFiles[$idx]) && $roomFiles[$idx]->isValid()) {
-                    $path = $roomFiles[$idx]->store('hotels/rooms', 'public');
-                    $room['image'] = asset('storage/' . $path);
+            if (is_array($rawRoomTypes)) {
+                foreach ($rawRoomTypes as $idx => $roomData) {
+                    if (is_string($roomData)) {
+                        if (trim($roomData) !== '') {
+                            $processedRooms[] = [
+                                'name' => trim($roomData),
+                                'price' => (float) ($validated['price'] ?? 0),
+                                'capacity' => '2 Adults',
+                                'description' => 'Comfortable and spacious room with modern amenities.',
+                                'image' => null,
+                            ];
+                        }
+                        continue;
+                    }
+
+                    if (empty($roomData['name']) && empty($roomData['price'])) {
+                        continue;
+                    }
+
+                    $roomGallery = is_array($roomData['gallery'] ?? null)
+                        ? array_values(array_filter(array_map(fn ($v) => trim((string) $v), $roomData['gallery'])))
+                        : [];
+                    $existingRoomImage = trim((string) ($roomData['existing_image'] ?? ''));
+
+                    $room = [
+                        'name' => $roomData['name'] ?? 'Deluxe Room',
+                        'price' => (isset($roomData['price']) && $roomData['price'] !== '') ? (float) $roomData['price'] : (float) ($validated['price'] ?? 0),
+                        'capacity' => !empty($roomData['capacity']) ? $roomData['capacity'] : '2 Adults',
+                        'description' => $roomData['description'] ?? 'Comfortable and spacious room with modern amenities.',
+                        'image' => $existingRoomImage !== '' ? $existingRoomImage : ($roomGallery[0] ?? null),
+                        'gallery' => $roomGallery,
+                    ];
+
+                    if (isset($roomFiles[$idx]) && $roomFiles[$idx]->isValid()) {
+                        $path = $roomFiles[$idx]->store('hotels/rooms', 'public');
+                        $uploadedRoomImg = asset('storage/' . $path);
+                        $room['image'] = $uploadedRoomImg;
+                        array_unshift($room['gallery'], $uploadedRoomImg);
+                        $room['gallery'] = array_values(array_unique($room['gallery']));
+                    } elseif (!empty($room['image']) && empty($room['gallery'])) {
+                        $room['gallery'] = [$room['image']];
+                    }
+
+                    $processedRooms[] = $room;
                 }
-
-                $processedRooms[] = $room;
             }
         }
         $validated['room_types'] = $processedRooms;

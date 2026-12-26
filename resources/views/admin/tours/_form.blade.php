@@ -483,6 +483,21 @@
 
                             <span class="h-4 w-px bg-slate-200 mx-0.5"></span>
 
+                            <button type="button" onmousedown="event.preventDefault()"
+                                onclick="indentDescriptionBlock(2)"
+                                title="Increase Indent (Tab)"
+                                class="w-7 h-7 rounded-md text-xs text-slate-600 hover:bg-slate-200/70 hover:text-slate-900 flex items-center justify-center transition cursor-pointer">
+                                <i class="fa-solid fa-indent"></i>
+                            </button>
+                            <button type="button" onmousedown="event.preventDefault()"
+                                onclick="indentDescriptionBlock(-2)"
+                                title="Decrease Indent (Shift+Tab)"
+                                class="w-7 h-7 rounded-md text-xs text-slate-600 hover:bg-slate-200/70 hover:text-slate-900 flex items-center justify-center transition cursor-pointer">
+                                <i class="fa-solid fa-outdent"></i>
+                            </button>
+
+                            <span class="h-4 w-px bg-slate-200 mx-0.5"></span>
+
                             <button type="button" onmousedown="event.preventDefault()" onclick="insertEditorLink()"
                                 title="Insert Link"
                                 class="w-7 h-7 rounded-md text-xs text-slate-600 hover:bg-slate-200/70 hover:text-slate-900 flex items-center justify-center transition cursor-pointer">
@@ -508,7 +523,7 @@
                         {{-- Contenteditable Area --}}
                         <div class="relative">
                             <div id="description-editor" contenteditable="true" role="textbox" aria-multiline="true"
-                                class="min-h-[180px] max-h-[380px] overflow-y-auto px-3.5 py-3 text-xs text-slate-700 leading-relaxed outline-none [&_h2]:text-base [&_h2]:font-bold [&_h2]:text-slate-900 [&_h2]:mb-2 [&_h3]:text-sm [&_h3]:font-bold [&_h3]:text-slate-800 [&_h3]:mb-1.5 [&_p]:mb-2 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:mb-2 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:mb-2 [&_a]:text-primary [&_a]:underline">
+                                class="min-h-[180px] max-h-[380px] overflow-y-auto px-3.5 py-3 text-xs text-slate-700 leading-relaxed outline-none [&_h2]:text-base [&_h2]:font-bold [&_h2]:text-slate-900 [&_h2]:mb-2 [&_h3]:text-sm [&_h3]:font-bold [&_h3]:text-slate-800 [&_h3]:mb-1.5 [&_p]:mb-2 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:mb-2 [&_ul_ul]:list-[circle] [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:mb-2 [&_ol_ol]:list-[lower-alpha] [&_blockquote]:border-l-2 [&_blockquote]:border-primary/40 [&_blockquote]:pl-4 [&_blockquote]:my-2 [&_a]:text-primary [&_a]:underline">
                             </div>
                             <span id="description-placeholder"
                                 class="pointer-events-none absolute top-3 left-3.5 text-xs text-slate-400">
@@ -2471,36 +2486,131 @@
         }
 
         // Rich Text Editor helpers
+        function sanitizeIndentStyleAttr(styleValue) {
+            const allowedProps = [];
+            String(styleValue || '').split(';').forEach(function(rule) {
+                const colonIdx = rule.indexOf(':');
+                if (colonIdx === -1) return;
+                const prop = rule.slice(0, colonIdx).trim().toLowerCase();
+                const val = rule.slice(colonIdx + 1).trim();
+                if ((prop === 'margin-left' || prop === 'padding-left' || prop === 'text-indent') &&
+                    /^-?\d+(?:\.\d+)?(?:px|rem|em|pt|%)$/i.test(val)) {
+                    allowedProps.push(`${prop}: ${val}`);
+                }
+            });
+            return allowedProps.join('; ');
+        }
+
+        function adjustRichBlockIndent(editorEl, deltaRem, syncCallback) {
+            if (!editorEl) return;
+            editorEl.focus();
+
+            const sel = window.getSelection();
+            if (!sel || sel.rangeCount === 0) return;
+
+            let node = sel.anchorNode;
+            if (!node || !editorEl.contains(node)) return;
+            if (node.nodeType === Node.TEXT_NODE) {
+                node = node.parentElement;
+            }
+
+            const listItem = node?.closest?.('li');
+            if (listItem && editorEl.contains(listItem)) {
+                document.execCommand(deltaRem > 0 ? 'indent' : 'outdent', false, null);
+                if (typeof syncCallback === 'function') syncCallback();
+                return;
+            }
+
+            let block = node?.closest?.('p, h2, h3, h4, blockquote, div');
+            if (!block || block === editorEl || !editorEl.contains(block)) {
+                document.execCommand('formatBlock', false, 'P');
+                const updatedSel = window.getSelection();
+                let updatedNode = updatedSel?.anchorNode;
+                if (updatedNode && updatedNode.nodeType === Node.TEXT_NODE) {
+                    updatedNode = updatedNode.parentElement;
+                }
+                block = updatedNode?.closest?.('p, h2, h3, h4, blockquote, div');
+            }
+
+            if (block && block !== editorEl && editorEl.contains(block)) {
+                if (block.tagName === 'DIV') {
+                    const p = document.createElement('p');
+                    while (block.firstChild) p.appendChild(block.firstChild);
+                    if (block.style.marginLeft) p.style.marginLeft = block.style.marginLeft;
+                    block.replaceWith(p);
+                    block = p;
+                }
+                const currentRaw = block.style.marginLeft || '';
+                let currentRem = 0;
+                if (currentRaw.endsWith('rem')) {
+                    currentRem = parseFloat(currentRaw) || 0;
+                } else if (currentRaw.endsWith('px')) {
+                    currentRem = (parseFloat(currentRaw) || 0) / 16;
+                } else if (currentRaw.endsWith('em')) {
+                    currentRem = parseFloat(currentRaw) || 0;
+                } else if (currentRaw.endsWith('pt')) {
+                    currentRem = ((parseFloat(currentRaw) || 0) * 1.3333) / 16;
+                }
+                const nextRem = Math.max(0, Math.min(12, Math.round((currentRem + deltaRem) * 10) / 10));
+                block.style.marginLeft = nextRem > 0 ? `${nextRem}rem` : '';
+                if (!block.getAttribute('style')) {
+                    block.removeAttribute('style');
+                }
+            }
+
+            if (typeof syncCallback === 'function') syncCallback();
+        }
+        window.sanitizeIndentStyleAttr = sanitizeIndentStyleAttr;
+        window.adjustRichBlockIndent = adjustRichBlockIndent;
+
         function sanitizeEditorHtml(html) {
             const template = document.createElement('template');
             template.innerHTML = html || '';
             const allowedTags = new Set(['P', 'BR', 'B', 'STRONG', 'I', 'EM', 'U', 'UL', 'OL', 'LI', 'H2', 'H3', 'H4', 'A',
                 'BLOCKQUOTE'
             ]);
+            const indentableTags = new Set(['P', 'H2', 'H3', 'H4', 'BLOCKQUOTE', 'UL', 'OL', 'LI']);
 
             function cleanNode(node) {
                 Array.from(node.childNodes).forEach(function(child) {
                     if (child.nodeType === Node.ELEMENT_NODE) {
-                        if (!allowedTags.has(child.tagName)) {
-                            const textNode = document.createTextNode(child.textContent || '');
-                            child.replaceWith(textNode);
+                        let target = child;
+                        if (target.tagName === 'DIV') {
+                            const p = document.createElement('p');
+                            const safeStyle = sanitizeIndentStyleAttr(target.getAttribute('style'));
+                            if (safeStyle) p.setAttribute('style', safeStyle);
+                            while (target.firstChild) p.appendChild(target.firstChild);
+                            target.replaceWith(p);
+                            target = p;
+                        }
+
+                        if (!allowedTags.has(target.tagName)) {
+                            const textNode = document.createTextNode(target.textContent || '');
+                            target.replaceWith(textNode);
                         } else {
-                            Array.from(child.attributes).forEach(function(attr) {
+                            Array.from(target.attributes).forEach(function(attr) {
                                 const name = attr.name.toLowerCase();
-                                if (child.tagName === 'A' && name === 'href') {
+                                if (target.tagName === 'A' && name === 'href') {
                                     const val = attr.value.trim();
                                     if (!/^https?:\/\//i.test(val) && !val.startsWith('/')) {
-                                        child.removeAttribute(attr.name);
+                                        target.removeAttribute(attr.name);
                                     } else {
-                                        child.setAttribute('target', '_blank');
-                                        child.setAttribute('rel', 'noopener noreferrer');
+                                        target.setAttribute('target', '_blank');
+                                        target.setAttribute('rel', 'noopener noreferrer');
                                     }
-                                } else if (!(child.tagName === 'A' && (name === 'target' || name ===
+                                } else if (name === 'style' && indentableTags.has(target.tagName)) {
+                                    const safeStyle = sanitizeIndentStyleAttr(attr.value);
+                                    if (safeStyle) {
+                                        target.setAttribute('style', safeStyle);
+                                    } else {
+                                        target.removeAttribute(attr.name);
+                                    }
+                                } else if (!(target.tagName === 'A' && (name === 'target' || name ===
                                         'rel'))) {
-                                    child.removeAttribute(attr.name);
+                                    target.removeAttribute(attr.name);
                                 }
                             });
-                            cleanNode(child);
+                            cleanNode(target);
                         }
                     }
                 });
@@ -2549,6 +2659,11 @@
             syncDescriptionFromEditor();
         }
 
+        function indentDescriptionBlock(deltaRem) {
+            const editor = document.getElementById('description-editor');
+            adjustRichBlockIndent(editor, deltaRem, syncDescriptionFromEditor);
+        }
+
         function applyEditorHeading(tag) {
             if (!tag) return;
             execDescCmd('formatBlock', tag);
@@ -2577,6 +2692,12 @@
             }
 
             editor.addEventListener('input', syncDescriptionFromEditor);
+            editor.addEventListener('keydown', function(e) {
+                if (e.key === 'Tab') {
+                    e.preventDefault();
+                    indentDescriptionBlock(e.shiftKey ? -2 : 2);
+                }
+            });
             editor.addEventListener('keyup', updateToolbarStates);
             editor.addEventListener('mouseup', updateToolbarStates);
             editor.addEventListener('blur', syncDescriptionFromEditor);
@@ -2742,9 +2863,12 @@
                 const ul = document.createElement('ul');
                 if (existingItems.length > 0) {
                     existingItems.forEach(function(itemHtml) {
+                        let healed = String(itemHtml || '');
+                        while (/&amp;amp;/i.test(healed)) {
+                            healed = healed.replace(/&amp;amp;/gi, '&amp;');
+                        }
                         const li = document.createElement('li');
-                        li.innerHTML = /<[a-z][\s\S]*>/i.test(itemHtml) ? sanitizeInlineHtml(itemHtml) :
-                            escapeHtml(itemHtml);
+                        li.innerHTML = sanitizeInlineHtml(healed);
                         ul.appendChild(li);
                     });
                 } else {

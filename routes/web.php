@@ -137,6 +137,7 @@ Route::prefix($adminPath)->middleware([AdminMiddleware::class])->name('admin.')-
     Route::delete('/hotels/bookings/{id}', [\App\Http\Controllers\Admin\AdminModuleBookingController::class, 'destroy'])->defaults('module', 'hotels')->name('hotel-bookings.destroy');
     Route::patch('/hotels/leads/{id}/status', [\App\Http\Controllers\Admin\AdminModuleBookingController::class, 'updateInquiryStatus'])->defaults('module', 'hotels')->name('hotel-leads.status');
     Route::delete('/hotels/leads/{id}', [\App\Http\Controllers\Admin\AdminModuleBookingController::class, 'destroyInquiry'])->defaults('module', 'hotels')->name('hotel-leads.destroy');
+    Route::get('/hotels/rooms', [\App\Http\Controllers\Admin\AdminMasterDataController::class, 'index'])->defaults('moduleScope', 'hotel_rooms')->name('hotels.rooms');
     Route::get('/hotels/master-db', [\App\Http\Controllers\Admin\AdminMasterDataController::class, 'index'])->defaults('moduleScope', 'hotels')->name('hotels.master-db');
     Route::get('/hotels/settings', [\App\Http\Controllers\Admin\AdminSettingController::class, 'moduleSettings'])->defaults('module', 'hotels')->name('hotels.settings');
     Route::post('/hotels/settings', [\App\Http\Controllers\Admin\AdminSettingController::class, 'updateModuleSettings'])->defaults('module', 'hotels')->name('hotels.settings.update');

@@ -61,8 +61,9 @@ class BookingCalculator
 
         $roomRate = $basePrice;
         $customRoomMatched = false;
-        if ($roomType && is_array($hotel->room_types)) {
-            foreach ($hotel->room_types as $rt) {
+        $resolvedRoomTypes = \App\Models\MasterDataItem::resolveHotelRooms(is_array($hotel->room_types) ? $hotel->room_types : []);
+        if ($roomType && !empty($resolvedRoomTypes)) {
+            foreach ($resolvedRoomTypes as $rt) {
                 $title = trim((string) ($rt['title'] ?? $rt['name'] ?? ''));
                 if ($title !== '' && strcasecmp($title, trim($roomType)) === 0 && isset($rt['price']) && $rt['price'] !== '') {
                     $roomRate = (float) $rt['price'];
@@ -96,6 +97,7 @@ class BookingCalculator
 
         $usePersonMode = $priceType === 'by_person' && !$customRoomMatched;
         $subtotal = 0.0;
+        $nightSubtotals = [];
         $unavailable = false;
 
         for ($n = 0; $n < $nights; $n++) {
@@ -113,13 +115,16 @@ class BookingCalculator
             $infantOverride = isset($entry['infant_price']) && $entry['infant_price'] !== '' ? (float) $entry['infant_price'] : null;
 
             if ($usePersonMode) {
-                $subtotal += ($adults * ($adultOverride ?? $defAdult))
+                $nightSub = ($adults * ($adultOverride ?? $defAdult))
                     + ($children25 * ($c25Override ?? $defC25))
                     + ($children611 * ($c611Override ?? $defC611))
                     + ($infants * ($infantOverride ?? $defInfant));
             } else {
-                $subtotal += ($adultOverride ?? $defaultRate) * max(1, $rooms);
+                $nightSub = ($adultOverride ?? $defaultRate) * max(1, $rooms);
             }
+
+            $subtotal += $nightSub;
+            $nightSubtotals[] = $nightSub;
         }
 
         $settings = SiteSetting::getModuleSettings('hotels');
@@ -129,8 +134,19 @@ class BookingCalculator
         $discountInfo = self::calculateAdultDiscount($subtotal, $adults, $firstNightEntry, $pricing);
         $subtotalAfterDiscount = max(0.0, round($subtotal - $discountInfo['amount'], 2));
 
-        $taxPercent = max(0.0, (float) ($settings['tax_percent'] ?? 18));
-        $taxAmount = round($subtotalAfterDiscount * ($taxPercent / 100), 2);
+        $discountRatio = $subtotal > 0 ? ($subtotalAfterDiscount / $subtotal) : 1.0;
+        $taxAmount = 0.0;
+        $roomDivisor = max(1, $rooms);
+        foreach ($nightSubtotals as $nightSub) {
+            $discountedNightSub = $nightSub * $discountRatio;
+            $nightRoomTariff = $discountedNightSub / $roomDivisor;
+            $nightTaxPercent = SiteSetting::resolveHotelTaxPercent($nightRoomTariff, $settings);
+            $taxAmount += $discountedNightSub * ($nightTaxPercent / 100);
+        }
+        $taxAmount = round($taxAmount, 2);
+        $taxPercent = $subtotalAfterDiscount > 0
+            ? round(($taxAmount / $subtotalAfterDiscount) * 100, 2)
+            : SiteSetting::resolveHotelTaxPercent($usePersonMode ? $defAdult : $defaultRate, $settings);
         $totalAmount = round($subtotalAfterDiscount + $taxAmount, 2);
 
         return [

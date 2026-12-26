@@ -143,6 +143,11 @@
                             <i class="fa-solid fa-list-check text-[11px] w-3.5 text-center"></i>
                             <span>Manage</span>
                         </a>
+                        <a href="{{ route('admin.hotels.rooms') }}"
+                           class="flex items-center gap-2 px-2.5 py-1.5 rounded-md text-[11px] font-medium transition {{ $route === 'admin.hotels.rooms' ? 'bg-slate-800 text-white font-semibold' : 'text-slate-300 hover:text-white hover:bg-slate-800/80' }}">
+                            <i class="fa-solid fa-door-open text-[11px] w-3.5 text-center"></i>
+                            <span>Rooms</span>
+                        </a>
                         <a href="{{ route('admin.hotels.master-db') }}"
                            class="flex items-center gap-2 px-2.5 py-1.5 rounded-md text-[11px] font-medium transition {{ $route === 'admin.hotels.master-db' ? 'bg-slate-800 text-white font-semibold' : 'text-slate-300 hover:text-white hover:bg-slate-800/80' }}">
                             <i class="fa-solid fa-database text-[11px] w-3.5 text-center"></i>

@@ -142,7 +142,7 @@
                         <div class="relative">
                             <button id="profile-dropdown-btn" class="flex items-center gap-2 px-3.5 py-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-800 text-[13px] font-semibold transition cursor-pointer">
                                 <i class="fa-solid fa-circle-user text-base text-[#0A4C95]"></i>
-                                <span>{{ explode(' ', trim(Auth::user()->name))[0] }}</span>
+                                <span>Hey {{ explode(' ', trim(Auth::user()->name))[0] }}</span>
                                 <i id="profile-dropdown-arrow" class="fa-solid fa-chevron-down text-[10px] transition-transform duration-200"></i>
                             </button>
                             <div id="profile-dropdown-menu" class="invisible absolute top-full right-0 mt-2 w-44 opacity-0 translate-y-2 transition-all duration-200 z-50">

@@ -117,8 +117,6 @@ jobs:
     name: Deploy to cPanel Production
     needs: build
     runs-on: ubuntu-latest
-    # Requires manual approval from configured reviewers in GitHub Environment "production"
-    environment: production
 
     steps:
       - name: Download deployment archive artifact

@@ -35,11 +35,14 @@ class HotelController extends Controller
         }
 
         // Optional price ranges
+        $isAgent = \App\Models\User::currentUserIsAgent($request->user());
+        $priceExpr = $isAgent ? 'COALESCE(NULLIF(agent_price, 0), price)' : 'price';
+
         if ($request->filled('min_price') && $request->input('min_price') > 0) {
-            $query->where('price', '>=', $request->input('min_price'));
+            $query->whereRaw("{$priceExpr} >= ?", [(float) $request->input('min_price')]);
         }
         if ($request->filled('max_price') && $request->input('max_price') > 0) {
-            $query->where('price', '<=', $request->input('max_price'));
+            $query->whereRaw("{$priceExpr} <= ?", [(float) $request->input('max_price')]);
         }
 
         // Sorting logic
@@ -49,10 +52,10 @@ class HotelController extends Controller
                 $query->orderBy('created_at', 'desc');
                 break;
             case 'price_asc':
-                $query->orderBy('price', 'asc');
+                $query->orderByRaw("{$priceExpr} asc");
                 break;
             case 'price_desc':
-                $query->orderBy('price', 'desc');
+                $query->orderByRaw("{$priceExpr} desc");
                 break;
             case 'name_asc':
                 $query->orderBy('name', 'asc');

@@ -110,6 +110,9 @@
                     <div>
                         <p class="text-[9px] text-slate-400 font-semibold uppercase tracking-wider">Price / Person</p>
                         <p class="text-xs font-extrabold text-slate-800">₹{{ number_format($activity->price, 2) }}</p>
+                        @if($activity->agent_price !== null && (float) $activity->agent_price > 0)
+                            <p class="text-[10px] font-bold text-amber-700">Agent: ₹{{ number_format($activity->agent_price, 2) }}</p>
+                        @endif
                     </div>
                     
                     <!-- Actions -->

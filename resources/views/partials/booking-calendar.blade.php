@@ -65,6 +65,7 @@
 <script>
     (function () {
         const bcalModule = @json($calModule);
+        const bcalIsAgent = @json(\App\Models\User::currentUserIsAgent());
         const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
         function formatCompactInr(amount) {
@@ -101,11 +102,13 @@
         let calMonth = initDate.getMonth();
         let hotelSelectStep = 'checkin'; // 'checkin' | 'checkout'
 
-        const priceFieldKeys = ['discount_adult_price', 'adult_price', 'child_6_11_price', 'child_2_5_price', 'infant_price', 'child_price'];
+        const normalPriceFieldKeys = ['discount_adult_price', 'adult_price', 'child_6_11_price', 'child_2_5_price', 'infant_price', 'child_price'];
+        const agentPriceFieldKeys = ['agent_discount_adult_price', 'agent_adult_price', 'agent_child_6_11_price', 'agent_child_2_5_price', 'agent_infant_price'];
 
         function getEntryDisplayPrice(entry) {
             if (!entry || typeof entry !== 'object') return null;
-            for (const key of priceFieldKeys) {
+            const keys = bcalIsAgent ? agentPriceFieldKeys.concat(normalPriceFieldKeys) : normalPriceFieldKeys;
+            for (const key of keys) {
                 const raw = entry[key];
                 if (raw !== null && raw !== undefined && raw !== '' && !Number.isNaN(parseFloat(raw))) {
                     const num = parseFloat(raw);

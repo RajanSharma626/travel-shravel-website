@@ -23,6 +23,7 @@ class Hotel extends Model
         'state',
         'country',
         'price',
+        'agent_price',
         'pricing_settings',
         'primary_image',
         'images',
@@ -235,6 +236,7 @@ class Hotel extends Model
             'faqs' => 'array',
             'availability' => 'array',
             'price' => 'decimal:2',
+            'agent_price' => 'decimal:2',
             'pricing_settings' => 'array',
         ];
     }

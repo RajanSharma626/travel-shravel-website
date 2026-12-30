@@ -52,4 +52,22 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+
+    /**
+     * Determine whether this user has an agent / partner account.
+     */
+    public function isAgent(): bool
+    {
+        return in_array(strtolower((string) $this->user_type), ['partner', 'agent'], true);
+    }
+
+    /**
+     * Determine whether the given (or currently authenticated) user is an agent / partner.
+     */
+    public static function currentUserIsAgent(?\Illuminate\Contracts\Auth\Authenticatable $user = null): bool
+    {
+        $resolved = $user ?? auth()->user();
+
+        return $resolved instanceof self && $resolved->isAgent();
+    }
 }

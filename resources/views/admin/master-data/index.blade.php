@@ -133,6 +133,7 @@
                                         $destCountry = $itemMeta['country'] ?? $item->code ?? '';
                                         $destLocations = is_array($itemMeta['locations'] ?? null) ? $itemMeta['locations'] : [];
                                         $roomPrice = isset($itemMeta['price']) && $itemMeta['price'] !== '' ? (float) $itemMeta['price'] : null;
+                                        $roomAgentPrice = isset($itemMeta['agent_price']) && $itemMeta['agent_price'] !== '' ? (float) $itemMeta['agent_price'] : null;
                                         $roomCapacity = trim((string) ($itemMeta['capacity'] ?? $item->code ?? ''));
                                         $roomDesc = trim((string) ($itemMeta['description'] ?? ''));
                                         $roomGallery = is_array($itemMeta['gallery'] ?? null) ? array_values(array_filter($itemMeta['gallery'])) : [];
@@ -172,6 +173,11 @@
                                         @elseif ($catKey === 'room_types')
                                             <td class="py-3 px-4 font-semibold text-slate-700 whitespace-nowrap">
                                                 {{ $roomPrice !== null ? '₹' . number_format($roomPrice, fmod($roomPrice, 1) === 0.0 ? 0 : 2) : '—' }}
+                                                @if ($roomAgentPrice !== null && $roomAgentPrice > 0)
+                                                    <span class="block text-[10px] font-semibold text-amber-700 mt-0.5">
+                                                        Agent: ₹{{ number_format($roomAgentPrice, fmod($roomAgentPrice, 1) === 0.0 ? 0 : 2) }}
+                                                    </span>
+                                                @endif
                                             </td>
                                             <td class="py-3 px-4 text-slate-600 whitespace-nowrap">{{ $roomCapacity !== '' ? $roomCapacity : '—' }}</td>
                                             <td class="py-3 px-4 text-slate-500 max-w-xs">
@@ -305,13 +311,18 @@
                 <p class="text-[11px] text-slate-500 mt-1.5">Type location names and press Comma or Enter to create tags</p>
             </div>
 
-            {{-- Room Types: Price, Capacity, Description, Gallery --}}
+            {{-- Room Types: Price, Agent Price, Capacity, Description, Gallery --}}
             <div id="master-modal-room-fields-wrap" class="hidden space-y-4">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                     <div>
                         <label for="master-modal-room-price" class="block text-xs font-semibold text-slate-700 mb-1.5">Price / Night (₹)</label>
                         <input type="number" step="0.01" min="0" name="price" id="master-modal-room-price" placeholder="e.g. 4500"
                             class="w-full px-3.5 py-2.5 border border-slate-200 rounded-lg text-xs outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition">
+                    </div>
+                    <div>
+                        <label for="master-modal-room-agent-price" class="block text-xs font-semibold text-amber-800 mb-1.5">Agent Price / Night (₹)</label>
+                        <input type="number" step="0.01" min="0" name="agent_price" id="master-modal-room-agent-price" placeholder="Optional (same as normal)"
+                            class="w-full px-3.5 py-2.5 border border-amber-200 bg-amber-50/30 rounded-lg text-xs outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent transition">
                     </div>
                     <div>
                         <label for="master-modal-room-capacity" class="block text-xs font-semibold text-slate-700 mb-1.5">Capacity</label>
@@ -791,6 +802,7 @@
         const nameInput = document.getElementById('master-modal-name-input');
         const citySelect = document.getElementById('master-modal-city-select');
         const roomPriceInput = document.getElementById('master-modal-room-price');
+        const roomAgentPriceInput = document.getElementById('master-modal-room-agent-price');
         const roomCapInput = document.getElementById('master-modal-room-capacity');
         const roomDescInput = document.getElementById('master-modal-room-description');
 
@@ -817,6 +829,7 @@
         const codeInput = document.getElementById('master-modal-code');
         if (codeInput) codeInput.disabled = isDest || isRoomType;
         if (roomPriceInput) roomPriceInput.disabled = !isRoomType;
+        if (roomAgentPriceInput) roomAgentPriceInput.disabled = !isRoomType;
         if (roomCapInput) roomCapInput.disabled = !isRoomType;
         if (roomDescInput) roomDescInput.disabled = !isRoomType;
 
@@ -958,6 +971,7 @@
         renderCityOptions('');
         document.getElementById('master-modal-code').value = '';
         document.getElementById('master-modal-room-price').value = '';
+        document.getElementById('master-modal-room-agent-price').value = '';
         document.getElementById('master-modal-room-capacity').value = '2 Adults';
         setRoomDescriptionEditorContent('');
         roomTypeExistingGallery = [];
@@ -994,6 +1008,7 @@
 
         const metaObj = itemMeta && typeof itemMeta === 'object' ? itemMeta : {};
         document.getElementById('master-modal-room-price').value = metaObj.price !== undefined && metaObj.price !== null ? metaObj.price : '';
+        document.getElementById('master-modal-room-agent-price').value = metaObj.agent_price !== undefined && metaObj.agent_price !== null ? metaObj.agent_price : '';
         document.getElementById('master-modal-room-capacity').value = metaObj.capacity || code || '';
         setRoomDescriptionEditorContent(metaObj.description || '');
         roomTypeExistingGallery = Array.isArray(metaObj.gallery) ? metaObj.gallery.filter(Boolean) : [];

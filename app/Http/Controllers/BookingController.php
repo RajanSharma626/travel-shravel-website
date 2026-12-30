@@ -129,7 +129,8 @@ class BookingController extends Controller
             (int) ($validated['children_2_5'] ?? 0),
             (int) ($validated['children_6_11'] ?? 0),
             (int) ($validated['infants'] ?? 0),
-            $validated['room_type'] ?? null
+            $validated['room_type'] ?? null,
+            \App\Models\User::currentUserIsAgent($request->user())
         );
 
         if (!$pricing['available']) {
@@ -274,7 +275,8 @@ class BookingController extends Controller
             (int) ($validated['children_2_5'] ?? 0),
             (int) ($validated['children_6_11'] ?? 0),
             (int) ($validated['infants'] ?? 0),
-            $selectedPackageName
+            $selectedPackageName,
+            \App\Models\User::currentUserIsAgent($request->user())
         );
 
         if (!$pricing['available']) {

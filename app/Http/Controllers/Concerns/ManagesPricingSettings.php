@@ -100,12 +100,16 @@ trait ManagesPricingSettings
     }
 
     /**
-     * Derive the stored base price from the first available adult price in the calendar availability map.
+     * Scan open calendar availability entries (upcoming dates first) for the first positive price matching $priceKeys.
      */
-    protected function deriveBasePriceFromAvailability(array $availability, $existingPrice = 0, $explicitPrice = null): float
+    private function scanAvailabilityPrice(array $availability, array $priceKeys): ?float
     {
-        $resolveEffective = static function (array $entry): ?float {
-            foreach (['discount_adult_price', 'adult_price'] as $key) {
+        if (empty($availability)) {
+            return null;
+        }
+
+        $resolveEffective = static function (array $entry) use ($priceKeys): ?float {
+            foreach ($priceKeys as $key) {
                 $val = $entry[$key] ?? null;
                 if ($val !== null && $val !== '' && is_numeric($val) && (float) $val > 0) {
                     return (float) $val;
@@ -114,35 +118,46 @@ trait ManagesPricingSettings
             return null;
         };
 
-        if (!empty($availability)) {
-            ksort($availability);
-            $today = date('Y-m-d');
+        ksort($availability);
+        $today = date('Y-m-d');
 
-            foreach ($availability as $dateKey => $entry) {
-                if (!is_string($dateKey) || $dateKey < $today || !is_array($entry)) {
-                    continue;
-                }
-                if (($entry['is_available'] ?? true) === false) {
-                    continue;
-                }
-                $effective = $resolveEffective($entry);
-                if ($effective !== null) {
-                    return $effective;
-                }
+        foreach ($availability as $dateKey => $entry) {
+            if (!is_string($dateKey) || $dateKey < $today || !is_array($entry)) {
+                continue;
             }
+            if (($entry['is_available'] ?? true) === false) {
+                continue;
+            }
+            $effective = $resolveEffective($entry);
+            if ($effective !== null) {
+                return $effective;
+            }
+        }
 
-            foreach ($availability as $entry) {
-                if (!is_array($entry)) {
-                    continue;
-                }
-                if (($entry['is_available'] ?? true) === false) {
-                    continue;
-                }
-                $effective = $resolveEffective($entry);
-                if ($effective !== null) {
-                    return $effective;
-                }
+        foreach ($availability as $entry) {
+            if (!is_array($entry)) {
+                continue;
             }
+            if (($entry['is_available'] ?? true) === false) {
+                continue;
+            }
+            $effective = $resolveEffective($entry);
+            if ($effective !== null) {
+                return $effective;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Derive the stored base price from the first available adult price in the calendar availability map.
+     */
+    protected function deriveBasePriceFromAvailability(array $availability, $existingPrice = 0, $explicitPrice = null): float
+    {
+        $found = $this->scanAvailabilityPrice($availability, ['discount_adult_price', 'adult_price']);
+        if ($found !== null) {
+            return $found;
         }
 
         if ($explicitPrice !== null && $explicitPrice !== '') {
@@ -150,5 +165,13 @@ trait ManagesPricingSettings
         }
 
         return (float) ($existingPrice ?? 0);
+    }
+
+    /**
+     * Derive the stored base agent price from the first available agent adult price in calendar availability.
+     */
+    protected function deriveAgentPriceFromAvailability(array $availability): ?float
+    {
+        return $this->scanAvailabilityPrice($availability, ['agent_discount_adult_price', 'agent_adult_price']);
     }
 }

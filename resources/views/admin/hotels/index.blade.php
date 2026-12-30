@@ -113,6 +113,9 @@
                     <div>
                         <p class="text-[9px] text-slate-400 font-semibold uppercase tracking-wider">Price / Night</p>
                         <p class="text-xs font-extrabold text-slate-800">₹{{ number_format($hotel->price, 2) }}</p>
+                        @if($hotel->agent_price !== null && (float) $hotel->agent_price > 0)
+                            <p class="text-[10px] font-bold text-amber-700">Agent: ₹{{ number_format($hotel->agent_price, 2) }}</p>
+                        @endif
                     </div>
                     
                     <!-- Actions -->

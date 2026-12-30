@@ -263,6 +263,7 @@
                             Available Rooms
                         </h2>
                         @php
+                            $isAgentUser = \App\Models\User::currentUserIsAgent();
                             $hotelDisplayPrice = (float) ($hotel->display_price ?? 0);
                             $resolvedRooms = !empty($hotel->room_types) && is_array($hotel->room_types)
                                 ? \App\Models\MasterDataItem::resolveHotelRooms($hotel->room_types)
@@ -278,9 +279,13 @@
                             @foreach($roomList as $index => $room)
                             @php
                                 $rName = is_array($room) ? ($room['name'] ?? 'Deluxe Room') : (string)$room;
-                                $rPrice = is_array($room) && isset($room['price']) && $room['price'] !== ''
+                                $rNormalPrice = is_array($room) && isset($room['price']) && $room['price'] !== ''
                                     ? (float)$room['price']
                                     : ($index === 0 ? $hotelDisplayPrice : round($hotelDisplayPrice * 1.35));
+                                $rAgentPrice = ($isAgentUser && is_array($room) && isset($room['agent_price']) && $room['agent_price'] !== '' && (float) $room['agent_price'] > 0)
+                                    ? (float)$room['agent_price']
+                                    : null;
+                                $rPrice = $rAgentPrice ?? $rNormalPrice;
                                 $rCapacity = is_array($room) && !empty($room['capacity'])
                                     ? $room['capacity']
                                     : '2 Guests';
@@ -445,7 +450,12 @@
                         <div class="bg-white rounded-xl border border-gray-100 overflow-hidden shadow-sm" id="booking-widget">
                             {{-- Price Header --}}
                             <div class="bg-navy p-6 text-white">
-                                <p class="text-[13px] opacity-80 mb-1">from <span class="text-2xl font-semibold ml-1" id="widget-rate-display">₹{{ number_format($hotelDisplayPrice, 2) }}</span> {{ $hotelPriceType === 'by_person' ? '/person /night' : '/night' }}</p>
+                                <div class="flex items-center justify-between gap-2">
+                                    <p class="text-[13px] opacity-80 mb-1">from <span class="text-2xl font-semibold ml-1" id="widget-rate-display">₹{{ number_format($hotelDisplayPrice, 2) }}</span> {{ $hotelPriceType === 'by_person' ? '/person /night' : '/night' }}</p>
+                                    @if ($isAgentUser)
+                                        <span class="px-2.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 text-[10px] font-bold uppercase tracking-wider shrink-0">Agent Rate</span>
+                                    @endif
+                                </div>
                                 <p class="text-xs text-slate-300" id="selected-room-indicator">{{ $hotelPriceType === 'by_person' ? 'Per-Person Pricing' : 'Standard Room Rate' }}</p>
                             </div>
 
@@ -893,6 +903,7 @@
 
         const hotelAvailabilityMap = @json($hotel->availability ?? []);
         const hotelPricingSettings = @json($hotel->pricing_settings ?? []);
+        const isAgentUser = @json($isAgentUser ?? false);
         const hotelTaxSlabs = @json($hotelTaxSlabs);
         const hotelFallbackTaxPercent = {{ $hotelFallbackTaxPercent }};
         const isByPersonHotelPricing = (hotelPricingSettings && hotelPricingSettings.price_type === 'by_person');
@@ -959,14 +970,32 @@
                 };
             }
 
-            const discountAdultOverride = entry.discount_adult_price !== null && entry.discount_adult_price !== undefined && entry.discount_adult_price !== '' && parseFloat(entry.discount_adult_price) > 0 ? parseFloat(entry.discount_adult_price) : null;
-            const regularAdultOverride = entry.adult_price !== null && entry.adult_price !== undefined && entry.adult_price !== '' && parseFloat(entry.adult_price) > 0 ? parseFloat(entry.adult_price) : null;
-            const adultOverride = discountAdultOverride !== null ? discountAdultOverride : regularAdultOverride;
-            const c25OverrideRaw = entry.child_2_5_price ?? entry.child_price ?? null;
-            const c25Override = c25OverrideRaw !== null && c25OverrideRaw !== undefined && c25OverrideRaw !== '' ? parseFloat(c25OverrideRaw) : null;
-            const c611Override = entry.child_6_11_price !== null && entry.child_6_11_price !== undefined && entry.child_6_11_price !== '' ? parseFloat(entry.child_6_11_price) : null;
-            const infantOverride = entry.infant_price !== null && entry.infant_price !== undefined && entry.infant_price !== '' ? parseFloat(entry.infant_price) : null;
-            const hasEnteredAmount = [discountAdultOverride, regularAdultOverride, c25Override, c611Override, infantOverride].some((v) => v !== null && v > 0);
+            const parseEntryNum = (val) => (val !== null && val !== undefined && val !== '' && !Number.isNaN(parseFloat(val))) ? parseFloat(val) : null;
+            const agentDiscountAdultOverride = isAgentUser ? parseEntryNum(entry.agent_discount_adult_price) : null;
+            const agentRegularAdultOverride = isAgentUser ? parseEntryNum(entry.agent_adult_price) : null;
+            const discountAdultOverride = parseEntryNum(entry.discount_adult_price);
+            const regularAdultOverride = parseEntryNum(entry.adult_price);
+            const adultOverride = (agentDiscountAdultOverride && agentDiscountAdultOverride > 0 ? agentDiscountAdultOverride : null)
+                ?? (agentRegularAdultOverride && agentRegularAdultOverride > 0 ? agentRegularAdultOverride : null)
+                ?? (discountAdultOverride && discountAdultOverride > 0 ? discountAdultOverride : null)
+                ?? (regularAdultOverride && regularAdultOverride > 0 ? regularAdultOverride : null);
+
+            const c25Normal = parseEntryNum(entry.child_2_5_price ?? entry.child_price ?? null);
+            const c25Agent = isAgentUser ? parseEntryNum(entry.agent_child_2_5_price) : null;
+            const c25Override = c25Agent !== null ? c25Agent : c25Normal;
+
+            const c611Normal = parseEntryNum(entry.child_6_11_price);
+            const c611Agent = isAgentUser ? parseEntryNum(entry.agent_child_6_11_price) : null;
+            const c611Override = c611Agent !== null ? c611Agent : c611Normal;
+
+            const infantNormal = parseEntryNum(entry.infant_price);
+            const infantAgent = isAgentUser ? parseEntryNum(entry.agent_infant_price) : null;
+            const infantOverride = infantAgent !== null ? infantAgent : infantNormal;
+
+            const hasEnteredAmount = [
+                discountAdultOverride, regularAdultOverride, c25Normal, c611Normal, infantNormal,
+                agentDiscountAdultOverride, agentRegularAdultOverride, c25Agent, c611Agent, infantAgent
+            ].some((v) => v !== null && v > 0);
 
             return {
                 available: entry.is_available !== false && hasEnteredAmount,

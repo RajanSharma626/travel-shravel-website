@@ -88,11 +88,15 @@ class MasterDataItem extends Model
                     $price = isset($meta['price']) && $meta['price'] !== '' && is_numeric($meta['price'])
                         ? round((float) $meta['price'], 2)
                         : null;
+                    $agentPrice = isset($meta['agent_price']) && $meta['agent_price'] !== '' && is_numeric($meta['agent_price'])
+                        ? round((float) $meta['agent_price'], 2)
+                        : null;
 
                     return [
                         'id' => $row->id,
                         'name' => trim((string) $row->name),
                         'price' => $price,
+                        'agent_price' => $agentPrice,
                         'capacity' => trim((string) ($meta['capacity'] ?? $row->code ?? '')),
                         'description' => trim((string) ($meta['description'] ?? '')),
                         'gallery' => $gallery,
@@ -136,6 +140,7 @@ class MasterDataItem extends Model
                     'room_type_id' => $live['id'],
                     'name' => $live['name'],
                     'price' => $live['price'],
+                    'agent_price' => $live['agent_price'],
                     'capacity' => $live['capacity'],
                     'description' => $live['description'],
                     'image' => $live['primary_image'] ?: null,
@@ -159,6 +164,7 @@ class MasterDataItem extends Model
                     'room_type_id' => $live['id'],
                     'name' => $live['name'],
                     'price' => $live['price'] !== null ? $live['price'] : (isset($room['price']) && $room['price'] !== '' ? (float) $room['price'] : null),
+                    'agent_price' => $live['agent_price'] !== null ? $live['agent_price'] : (isset($room['agent_price']) && $room['agent_price'] !== '' ? (float) $room['agent_price'] : null),
                     'capacity' => $live['capacity'] !== '' ? $live['capacity'] : trim((string) ($room['capacity'] ?? '2 Adults')),
                     'description' => $live['description'] !== '' ? $live['description'] : trim((string) ($room['description'] ?? '')),
                     'image' => $live['primary_image'] ?: ($room['image'] ?? null),

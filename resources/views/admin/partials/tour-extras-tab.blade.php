@@ -456,6 +456,53 @@
                                 </div>
                             </div>
                         </div>
+
+                        <div class="p-3 rounded-xl bg-amber-50/50 border border-amber-200/70 space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[11px] font-bold text-amber-900 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-handshake text-amber-600 text-[10px]"></i> Agent / Partner Prices (Optional)
+                                </span>
+                                <span class="text-[10px] text-amber-700/80">Leave blank to fall back to Normal extra prices</span>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                                <div>
+                                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Agent Adult Price</label>
+                                    <div class="relative">
+                                        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs font-semibold">₹</span>
+                                        <input type="number" step="0.01" min="0" name="extras[${idx}][agent_adult_price]"
+                                            value="${escapeExtraHtml(formatPriceInputValue(data.agent_adult_price))}" placeholder="Same as Normal"
+                                            class="w-full pl-7 pr-3 py-1.5 border border-amber-200 rounded-lg text-xs font-semibold outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent transition bg-white">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Agent C(6-11y) Price</label>
+                                    <div class="relative">
+                                        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs font-semibold">₹</span>
+                                        <input type="number" step="0.01" min="0" name="extras[${idx}][agent_child_6_11_price]"
+                                            value="${escapeExtraHtml(formatPriceInputValue(data.agent_child_6_11_price))}" placeholder="Same as Normal"
+                                            class="w-full pl-7 pr-3 py-1.5 border border-amber-200 rounded-lg text-xs font-semibold outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent transition bg-white">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Agent C(2-5y) Price</label>
+                                    <div class="relative">
+                                        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs font-semibold">₹</span>
+                                        <input type="number" step="0.01" min="0" name="extras[${idx}][agent_child_2_5_price]"
+                                            value="${escapeExtraHtml(formatPriceInputValue(data.agent_child_2_5_price))}" placeholder="Same as Normal"
+                                            class="w-full pl-7 pr-3 py-1.5 border border-amber-200 rounded-lg text-xs font-semibold outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent transition bg-white">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Agent Infant Price</label>
+                                    <div class="relative">
+                                        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs font-semibold">₹</span>
+                                        <input type="number" step="0.01" min="0" name="extras[${idx}][agent_infant_price]"
+                                            value="${escapeExtraHtml(formatPriceInputValue(data.agent_infant_price))}" placeholder="Same as Normal"
+                                            class="w-full pl-7 pr-3 py-1.5 border border-amber-200 rounded-lg text-xs font-semibold outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent transition bg-white">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>

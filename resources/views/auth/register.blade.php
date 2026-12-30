@@ -97,7 +97,7 @@
                             <div class="w-6 h-6 rounded-full border-2 border-gray-200 peer-checked:border-[#0A4C95] flex items-center justify-center transition-all group-hover:border-[#0A4C95]/50 peer-checked:[&>div]:scale-100">
                                 <div class="w-3 h-3 rounded-full bg-[#0A4C95] scale-0 transition-transform"></div>
                             </div>
-                            <span class="ml-3 text-sm font-semibold text-gray-500 peer-checked:text-navy transition-colors">Partner User</span>
+                            <span class="ml-3 text-sm font-semibold text-gray-500 peer-checked:text-navy transition-colors">Agent / Partner</span>
                         </label>
                     </div>
                 </div>

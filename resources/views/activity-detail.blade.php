@@ -241,6 +241,7 @@
                         
                         {{-- Premium Booking/Inquiry Widget --}}
                         @php
+                            $isAgentUser = \App\Models\User::currentUserIsAgent();
                             $activityFallbackPrice = (float) ($activity->display_price ?? 0);
                             $pricing = is_array($activity->pricing_settings ?? null) ? $activity->pricing_settings : [];
                             $priceType = ($pricing['price_type'] ?? 'by_person') === 'fixed' ? 'fixed' : 'by_person';
@@ -270,7 +271,12 @@
                         <div class="bg-white rounded-xl border border-gray-100 overflow-hidden" id="booking-widget">
                             {{-- Price Header --}}
                             <div class="bg-navy p-6 text-white">
-                                <p class="text-[13px] opacity-80 mb-1">{{ $priceType === 'fixed' ? 'fixed' : 'from' }} <span class="text-2xl font-semibold ml-1">₹{{ number_format($displayBasePrice, 2) }}</span></p>
+                                <div class="flex items-center justify-between gap-2">
+                                    <p class="text-[13px] opacity-80 mb-1">{{ $priceType === 'fixed' ? 'fixed' : 'from' }} <span class="text-2xl font-semibold ml-1">₹{{ number_format($displayBasePrice, 2) }}</span></p>
+                                    @if ($isAgentUser)
+                                        <span class="px-2.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 text-[10px] font-bold uppercase tracking-wider shrink-0">Agent Rate</span>
+                                    @endif
+                                </div>
                             </div>
 
                             @if ($showBook || $showInquiry)
@@ -738,8 +744,21 @@
 
         const activityPricingConfig = @json($clientPricingConfig ?? []);
         const activityAvailabilityMap = @json($activityAvailability ?? []);
+        const isActivityAgentUser = @json($isAgentUser ?? false);
         const activityFallbackPrice = {{ (float) $activityFallbackPrice }};
         let selectedActivityYmd = '';
+
+        function resolveActivityRoleRate(entry, agentKey, normalKey) {
+            if (!entry || typeof entry !== 'object') return null;
+            const parseNum = (raw) => (raw !== null && raw !== undefined && raw !== '' && !Number.isNaN(parseFloat(raw)))
+                ? parseFloat(raw)
+                : null;
+            if (isActivityAgentUser && agentKey) {
+                const ag = parseNum(entry[agentKey]);
+                if (ag !== null) return ag;
+            }
+            return parseNum(entry[normalKey]);
+        }
 
         function recalculateActivityEstimate() {
             const totalEl = document.getElementById('booking-estimated-total');
@@ -766,7 +785,10 @@
             let subtotal = 0;
             const resolveActivityAdultOverride = (entry) => {
                 if (!entry || typeof entry !== 'object') return null;
-                for (const key of ['discount_adult_price', 'adult_price']) {
+                const keys = isActivityAgentUser
+                    ? ['agent_discount_adult_price', 'agent_adult_price', 'discount_adult_price', 'adult_price']
+                    : ['discount_adult_price', 'adult_price'];
+                for (const key of keys) {
                     const raw = entry[key];
                     if (raw !== null && raw !== undefined && raw !== '' && parseFloat(raw) > 0) {
                         return parseFloat(raw);
@@ -780,9 +802,12 @@
             } else {
                 const adultOverride = resolveActivityAdultOverride(dayOverride);
                 const aRate = adultOverride !== null ? adultOverride : (parseFloat(activityPricingConfig.adult_price ?? activityFallbackPrice) || 0);
-                const c1Rate = parseFloat((dayOverride?.child_2_5_price ?? null) !== null ? dayOverride.child_2_5_price : (activityPricingConfig.child_2_5_price ?? 0)) || 0;
-                const c2Rate = parseFloat((dayOverride?.child_6_11_price ?? null) !== null ? dayOverride.child_6_11_price : (activityPricingConfig.child_6_11_price ?? 0)) || 0;
-                const iRate = parseFloat((dayOverride?.infant_price ?? null) !== null ? dayOverride.infant_price : (activityPricingConfig.infant_price ?? 0)) || 0;
+                const c1Override = resolveActivityRoleRate(dayOverride, 'agent_child_2_5_price', 'child_2_5_price');
+                const c2Override = resolveActivityRoleRate(dayOverride, 'agent_child_6_11_price', 'child_6_11_price');
+                const iOverride = resolveActivityRoleRate(dayOverride, 'agent_infant_price', 'infant_price');
+                const c1Rate = c1Override !== null ? c1Override : (parseFloat(activityPricingConfig.child_2_5_price ?? 0) || 0);
+                const c2Rate = c2Override !== null ? c2Override : (parseFloat(activityPricingConfig.child_6_11_price ?? 0) || 0);
+                const iRate = iOverride !== null ? iOverride : (parseFloat(activityPricingConfig.infant_price ?? 0) || 0);
                 subtotal = (adults * aRate) + (child2to5 * c1Rate) + (child6to11 * c2Rate) + (infants * iRate);
             }
 

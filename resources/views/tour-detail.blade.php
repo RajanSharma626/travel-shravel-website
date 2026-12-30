@@ -248,6 +248,16 @@
 
                     {{-- Tour Packages --}}
                     @php
+                        $isAgentUser = \App\Models\User::currentUserIsAgent();
+                        $resolveTierAmount = static function (array $row, string $normalKey, string $agentKey) use ($isAgentUser): ?string {
+                            if ($isAgentUser && isset($row[$agentKey]) && $row[$agentKey] !== '' && is_numeric($row[$agentKey])) {
+                                return (string) $row[$agentKey];
+                            }
+                            if (isset($row[$normalKey]) && $row[$normalKey] !== '' && is_numeric($row[$normalKey])) {
+                                return (string) $row[$normalKey];
+                            }
+                            return null;
+                        };
                         $tourPackagesList =
                             !empty($tour->packages) && is_array($tour->packages)
                                 ? array_values(array_filter($tour->packages, fn($p) => is_array($p)))
@@ -270,10 +280,10 @@
                                             '<p><br><b><strong><i><em><u><ul><ol><li><h2><h3><h4><a><blockquote>',
                                         );
                                         $pkgPriceRows = [
-                                            ['label' => 'Adult', 'val' => $pkg['adult_price'] ?? null],
-                                            ['label' => 'Child (6-11y)', 'val' => $pkg['child_6_11_price'] ?? null],
-                                            ['label' => 'Child (2-5y)', 'val' => $pkg['child_2_5_price'] ?? null],
-                                            ['label' => 'Infant', 'val' => $pkg['infant_price'] ?? null],
+                                            ['label' => 'Adult', 'val' => $resolveTierAmount($pkg, 'adult_price', 'agent_adult_price')],
+                                            ['label' => 'Child (6-11y)', 'val' => $resolveTierAmount($pkg, 'child_6_11_price', 'agent_child_6_11_price')],
+                                            ['label' => 'Child (2-5y)', 'val' => $resolveTierAmount($pkg, 'child_2_5_price', 'agent_child_2_5_price')],
+                                            ['label' => 'Infant', 'val' => $resolveTierAmount($pkg, 'infant_price', 'agent_infant_price')],
                                         ];
                                         $hasPkgPrices = collect($pkgPriceRows)->contains(
                                             fn($r) => $r['val'] !== null && $r['val'] !== '',
@@ -539,10 +549,10 @@
                                             '<p><br><b><strong><i><em><u><ul><ol><li><h2><h3><h4><a><blockquote>',
                                         );
                                         $extraPriceRows = [
-                                            ['label' => 'Adult', 'val' => $extra['adult_price'] ?? null],
-                                            ['label' => 'Child (6-11y)', 'val' => $extra['child_6_11_price'] ?? null],
-                                            ['label' => 'Child (2-5y)', 'val' => $extra['child_2_5_price'] ?? null],
-                                            ['label' => 'Infant', 'val' => $extra['infant_price'] ?? null],
+                                            ['label' => 'Adult', 'val' => $resolveTierAmount($extra, 'adult_price', 'agent_adult_price')],
+                                            ['label' => 'Child (6-11y)', 'val' => $resolveTierAmount($extra, 'child_6_11_price', 'agent_child_6_11_price')],
+                                            ['label' => 'Child (2-5y)', 'val' => $resolveTierAmount($extra, 'child_2_5_price', 'agent_child_2_5_price')],
+                                            ['label' => 'Infant', 'val' => $resolveTierAmount($extra, 'infant_price', 'agent_infant_price')],
                                         ];
                                         $hasExtraPrices = collect($extraPriceRows)->contains(
                                             fn($p) => $p['val'] !== null && $p['val'] !== '',
@@ -649,21 +659,24 @@
                             ];
                             $showBook = (bool) ($tour->enable_booking ?? true);
                             $showInquiry = (bool) ($tour->enable_inquiry ?? true);
-                            $firstPkgAdult =
-                                !empty($tourPackagesList[0]['adult_price']) ||
-                                (isset($tourPackagesList[0]['adult_price']) &&
-                                    $tourPackagesList[0]['adult_price'] !== '')
-                                    ? (float) $tourPackagesList[0]['adult_price']
-                                    : null;
+                            $firstPkgAdultStr = !empty($tourPackagesList[0])
+                                ? $resolveTierAmount($tourPackagesList[0], 'adult_price', 'agent_adult_price')
+                                : null;
+                            $firstPkgAdult = $firstPkgAdultStr !== null ? (float) $firstPkgAdultStr : null;
                             $headerPriceValue = $firstPkgAdult ?? $displayBasePrice;
                         @endphp
                         <div class="bg-white rounded-xl border border-gray-100 overflow-hidden" id="booking-widget">
                             {{-- Price Header --}}
                             <div class="bg-navy p-6 text-white">
-                                <p class="text-[13px] opacity-80">{{ $priceType === 'fixed' ? 'fixed' : 'from' }} <span
-                                        id="booking-header-price"
-                                        class="text-2xl font-semibold ml-1">₹{{ number_format($headerPriceValue, 2) }}</span>
-                                </p>
+                                <div class="flex items-center justify-between gap-2">
+                                    <p class="text-[13px] opacity-80">{{ $priceType === 'fixed' ? 'fixed' : 'from' }} <span
+                                            id="booking-header-price"
+                                            class="text-2xl font-semibold ml-1">₹{{ number_format($headerPriceValue, 2) }}</span>
+                                    </p>
+                                    @if ($isAgentUser)
+                                        <span class="px-2.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 text-[10px] font-bold uppercase tracking-wider shrink-0">Agent Rate</span>
+                                    @endif
+                                </div>
                             </div>
 
                             @if ($showBook || $showInquiry)
@@ -696,10 +709,10 @@
                                                             trim((string) ($pkg['name'] ?? '')) ?:
                                                             'Package ' . ($pIdx + 1);
                                                         $optHotel = trim((string) ($pkg['hotel_category'] ?? ''));
-                                                        $optPrice =
-                                                            isset($pkg['adult_price']) && $pkg['adult_price'] !== ''
-                                                                ? ' · ₹' . number_format((float) $pkg['adult_price'], 0)
-                                                                : '';
+                                                        $optPriceRaw = $resolveTierAmount($pkg, 'adult_price', 'agent_adult_price');
+                                                        $optPrice = $optPriceRaw !== null
+                                                            ? ' · ₹' . number_format((float) $optPriceRaw, 0)
+                                                            : '';
                                                     @endphp
                                                     <option value="{{ $pIdx }}"
                                                         {{ $pIdx === 0 ? 'selected' : '' }}>
@@ -1338,9 +1351,24 @@
         const tourPricingConfig = @json($clientPricingConfig ?? []);
         const tourPackagesConfig = @json($tourPackagesList ?? []);
         const tourAvailabilityMap = @json($tourAvailability ?? []);
+        const isTourAgentUser = @json($isAgentUser ?? false);
         const tourFallbackPrice = {{ (float) $tourFallbackPrice }};
         let selectedTourYmd = @json($minBookingDateYmd ?? '');
         let activeTourPackageIndex = Array.isArray(tourPackagesConfig) && tourPackagesConfig.length > 0 ? 0 : -1;
+
+        function resolveTourRoleRate(obj, agentKey, normalKey, legacyKey = null) {
+            if (!obj || typeof obj !== 'object') return null;
+            const parseNum = (raw) => (raw !== null && raw !== undefined && raw !== '' && !Number.isNaN(parseFloat(raw)))
+                ? parseFloat(raw)
+                : null;
+            if (isTourAgentUser && agentKey) {
+                const ag = parseNum(obj[agentKey]);
+                if (ag !== null) return ag;
+            }
+            const nm = parseNum(obj[normalKey]);
+            if (nm !== null) return nm;
+            return legacyKey ? parseNum(obj[legacyKey]) : null;
+        }
 
         function getActiveTourPackage() {
             if (!Array.isArray(tourPackagesConfig) || activeTourPackageIndex < 0 || activeTourPackageIndex >=
@@ -1390,10 +1418,8 @@
             const pkg = getActiveTourPackage();
             const headerPriceEl = document.getElementById('booking-header-price');
             if (headerPriceEl) {
-                const pkgAdult = pkg && pkg.adult_price !== null && pkg.adult_price !== undefined && pkg.adult_price !==
-                    '' ?
-                    parseFloat(pkg.adult_price) :
-                    tourFallbackPrice;
+                const resolvedPkgAdult = resolveTourRoleRate(pkg, 'agent_adult_price', 'adult_price');
+                const pkgAdult = resolvedPkgAdult !== null ? resolvedPkgAdult : tourFallbackPrice;
                 headerPriceEl.innerText = '₹' + pkgAdult.toLocaleString('en-IN', {
                     minimumFractionDigits: 2,
                     maximumFractionDigits: 2
@@ -1405,9 +1431,10 @@
 
         function hasTourEnteredPrice(entry) {
             if (!entry || typeof entry !== 'object') return false;
-            return ['discount_adult_price', 'adult_price', 'child_2_5_price', 'child_6_11_price', 'infant_price',
-                'child_price'
-            ].some((key) => {
+            const normalKeys = ['discount_adult_price', 'adult_price', 'child_2_5_price', 'child_6_11_price', 'infant_price', 'child_price'];
+            const agentKeys = ['agent_discount_adult_price', 'agent_adult_price', 'agent_child_2_5_price', 'agent_child_6_11_price', 'agent_infant_price'];
+            const keys = isTourAgentUser ? agentKeys.concat(normalKeys) : normalKeys;
+            return keys.some((key) => {
                 const raw = entry[key];
                 return raw !== null && raw !== undefined && raw !== '' && parseFloat(raw) > 0;
             });
@@ -1415,7 +1442,10 @@
 
         function resolveTourDayAdultOverride(entry) {
             if (!entry || typeof entry !== 'object') return null;
-            for (const key of ['discount_adult_price', 'adult_price']) {
+            const keys = isTourAgentUser
+                ? ['agent_discount_adult_price', 'agent_adult_price', 'discount_adult_price', 'adult_price']
+                : ['discount_adult_price', 'adult_price'];
+            for (const key of keys) {
                 const raw = entry[key];
                 if (raw !== null && raw !== undefined && raw !== '' && parseFloat(raw) > 0) {
                     return parseFloat(raw);
@@ -1547,39 +1577,24 @@
 
             if (priceType === 'fixed') {
                 const overrideFixed = resolveTourDayAdultOverride(dayOverride);
-                const pkgFixed = activePkg && activePkg.adult_price !== null && activePkg.adult_price !== undefined &&
-                    activePkg.adult_price !== '' ?
-                    parseFloat(activePkg.adult_price) :
-                    null;
+                const pkgFixed = resolveTourRoleRate(activePkg, 'agent_adult_price', 'adult_price');
                 subtotal = pkgFixed !== null ? pkgFixed : (overrideFixed !== null ? overrideFixed : (parseFloat(
                     tourPricingConfig.fixed_price ?? tourFallbackPrice) || tourFallbackPrice));
             } else {
                 const adultOverride = resolveTourDayAdultOverride(dayOverride);
-                const pkgAdult = activePkg && activePkg.adult_price !== null && activePkg.adult_price !== undefined &&
-                    activePkg.adult_price !== '' ?
-                    parseFloat(activePkg.adult_price) :
-                    null;
-                const pkgC25 = activePkg && activePkg.child_2_5_price !== null && activePkg.child_2_5_price !== undefined &&
-                    activePkg.child_2_5_price !== '' ?
-                    parseFloat(activePkg.child_2_5_price) :
-                    null;
-                const pkgC611 = activePkg && activePkg.child_6_11_price !== null && activePkg.child_6_11_price !==
-                    undefined && activePkg.child_6_11_price !== '' ?
-                    parseFloat(activePkg.child_6_11_price) :
-                    null;
-                const pkgInf = activePkg && activePkg.infant_price !== null && activePkg.infant_price !== undefined &&
-                    activePkg.infant_price !== '' ?
-                    parseFloat(activePkg.infant_price) :
-                    null;
+                const pkgAdult = resolveTourRoleRate(activePkg, 'agent_adult_price', 'adult_price');
+                const pkgC25 = resolveTourRoleRate(activePkg, 'agent_child_2_5_price', 'child_2_5_price');
+                const pkgC611 = resolveTourRoleRate(activePkg, 'agent_child_6_11_price', 'child_6_11_price');
+                const pkgInf = resolveTourRoleRate(activePkg, 'agent_infant_price', 'infant_price');
 
                 const aRate = pkgAdult !== null ? pkgAdult : (adultOverride !== null ? adultOverride : (parseFloat(
                     tourPricingConfig.adult_price ?? tourFallbackPrice) || 0));
-                const c1Rate = pkgC25 !== null ? pkgC25 : (parseFloat((dayOverride?.child_2_5_price ?? null) !== null ?
-                    dayOverride.child_2_5_price : (tourPricingConfig.child_2_5_price ?? 0)) || 0);
-                const c2Rate = pkgC611 !== null ? pkgC611 : (parseFloat((dayOverride?.child_6_11_price ?? null) !== null ?
-                    dayOverride.child_6_11_price : (tourPricingConfig.child_6_11_price ?? 0)) || 0);
-                const iRate = pkgInf !== null ? pkgInf : (parseFloat((dayOverride?.infant_price ?? null) !== null ?
-                    dayOverride.infant_price : (tourPricingConfig.infant_price ?? 0)) || 0);
+                const c1Day = resolveTourRoleRate(dayOverride, 'agent_child_2_5_price', 'child_2_5_price', 'child_price');
+                const c2Day = resolveTourRoleRate(dayOverride, 'agent_child_6_11_price', 'child_6_11_price');
+                const iDay = resolveTourRoleRate(dayOverride, 'agent_infant_price', 'infant_price');
+                const c1Rate = pkgC25 !== null ? pkgC25 : (c1Day !== null ? c1Day : (parseFloat(tourPricingConfig.child_2_5_price ?? 0) || 0));
+                const c2Rate = pkgC611 !== null ? pkgC611 : (c2Day !== null ? c2Day : (parseFloat(tourPricingConfig.child_6_11_price ?? 0) || 0));
+                const iRate = pkgInf !== null ? pkgInf : (iDay !== null ? iDay : (parseFloat(tourPricingConfig.infant_price ?? 0) || 0));
                 subtotal = (adults * aRate) + (child2to5 * c1Rate) + (child6to11 * c2Rate) + (infants * iRate);
 
                 updatePassengerSublabel('sublabel-adult', '12 years and above', aRate);

@@ -103,6 +103,7 @@ class AdminMasterDataController extends Controller
             'locations' => 'nullable|array',
             'locations.*' => 'nullable|string|max:120',
             'price' => 'nullable|numeric|min:0',
+            'agent_price' => 'nullable|numeric|min:0',
             'capacity' => 'nullable|string|max:120',
             'description' => 'nullable|string|max:20000',
             'existing_gallery' => 'nullable|array',
@@ -158,6 +159,7 @@ class AdminMasterDataController extends Controller
             'locations' => 'nullable|array',
             'locations.*' => 'nullable|string|max:120',
             'price' => 'nullable|numeric|min:0',
+            'agent_price' => 'nullable|numeric|min:0',
             'capacity' => 'nullable|string|max:120',
             'description' => 'nullable|string|max:20000',
             'existing_gallery' => 'nullable|array',
@@ -251,6 +253,7 @@ class AdminMasterDataController extends Controller
 
         return [
             'price' => isset($validated['price']) && $validated['price'] !== '' ? round((float) $validated['price'], 2) : null,
+            'agent_price' => isset($validated['agent_price']) && $validated['agent_price'] !== '' ? round((float) $validated['agent_price'], 2) : null,
             'capacity' => trim((string) ($validated['capacity'] ?? '')) ?: null,
             'description' => $plainDesc !== '' ? $cleanDesc : null,
             'gallery' => array_values(array_unique($existing)),

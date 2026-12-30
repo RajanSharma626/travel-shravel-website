@@ -15,6 +15,7 @@ class Car extends Model
         'slug',
         'category',
         'price',
+        'agent_price',
         'passengers',
         'transmission',
         'bags',
@@ -78,9 +79,24 @@ class Car extends Model
             'is_featured' => 'boolean',
             'seo' => 'array',
             'price' => 'decimal:2',
+            'agent_price' => 'decimal:2',
             'passengers' => 'integer',
             'bags' => 'integer',
             'doors' => 'integer',
         ];
+    }
+
+    public function getDisplayPriceFor(?\Illuminate\Contracts\Auth\Authenticatable $user = null): float
+    {
+        if (User::currentUserIsAgent($user) && $this->agent_price !== null && (float) $this->agent_price > 0) {
+            return (float) $this->agent_price;
+        }
+
+        return (float) ($this->price ?? 0);
+    }
+
+    public function getDisplayPriceAttribute(): float
+    {
+        return $this->getDisplayPriceFor(auth()->user());
     }
 }

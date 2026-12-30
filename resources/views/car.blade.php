@@ -543,7 +543,7 @@
                                 :transmission="$car->transmission"
                                 :bags="$car->bags"
                                 :doors="$car->doors"
-                                :price="'₹' . number_format($car->price, 0)"
+                                :price="'₹' . number_format($car->display_price, 0)"
                                 :link="url('/car/' . $car->slug)"
                             />
                         @empty

@@ -21,6 +21,7 @@ class Activity extends Model
         'state',
         'country',
         'price',
+        'agent_price',
         'pricing_settings',
         'availability',
         'duration',
@@ -97,6 +98,7 @@ class Activity extends Model
             'pricing_settings' => 'array',
             'availability' => 'array',
             'price' => 'decimal:2',
+            'agent_price' => 'decimal:2',
             'group_size' => 'integer',
         ];
     }

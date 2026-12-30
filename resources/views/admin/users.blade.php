@@ -21,7 +21,7 @@
                         class="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-primary transition bg-white">
                     <option value="">All Account Types</option>
                     <option value="normal" {{ request('type') === 'normal' ? 'selected' : '' }}>Traveler (Normal)</option>
-                    <option value="partner" {{ request('type') === 'partner' ? 'selected' : '' }}>Partner (Local Expert)</option>
+                    <option value="partner" {{ request('type') === 'partner' ? 'selected' : '' }}>Agent / Partner</option>
                     <option value="admin" {{ request('type') === 'admin' ? 'selected' : '' }}>Administrator</option>
                 </select>
             </div>
@@ -83,7 +83,7 @@
                                     </span>
                                 @elseif($user->user_type === 'partner')
                                     <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-100">
-                                        <i class="fa-solid fa-handshake text-[8px]"></i> Partner
+                                        <i class="fa-solid fa-handshake text-[8px]"></i> Agent / Partner
                                     </span>
                                 @else
                                     <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-50 text-blue-700 border border-blue-100">
@@ -199,7 +199,7 @@
                             <select id="edit-role" name="user_type" required
                                     class="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg text-xs focus:ring-2 focus:ring-primary focus:border-transparent focus:outline-none transition bg-white">
                                 <option value="normal">Traveler (Normal)</option>
-                                <option value="partner">Partner (Local Expert)</option>
+                                <option value="partner">Agent / Partner</option>
                                 <option value="admin">Administrator</option>
                             </select>
                         </div>

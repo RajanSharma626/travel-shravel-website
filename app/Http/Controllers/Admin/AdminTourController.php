@@ -221,6 +221,7 @@ class AdminTourController extends Controller
             $existingTour?->price ?? 0,
             $validated['price'] ?? null
         );
+        $validated['agent_price'] = $this->deriveAgentPriceFromAvailability($validated['availability']);
         $validated['location'] = $this->extractNormalizedLocation($request, $existingTour?->location);
         $validated['city'] = $validated['city'] ?? $existingTour?->city;
         $validated['country'] = $validated['country'] ?? $existingTour?->country ?? 'India';
@@ -405,6 +406,10 @@ class AdminTourController extends Controller
             $child611Price = isset($row['child_6_11_price']) && $row['child_6_11_price'] !== '' ? round((float) $row['child_6_11_price'], 2) : null;
             $child25Price = isset($row['child_2_5_price']) && $row['child_2_5_price'] !== '' ? round((float) $row['child_2_5_price'], 2) : null;
             $infantPrice = isset($row['infant_price']) && $row['infant_price'] !== '' ? round((float) $row['infant_price'], 2) : null;
+            $agentAdultPrice = isset($row['agent_adult_price']) && $row['agent_adult_price'] !== '' ? round((float) $row['agent_adult_price'], 2) : null;
+            $agentChild611Price = isset($row['agent_child_6_11_price']) && $row['agent_child_6_11_price'] !== '' ? round((float) $row['agent_child_6_11_price'], 2) : null;
+            $agentChild25Price = isset($row['agent_child_2_5_price']) && $row['agent_child_2_5_price'] !== '' ? round((float) $row['agent_child_2_5_price'], 2) : null;
+            $agentInfantPrice = isset($row['agent_infant_price']) && $row['agent_infant_price'] !== '' ? round((float) $row['agent_infant_price'], 2) : null;
 
             $hasAnyContent = $title !== ''
                 || $country !== ''
@@ -414,7 +419,11 @@ class AdminTourController extends Controller
                 || $adultPrice !== null
                 || $child611Price !== null
                 || $child25Price !== null
-                || $infantPrice !== null;
+                || $infantPrice !== null
+                || $agentAdultPrice !== null
+                || $agentChild611Price !== null
+                || $agentChild25Price !== null
+                || $agentInfantPrice !== null;
 
             if (!$hasAnyContent) {
                 continue;
@@ -430,6 +439,10 @@ class AdminTourController extends Controller
                 'child_6_11_price' => $child611Price,
                 'child_2_5_price' => $child25Price,
                 'infant_price' => $infantPrice,
+                'agent_adult_price' => $agentAdultPrice,
+                'agent_child_6_11_price' => $agentChild611Price,
+                'agent_child_2_5_price' => $agentChild25Price,
+                'agent_infant_price' => $agentInfantPrice,
             ];
         }
 
@@ -474,6 +487,10 @@ class AdminTourController extends Controller
             $child611Price = isset($row['child_6_11_price']) && $row['child_6_11_price'] !== '' ? round((float) $row['child_6_11_price'], 2) : null;
             $child25Price = isset($row['child_2_5_price']) && $row['child_2_5_price'] !== '' ? round((float) $row['child_2_5_price'], 2) : null;
             $infantPrice = isset($row['infant_price']) && $row['infant_price'] !== '' ? round((float) $row['infant_price'], 2) : null;
+            $agentAdultPrice = isset($row['agent_adult_price']) && $row['agent_adult_price'] !== '' ? round((float) $row['agent_adult_price'], 2) : null;
+            $agentChild611Price = isset($row['agent_child_6_11_price']) && $row['agent_child_6_11_price'] !== '' ? round((float) $row['agent_child_6_11_price'], 2) : null;
+            $agentChild25Price = isset($row['agent_child_2_5_price']) && $row['agent_child_2_5_price'] !== '' ? round((float) $row['agent_child_2_5_price'], 2) : null;
+            $agentInfantPrice = isset($row['agent_infant_price']) && $row['agent_infant_price'] !== '' ? round((float) $row['agent_infant_price'], 2) : null;
 
             $hasAnyContent = $name !== ''
                 || $hotelCategory !== ''
@@ -481,7 +498,11 @@ class AdminTourController extends Controller
                 || $adultPrice !== null
                 || $child611Price !== null
                 || $child25Price !== null
-                || $infantPrice !== null;
+                || $infantPrice !== null
+                || $agentAdultPrice !== null
+                || $agentChild611Price !== null
+                || $agentChild25Price !== null
+                || $agentInfantPrice !== null;
 
             if (!$hasAnyContent) {
                 continue;
@@ -495,6 +516,10 @@ class AdminTourController extends Controller
                 'child_6_11_price' => $child611Price,
                 'child_2_5_price' => $child25Price,
                 'infant_price' => $infantPrice,
+                'agent_adult_price' => $agentAdultPrice,
+                'agent_child_6_11_price' => $agentChild611Price,
+                'agent_child_2_5_price' => $agentChild25Price,
+                'agent_infant_price' => $agentInfantPrice,
             ];
         }
 

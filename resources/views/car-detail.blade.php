@@ -189,8 +189,16 @@
                         {{-- Booking Widget --}}
                         <div class="bg-white rounded-xl border border-gray-100 shadow-[0_8px_30px_rgb(0,0,0,0.04)] overflow-hidden">
                             {{-- Price Header --}}
+                            @php
+                                $isAgentUser = \App\Models\User::currentUserIsAgent();
+                            @endphp
                             <div class="bg-[#0A4C95] p-6 text-white">
-                                <p class="text-[13px] opacity-90 mb-1">from <span class="text-2xl font-bold ml-1">₹{{ number_format($car->price, 2) }}</span> /day</p>
+                                <div class="flex items-center justify-between gap-2">
+                                    <p class="text-[13px] opacity-90 mb-1">from <span class="text-2xl font-bold ml-1">₹{{ number_format($car->display_price, 2) }}</span> /day</p>
+                                    @if ($isAgentUser && $car->agent_price !== null && (float) $car->agent_price > 0)
+                                        <span class="px-2.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 text-[10px] font-bold uppercase tracking-wider">Agent Rate</span>
+                                    @endif
+                                </div>
                             </div>
 
                             {{-- Tab Switcher --}}

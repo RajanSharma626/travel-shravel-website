@@ -156,6 +156,7 @@ class AdminActivityController extends Controller
             $existingActivity?->price ?? 0,
             $validated['price'] ?? null
         );
+        $validated['agent_price'] = $this->deriveAgentPriceFromAvailability($validated['availability']);
         $validated['duration'] = $validated['duration'] ?? $existingActivity?->duration ?? '1 Hour';
         $validated['location'] = $this->extractNormalizedLocation($request, $existingActivity?->location);
         $validated['city'] = $validated['city'] ?? $existingActivity?->city;

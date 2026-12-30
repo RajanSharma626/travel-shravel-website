@@ -560,9 +560,14 @@
                                 <div class="flex-1 min-w-0">
                                     <div class="flex items-start justify-between gap-2">
                                         <p class="text-xs font-bold text-slate-800 truncate">{{ $mrt['name'] }}</p>
-                                        @if ($mrt['price'] !== null)
-                                            <span class="text-xs font-bold text-primary shrink-0">₹{{ number_format((float) $mrt['price'], fmod((float) $mrt['price'], 1) === 0.0 ? 0 : 2) }}<span class="text-[10px] font-normal text-slate-400">/nt</span></span>
-                                        @endif
+                                        <div class="text-right shrink-0">
+                                            @if ($mrt['price'] !== null)
+                                                <span class="block text-xs font-bold text-primary">₹{{ number_format((float) $mrt['price'], fmod((float) $mrt['price'], 1) === 0.0 ? 0 : 2) }}<span class="text-[10px] font-normal text-slate-400">/nt</span></span>
+                                            @endif
+                                            @if (!empty($mrt['agent_price']) && (float) $mrt['agent_price'] > 0)
+                                                <span class="block text-[10px] font-bold text-amber-700">Ag: ₹{{ number_format((float) $mrt['agent_price'], fmod((float) $mrt['agent_price'], 1) === 0.0 ? 0 : 2) }}</span>
+                                            @endif
+                                        </div>
                                     </div>
                                     <div class="flex flex-wrap items-center gap-2 mt-1">
                                         @if (!empty($mrt['capacity']))

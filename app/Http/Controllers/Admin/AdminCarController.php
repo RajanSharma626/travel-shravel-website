@@ -136,6 +136,7 @@ class AdminCarController extends Controller
             'name' => ($requireGeneral ? 'required' : 'nullable') . '|string|max:255',
             'category' => ($requireGeneral ? 'required' : 'nullable') . '|string|max:255',
             'price' => ($requireGeneral ? 'required' : 'nullable') . '|numeric|min:0',
+            'agent_price' => 'nullable|numeric|min:0',
             'passengers' => ($requireSpecs ? 'required' : 'nullable') . '|integer|min:1',
             'transmission' => ($requireSpecs ? 'required' : 'nullable') . '|string|max:255',
             'bags' => ($requireSpecs ? 'required' : 'nullable') . '|integer|min:0',
@@ -155,6 +156,9 @@ class AdminCarController extends Controller
         $this->finalizeNormalizedSlug($validated, $existingCar?->slug);
         $validated['category'] = $validated['category'] ?? $existingCar?->category ?? 'Sedan';
         $validated['price'] = $validated['price'] ?? $existingCar?->price ?? 0;
+        $validated['agent_price'] = $request->exists('agent_price')
+            ? ($validated['agent_price'] !== null && $validated['agent_price'] !== '' ? round((float) $validated['agent_price'], 2) : null)
+            : $existingCar?->agent_price;
         $validated['passengers'] = $validated['passengers'] ?? $existingCar?->passengers ?? 4;
         $validated['transmission'] = $validated['transmission'] ?? $existingCar?->transmission ?? 'Manual';
         $validated['bags'] = $validated['bags'] ?? $existingCar?->bags ?? 2;

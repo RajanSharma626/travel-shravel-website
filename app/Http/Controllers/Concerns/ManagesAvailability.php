@@ -104,6 +104,11 @@ trait ManagesAvailability
                 'child_2_5_price' => $normalizePrice($entry['child_2_5_price'] ?? null),
                 'child_6_11_price' => $normalizePrice($entry['child_6_11_price'] ?? null),
                 'infant_price' => $normalizePrice($entry['infant_price'] ?? null),
+                'agent_adult_price' => $normalizePrice($entry['agent_adult_price'] ?? null),
+                'agent_discount_adult_price' => $normalizePrice($entry['agent_discount_adult_price'] ?? null),
+                'agent_child_2_5_price' => $normalizePrice($entry['agent_child_2_5_price'] ?? null),
+                'agent_child_6_11_price' => $normalizePrice($entry['agent_child_6_11_price'] ?? null),
+                'agent_infant_price' => $normalizePrice($entry['agent_infant_price'] ?? null),
             ];
 
             $dayDiscounts = $normalizeAdultDiscounts($entry['adult_discounts'] ?? []);

@@ -35,7 +35,7 @@
     ];
 
     $errorTab = null;
-    if ($errors->hasAny(['name', 'category', 'price', 'description'])) {
+    if ($errors->hasAny(['name', 'category', 'price', 'agent_price', 'description'])) {
         $errorTab = 'general';
     } elseif ($errors->hasAny(['passengers', 'transmission', 'bags', 'doors', 'map_url'])) {
         $errorTab = 'specs';
@@ -144,6 +144,17 @@
                                 class="w-full pl-7 pr-3 py-2 border border-slate-200 rounded-lg text-xs focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition">
                         </div>
                         @error('price') <p class="text-rose-500 text-[10px] mt-1">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div>
+                        <label for="agent_price" class="block text-xs font-semibold text-amber-800 mb-1">Agent Price Per Day (INR) <span class="text-[10px] font-normal text-slate-400">(Optional)</span></label>
+                        <div class="relative">
+                            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-amber-600 font-bold">₹</span>
+                            <input type="number" step="0.01" name="agent_price" id="agent_price" value="{{ old('agent_price', $car->agent_price ?? '') }}" min="0"
+                                placeholder="Same as Normal"
+                                class="w-full pl-7 pr-3 py-2 border border-amber-200 bg-amber-50/30 rounded-lg text-xs focus:ring-2 focus:ring-amber-400 focus:border-transparent outline-none transition">
+                        </div>
+                        @error('agent_price') <p class="text-rose-500 text-[10px] mt-1">{{ $message }}</p> @enderror
                     </div>
                 </div>
 

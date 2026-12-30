@@ -9,9 +9,13 @@ use Carbon\Carbon;
 
 class BookingCalculator
 {
-    private static function entryHasEnteredPrice(array $entry): bool
+    private static function entryHasEnteredPrice(array $entry, bool $isAgent = false): bool
     {
-        foreach (['discount_adult_price', 'adult_price', 'child_2_5_price', 'child_6_11_price', 'infant_price', 'child_price'] as $key) {
+        $normalKeys = ['discount_adult_price', 'adult_price', 'child_2_5_price', 'child_6_11_price', 'infant_price', 'child_price'];
+        $agentKeys = ['agent_discount_adult_price', 'agent_adult_price', 'agent_child_2_5_price', 'agent_child_6_11_price', 'agent_infant_price'];
+        $keys = $isAgent ? array_merge($agentKeys, $normalKeys) : $normalKeys;
+
+        foreach ($keys as $key) {
             if (isset($entry[$key]) && $entry[$key] !== '' && is_numeric($entry[$key]) && (float) $entry[$key] > 0) {
                 return true;
             }
@@ -20,8 +24,19 @@ class BookingCalculator
         return false;
     }
 
-    private static function resolveAdultOverride(array $entry): ?float
+    private static function resolveAdultOverride(array $entry, bool $isAgent = false): ?float
     {
+        if ($isAgent) {
+            $agentDisc = $entry['agent_discount_adult_price'] ?? null;
+            if ($agentDisc !== null && $agentDisc !== '' && is_numeric($agentDisc) && (float) $agentDisc > 0) {
+                return (float) $agentDisc;
+            }
+            $agentAdult = $entry['agent_adult_price'] ?? null;
+            if ($agentAdult !== null && $agentAdult !== '' && is_numeric($agentAdult) && (float) $agentAdult > 0) {
+                return (float) $agentAdult;
+            }
+        }
+
         $disc = $entry['discount_adult_price'] ?? null;
         if ($disc !== null && $disc !== '' && is_numeric($disc) && (float) $disc > 0) {
             return (float) $disc;
@@ -34,13 +49,45 @@ class BookingCalculator
         return null;
     }
 
-    private static function isEntryAvailable(array $entry): bool
+    private static function resolveDateChildRate(array $entry, string $normalKey, ?string $legacyKey, string $agentKey, bool $isAgent): ?float
+    {
+        if ($isAgent) {
+            $agentVal = $entry[$agentKey] ?? null;
+            if ($agentVal !== null && $agentVal !== '' && is_numeric($agentVal)) {
+                return (float) $agentVal;
+            }
+        }
+
+        $raw = $entry[$normalKey] ?? ($legacyKey ? ($entry[$legacyKey] ?? null) : null);
+        if ($raw !== null && $raw !== '' && is_numeric($raw)) {
+            return (float) $raw;
+        }
+
+        return null;
+    }
+
+    private static function resolvePackageRate(?array $package, string $normalKey, string $agentKey, bool $isAgent): ?float
+    {
+        if (!$package) {
+            return null;
+        }
+        if ($isAgent && isset($package[$agentKey]) && $package[$agentKey] !== '' && is_numeric($package[$agentKey])) {
+            return (float) $package[$agentKey];
+        }
+        if (isset($package[$normalKey]) && $package[$normalKey] !== '' && is_numeric($package[$normalKey])) {
+            return (float) $package[$normalKey];
+        }
+
+        return null;
+    }
+
+    private static function isEntryAvailable(array $entry, bool $isAgent = false): bool
     {
         if (array_key_exists('is_available', $entry) && $entry['is_available'] === false) {
             return false;
         }
 
-        return !empty($entry) && self::entryHasEnteredPrice($entry);
+        return !empty($entry) && self::entryHasEnteredPrice($entry, $isAgent);
     }
 
     public static function calculateHotel(
@@ -52,11 +99,14 @@ class BookingCalculator
         int $children25 = 0,
         int $children611 = 0,
         int $infants = 0,
-        ?string $roomType = null
+        ?string $roomType = null,
+        bool $isAgent = false
     ): array {
         $pricing = is_array($hotel->pricing_settings) ? $hotel->pricing_settings : [];
         $availability = is_array($hotel->availability) ? $hotel->availability : [];
-        $basePrice = (float) $hotel->price;
+        $basePrice = ($isAgent && $hotel->agent_price !== null && (float) $hotel->agent_price > 0)
+            ? (float) $hotel->agent_price
+            : (float) $hotel->price;
         $priceType = ($pricing['price_type'] ?? 'fixed') === 'by_person' ? 'by_person' : 'fixed';
 
         $roomRate = $basePrice;
@@ -65,10 +115,17 @@ class BookingCalculator
         if ($roomType && !empty($resolvedRoomTypes)) {
             foreach ($resolvedRoomTypes as $rt) {
                 $title = trim((string) ($rt['title'] ?? $rt['name'] ?? ''));
-                if ($title !== '' && strcasecmp($title, trim($roomType)) === 0 && isset($rt['price']) && $rt['price'] !== '') {
-                    $roomRate = (float) $rt['price'];
-                    $customRoomMatched = true;
-                    break;
+                if ($title !== '' && strcasecmp($title, trim($roomType)) === 0) {
+                    $rtAgent = $isAgent && isset($rt['agent_price']) && $rt['agent_price'] !== '' && (float) $rt['agent_price'] > 0
+                        ? (float) $rt['agent_price']
+                        : null;
+                    $rtNormal = isset($rt['price']) && $rt['price'] !== '' ? (float) $rt['price'] : null;
+                    $picked = $rtAgent ?? $rtNormal;
+                    if ($picked !== null) {
+                        $roomRate = $picked;
+                        $customRoomMatched = true;
+                        break;
+                    }
                 }
             }
         }
@@ -104,15 +161,14 @@ class BookingCalculator
             $ymd = $startDate ? $startDate->copy()->addDays($n)->format('Y-m-d') : null;
             $entry = ($ymd && isset($availability[$ymd]) && is_array($availability[$ymd])) ? $availability[$ymd] : [];
 
-            if (!self::isEntryAvailable($entry)) {
+            if (!self::isEntryAvailable($entry, $isAgent)) {
                 $unavailable = true;
             }
 
-            $adultOverride = self::resolveAdultOverride($entry);
-            $c25Raw = $entry['child_2_5_price'] ?? $entry['child_price'] ?? null;
-            $c25Override = $c25Raw !== null && $c25Raw !== '' ? (float) $c25Raw : null;
-            $c611Override = isset($entry['child_6_11_price']) && $entry['child_6_11_price'] !== '' ? (float) $entry['child_6_11_price'] : null;
-            $infantOverride = isset($entry['infant_price']) && $entry['infant_price'] !== '' ? (float) $entry['infant_price'] : null;
+            $adultOverride = self::resolveAdultOverride($entry, $isAgent);
+            $c25Override = self::resolveDateChildRate($entry, 'child_2_5_price', 'child_price', 'agent_child_2_5_price', $isAgent);
+            $c611Override = self::resolveDateChildRate($entry, 'child_6_11_price', null, 'agent_child_6_11_price', $isAgent);
+            $infantOverride = self::resolveDateChildRate($entry, 'infant_price', null, 'agent_infant_price', $isAgent);
 
             if ($usePersonMode) {
                 $nightSub = ($adults * ($adultOverride ?? $defAdult))
@@ -168,11 +224,14 @@ class BookingCalculator
         int $children25 = 0,
         int $children611 = 0,
         int $infants = 0,
-        ?string $packageName = null
+        ?string $packageName = null,
+        bool $isAgent = false
     ): array {
         $pricing = is_array($tour->pricing_settings) ? $tour->pricing_settings : [];
         $availability = is_array($tour->availability) ? $tour->availability : [];
-        $fallbackPrice = (float) $tour->price;
+        $fallbackPrice = ($isAgent && $tour->agent_price !== null && (float) $tour->agent_price > 0)
+            ? (float) $tour->agent_price
+            : (float) $tour->price;
         $priceType = ($pricing['price_type'] ?? 'by_person') === 'fixed' ? 'fixed' : 'by_person';
 
         $matchedPackage = null;
@@ -190,11 +249,9 @@ class BookingCalculator
         $entry = ($travelYmd && isset($availability[$travelYmd]) && is_array($availability[$travelYmd])) ? $availability[$travelYmd] : [];
 
         if ($priceType === 'fixed') {
-            $overrideFixed = self::resolveAdultOverride($entry);
+            $overrideFixed = self::resolveAdultOverride($entry, $isAgent);
             $fixedPrice = isset($pricing['fixed_price']) && $pricing['fixed_price'] !== '' ? (float) $pricing['fixed_price'] : $fallbackPrice;
-            $pkgFixed = ($matchedPackage && isset($matchedPackage['adult_price']) && $matchedPackage['adult_price'] !== '')
-                ? (float) $matchedPackage['adult_price']
-                : null;
+            $pkgFixed = self::resolvePackageRate($matchedPackage, 'adult_price', 'agent_adult_price', $isAgent);
             $subtotal = $pkgFixed ?? ($overrideFixed ?? $fixedPrice);
         } else {
             $legacyChild = isset($pricing['child_price']) && $pricing['child_price'] !== '' ? (float) $pricing['child_price'] : 0.0;
@@ -203,27 +260,22 @@ class BookingCalculator
             $defC611 = isset($pricing['child_6_11_price']) && $pricing['child_6_11_price'] !== '' ? (float) $pricing['child_6_11_price'] : $legacyChild;
             $defInfant = isset($pricing['infant_price']) && $pricing['infant_price'] !== '' ? (float) $pricing['infant_price'] : 0.0;
 
-            $aRate = ($matchedPackage && isset($matchedPackage['adult_price']) && $matchedPackage['adult_price'] !== '')
-                ? (float) $matchedPackage['adult_price']
-                : (self::resolveAdultOverride($entry) ?? $defAdult);
+            $aRate = self::resolvePackageRate($matchedPackage, 'adult_price', 'agent_adult_price', $isAgent)
+                ?? (self::resolveAdultOverride($entry, $isAgent) ?? $defAdult);
 
-            $c1Raw = $entry['child_2_5_price'] ?? $entry['child_price'] ?? null;
-            $c1Rate = ($matchedPackage && isset($matchedPackage['child_2_5_price']) && $matchedPackage['child_2_5_price'] !== '')
-                ? (float) $matchedPackage['child_2_5_price']
-                : ($c1Raw !== null && $c1Raw !== '' ? (float) $c1Raw : $defC25);
+            $c1Rate = self::resolvePackageRate($matchedPackage, 'child_2_5_price', 'agent_child_2_5_price', $isAgent)
+                ?? (self::resolveDateChildRate($entry, 'child_2_5_price', 'child_price', 'agent_child_2_5_price', $isAgent) ?? $defC25);
 
-            $c2Rate = ($matchedPackage && isset($matchedPackage['child_6_11_price']) && $matchedPackage['child_6_11_price'] !== '')
-                ? (float) $matchedPackage['child_6_11_price']
-                : (isset($entry['child_6_11_price']) && $entry['child_6_11_price'] !== '' ? (float) $entry['child_6_11_price'] : $defC611);
+            $c2Rate = self::resolvePackageRate($matchedPackage, 'child_6_11_price', 'agent_child_6_11_price', $isAgent)
+                ?? (self::resolveDateChildRate($entry, 'child_6_11_price', null, 'agent_child_6_11_price', $isAgent) ?? $defC611);
 
-            $iRate = ($matchedPackage && isset($matchedPackage['infant_price']) && $matchedPackage['infant_price'] !== '')
-                ? (float) $matchedPackage['infant_price']
-                : (isset($entry['infant_price']) && $entry['infant_price'] !== '' ? (float) $entry['infant_price'] : $defInfant);
+            $iRate = self::resolvePackageRate($matchedPackage, 'infant_price', 'agent_infant_price', $isAgent)
+                ?? (self::resolveDateChildRate($entry, 'infant_price', null, 'agent_infant_price', $isAgent) ?? $defInfant);
 
             $subtotal = ($adults * $aRate) + ($children25 * $c1Rate) + ($children611 * $c2Rate) + ($infants * $iRate);
         }
 
-        $available = self::isEntryAvailable($entry);
+        $available = self::isEntryAvailable($entry, $isAgent);
         $discountInfo = self::calculateAdultDiscount($subtotal, $adults, $entry, $pricing);
         $subtotalAfterDiscount = max(0.0, round($subtotal - $discountInfo['amount'], 2));
 

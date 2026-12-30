@@ -138,6 +138,41 @@
                             class="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition">
                     </div>
                 </div>
+
+                <div class="p-3 rounded-xl bg-amber-50/50 border border-amber-200/70 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[11px] font-bold text-amber-900 flex items-center gap-1.5">
+                            <i class="fa-solid fa-handshake text-amber-600 text-[10px]"></i> Agent / Partner Prices (Optional)
+                        </span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                        <div>
+                            <label for="avail-single-agent-adult" class="block text-[11px] font-semibold text-slate-600 mb-1">Agent Adult (₹)</label>
+                            <input type="number" step="1" min="0" id="avail-single-agent-adult" oninput="applySingleAvailEdit(true)" onchange="applySingleAvailEdit(true)" placeholder="Same as Normal"
+                                class="w-full px-3 py-1.5 border border-amber-200 bg-white rounded-lg text-xs focus:ring-2 focus:ring-amber-400 focus:border-transparent outline-none transition">
+                        </div>
+                        <div>
+                            <label for="avail-single-agent-discount-adult" class="block text-[11px] font-semibold text-slate-600 mb-1">Agent Disc. Adult (₹)</label>
+                            <input type="number" step="1" min="0" id="avail-single-agent-discount-adult" oninput="applySingleAvailEdit(true)" onchange="applySingleAvailEdit(true)" placeholder="Optional"
+                                class="w-full px-3 py-1.5 border border-amber-200 bg-white rounded-lg text-xs focus:ring-2 focus:ring-amber-400 focus:border-transparent outline-none transition">
+                        </div>
+                        <div>
+                            <label for="avail-single-agent-child-6-11" class="block text-[11px] font-semibold text-slate-600 mb-1">Agent C(6-11y) (₹)</label>
+                            <input type="number" step="1" min="0" id="avail-single-agent-child-6-11" oninput="applySingleAvailEdit(true)" onchange="applySingleAvailEdit(true)" placeholder="Same as Normal"
+                                class="w-full px-3 py-1.5 border border-amber-200 bg-white rounded-lg text-xs focus:ring-2 focus:ring-amber-400 focus:border-transparent outline-none transition">
+                        </div>
+                        <div>
+                            <label for="avail-single-agent-child-2-5" class="block text-[11px] font-semibold text-slate-600 mb-1">Agent C(2-5y) (₹)</label>
+                            <input type="number" step="1" min="0" id="avail-single-agent-child-2-5" oninput="applySingleAvailEdit(true)" onchange="applySingleAvailEdit(true)" placeholder="Same as Normal"
+                                class="w-full px-3 py-1.5 border border-amber-200 bg-white rounded-lg text-xs focus:ring-2 focus:ring-amber-400 focus:border-transparent outline-none transition">
+                        </div>
+                        <div>
+                            <label for="avail-single-agent-infant" class="block text-[11px] font-semibold text-slate-600 mb-1">Agent Infant (₹)</label>
+                            <input type="number" step="1" min="0" id="avail-single-agent-infant" oninput="applySingleAvailEdit(true)" onchange="applySingleAvailEdit(true)" placeholder="Same as Normal"
+                                class="w-full px-3 py-1.5 border border-amber-200 bg-white rounded-lg text-xs focus:ring-2 focus:ring-amber-400 focus:border-transparent outline-none transition">
+                        </div>
+                    </div>
+                </div>
             </div>
 
             {{-- Mode 2: Bulk Edit --}}
@@ -180,6 +215,42 @@
                         <label for="avail-bulk-infant" class="block text-xs font-semibold text-slate-600 mb-1">Infant price (₹)</label>
                         <input type="number" step="1" min="0" id="avail-bulk-infant" placeholder="{{ $availDefaults['infant_price'] ?? 'Keep / Default' }}"
                             class="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition">
+                    </div>
+                </div>
+
+                <div class="p-3 rounded-xl bg-amber-50/50 border border-amber-200/70 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[11px] font-bold text-amber-900 flex items-center gap-1.5">
+                            <i class="fa-solid fa-handshake text-amber-600 text-[10px]"></i> Agent / Partner Prices (Optional)
+                        </span>
+                        <span class="text-[10px] text-amber-700/80">Leave blank to keep existing or fall back to Normal</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                        <div>
+                            <label for="avail-bulk-agent-adult" class="block text-[11px] font-semibold text-slate-600 mb-1">Agent Adult (₹)</label>
+                            <input type="number" step="1" min="0" id="avail-bulk-agent-adult" placeholder="Keep / Normal"
+                                class="w-full px-3 py-1.5 border border-amber-200 bg-white rounded-lg text-xs focus:ring-2 focus:ring-amber-400 focus:border-transparent outline-none transition">
+                        </div>
+                        <div>
+                            <label for="avail-bulk-agent-discount-adult" class="block text-[11px] font-semibold text-slate-600 mb-1">Agent Disc. Adult (₹)</label>
+                            <input type="number" step="1" min="0" id="avail-bulk-agent-discount-adult" placeholder="Optional"
+                                class="w-full px-3 py-1.5 border border-amber-200 bg-white rounded-lg text-xs focus:ring-2 focus:ring-amber-400 focus:border-transparent outline-none transition">
+                        </div>
+                        <div>
+                            <label for="avail-bulk-agent-child-6-11" class="block text-[11px] font-semibold text-slate-600 mb-1">Agent C(6-11y) (₹)</label>
+                            <input type="number" step="1" min="0" id="avail-bulk-agent-child-6-11" placeholder="Keep / Normal"
+                                class="w-full px-3 py-1.5 border border-amber-200 bg-white rounded-lg text-xs focus:ring-2 focus:ring-amber-400 focus:border-transparent outline-none transition">
+                        </div>
+                        <div>
+                            <label for="avail-bulk-agent-child-2-5" class="block text-[11px] font-semibold text-slate-600 mb-1">Agent C(2-5y) (₹)</label>
+                            <input type="number" step="1" min="0" id="avail-bulk-agent-child-2-5" placeholder="Keep / Normal"
+                                class="w-full px-3 py-1.5 border border-amber-200 bg-white rounded-lg text-xs focus:ring-2 focus:ring-amber-400 focus:border-transparent outline-none transition">
+                        </div>
+                        <div>
+                            <label for="avail-bulk-agent-infant" class="block text-[11px] font-semibold text-slate-600 mb-1">Agent Infant (₹)</label>
+                            <input type="number" step="1" min="0" id="avail-bulk-agent-infant" placeholder="Keep / Normal"
+                                class="w-full px-3 py-1.5 border border-amber-200 bg-white rounded-lg text-xs focus:ring-2 focus:ring-amber-400 focus:border-transparent outline-none transition">
+                        </div>
                     </div>
                 </div>
 
@@ -255,6 +326,42 @@
                         <label for="avail-weekly-infant" class="block text-xs font-semibold text-slate-600 mb-1">Infant price (₹)</label>
                         <input type="number" step="1" min="0" id="avail-weekly-infant" placeholder="{{ $availDefaults['infant_price'] ?? 'Keep / Default' }}"
                             class="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition">
+                    </div>
+                </div>
+
+                <div class="p-3 rounded-xl bg-amber-50/50 border border-amber-200/70 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[11px] font-bold text-amber-900 flex items-center gap-1.5">
+                            <i class="fa-solid fa-handshake text-amber-600 text-[10px]"></i> Agent / Partner Prices (Optional)
+                        </span>
+                        <span class="text-[10px] text-amber-700/80">Leave blank to keep existing or fall back to Normal</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                        <div>
+                            <label for="avail-weekly-agent-adult" class="block text-[11px] font-semibold text-slate-600 mb-1">Agent Adult (₹)</label>
+                            <input type="number" step="1" min="0" id="avail-weekly-agent-adult" placeholder="Keep / Normal"
+                                class="w-full px-3 py-1.5 border border-amber-200 bg-white rounded-lg text-xs focus:ring-2 focus:ring-amber-400 focus:border-transparent outline-none transition">
+                        </div>
+                        <div>
+                            <label for="avail-weekly-agent-discount-adult" class="block text-[11px] font-semibold text-slate-600 mb-1">Agent Disc. Adult (₹)</label>
+                            <input type="number" step="1" min="0" id="avail-weekly-agent-discount-adult" placeholder="Optional"
+                                class="w-full px-3 py-1.5 border border-amber-200 bg-white rounded-lg text-xs focus:ring-2 focus:ring-amber-400 focus:border-transparent outline-none transition">
+                        </div>
+                        <div>
+                            <label for="avail-weekly-agent-child-6-11" class="block text-[11px] font-semibold text-slate-600 mb-1">Agent C(6-11y) (₹)</label>
+                            <input type="number" step="1" min="0" id="avail-weekly-agent-child-6-11" placeholder="Keep / Normal"
+                                class="w-full px-3 py-1.5 border border-amber-200 bg-white rounded-lg text-xs focus:ring-2 focus:ring-amber-400 focus:border-transparent outline-none transition">
+                        </div>
+                        <div>
+                            <label for="avail-weekly-agent-child-2-5" class="block text-[11px] font-semibold text-slate-600 mb-1">Agent C(2-5y) (₹)</label>
+                            <input type="number" step="1" min="0" id="avail-weekly-agent-child-2-5" placeholder="Keep / Normal"
+                                class="w-full px-3 py-1.5 border border-amber-200 bg-white rounded-lg text-xs focus:ring-2 focus:ring-amber-400 focus:border-transparent outline-none transition">
+                        </div>
+                        <div>
+                            <label for="avail-weekly-agent-infant" class="block text-[11px] font-semibold text-slate-600 mb-1">Agent Infant (₹)</label>
+                            <input type="number" step="1" min="0" id="avail-weekly-agent-infant" placeholder="Keep / Normal"
+                                class="w-full px-3 py-1.5 border border-amber-200 bg-white rounded-lg text-xs focus:ring-2 focus:ring-amber-400 focus:border-transparent outline-none transition">
+                        </div>
                     </div>
                 </div>
 
@@ -680,7 +787,10 @@
 
         function hasAvailEntryAmount(entry) {
             if (!entry || typeof entry !== 'object') return false;
-            return ['adult_price', 'discount_adult_price', 'child_2_5_price', 'child_6_11_price', 'infant_price'].some((key) => {
+            return [
+                'adult_price', 'discount_adult_price', 'child_2_5_price', 'child_6_11_price', 'infant_price',
+                'agent_adult_price', 'agent_discount_adult_price', 'agent_child_2_5_price', 'agent_child_6_11_price', 'agent_infant_price'
+            ].some((key) => {
                 const raw = entry[key];
                 return raw !== null && raw !== undefined && raw !== '' && Number(raw) > 0;
             });
@@ -856,12 +966,17 @@
                     return { hasAnyPrice: false, rows: [] };
                 }
                 const hasDiscountAdult = entry.discount_adult_price !== null && entry.discount_adult_price !== undefined && entry.discount_adult_price !== '' && Number(entry.discount_adult_price) > 0;
+                const hasAgentDiscAdult = entry.agent_discount_adult_price !== null && entry.agent_discount_adult_price !== undefined && entry.agent_discount_adult_price !== '' && Number(entry.agent_discount_adult_price) > 0;
+                const agentDisplayVal = hasAgentDiscAdult
+                    ? formatShortInr(entry.agent_discount_adult_price)
+                    : formatShortInr(entry.agent_adult_price);
                 const defs = [
-                    { label: 'Adult', val: formatShortInr(entry.adult_price), bold: !hasDiscountAdult },
-                    { label: 'Disc. A', val: formatShortInr(entry.discount_adult_price), bold: true },
-                    { label: 'C(6-11y)', val: formatShortInr(entry.child_6_11_price), bold: false },
-                    { label: 'C(2-5y)', val: formatShortInr(entry.child_2_5_price), bold: false },
-                    { label: 'Infant', val: formatShortInr(entry.infant_price), bold: false },
+                    { label: 'Adult', val: formatShortInr(entry.adult_price), bold: !hasDiscountAdult, isAgent: false },
+                    { label: 'Disc. A', val: formatShortInr(entry.discount_adult_price), bold: true, isAgent: false },
+                    { label: 'C(6-11y)', val: formatShortInr(entry.child_6_11_price), bold: false, isAgent: false },
+                    { label: 'C(2-5y)', val: formatShortInr(entry.child_2_5_price), bold: false, isAgent: false },
+                    { label: 'Infant', val: formatShortInr(entry.infant_price), bold: false, isAgent: false },
+                    { label: hasAgentDiscAdult ? 'Ag. Disc' : 'Agent A', val: agentDisplayVal, bold: true, isAgent: true },
                 ].filter(r => r.val !== null);
 
                 return {
@@ -948,9 +1063,9 @@
                     : '';
                 const priceRowsHtml = prices.hasAnyPrice
                     ? `<div class="space-y-0.5 w-full text-[9px] sm:text-[10px] leading-tight">${prices.rows.map(r =>
-                        `<div class="flex items-center justify-between gap-1">
-                            <span class="text-slate-400">${r.label}</span>
-                            <span class="${r.bold ? 'font-bold' : 'font-semibold'} ${priceColorClass} truncate">${r.val}</span>
+                        `<div class="flex items-center justify-between gap-1 ${r.isAgent ? 'text-amber-700' : ''}">
+                            <span class="${r.isAgent ? 'text-amber-700 font-semibold' : 'text-slate-400'}">${r.label}</span>
+                            <span class="${r.bold ? 'font-bold' : 'font-semibold'} ${r.isAgent && !isUnavail ? 'text-amber-800' : priceColorClass} truncate">${r.val}</span>
                         </div>`
                       ).join('')}${discountBadgeHtml}</div>`
                     : (discountBadgeHtml ? `<div class="w-full">${discountBadgeHtml}</div>` : '');
@@ -1232,6 +1347,11 @@
             document.getElementById('avail-single-child-2-5').value = entry?.child_2_5_price ?? '';
             document.getElementById('avail-single-child-6-11').value = entry?.child_6_11_price ?? '';
             document.getElementById('avail-single-infant').value = entry?.infant_price ?? '';
+            document.getElementById('avail-single-agent-adult').value = entry?.agent_adult_price ?? '';
+            document.getElementById('avail-single-agent-discount-adult').value = entry?.agent_discount_adult_price ?? '';
+            document.getElementById('avail-single-agent-child-2-5').value = entry?.agent_child_2_5_price ?? '';
+            document.getElementById('avail-single-agent-child-6-11').value = entry?.agent_child_6_11_price ?? '';
+            document.getElementById('avail-single-agent-infant').value = entry?.agent_infant_price ?? '';
 
             const fb = document.getElementById('avail-selected-feedback');
             if (fb && fb.textContent !== 'Past dates cannot be edited.') fb.textContent = '';
@@ -1252,10 +1372,19 @@
             const child2to5 = parseNullablePrice(document.getElementById('avail-single-child-2-5')?.value);
             const child6to11 = parseNullablePrice(document.getElementById('avail-single-child-6-11')?.value);
             const infantPrice = parseNullablePrice(document.getElementById('avail-single-infant')?.value);
+            const agentAdultPrice = parseNullablePrice(document.getElementById('avail-single-agent-adult')?.value);
+            const agentDiscountAdultPrice = parseNullablePrice(document.getElementById('avail-single-agent-discount-adult')?.value);
+            const agentChild2to5 = parseNullablePrice(document.getElementById('avail-single-agent-child-2-5')?.value);
+            const agentChild6to11 = parseNullablePrice(document.getElementById('avail-single-agent-child-6-11')?.value);
+            const agentInfantPrice = parseNullablePrice(document.getElementById('avail-single-agent-infant')?.value);
             const prevEntry = availabilityMap[dateKey] || {};
             const dayDiscounts = Array.isArray(prevEntry.adult_discounts) ? prevEntry.adult_discounts : [];
-            const hasEnteredPositive = [adultPrice, discountAdultPrice, child2to5, child6to11, infantPrice].some(v => v !== null && v > 0);
-            const allPricesCleared = adultPrice === null && discountAdultPrice === null && child2to5 === null && child6to11 === null && infantPrice === null;
+            const allPriceValues = [
+                adultPrice, discountAdultPrice, child2to5, child6to11, infantPrice,
+                agentAdultPrice, agentDiscountAdultPrice, agentChild2to5, agentChild6to11, agentInfantPrice
+            ];
+            const hasEnteredPositive = allPriceValues.some(v => v !== null && v > 0);
+            const allPricesCleared = allPriceValues.every(v => v === null);
 
             if (allPricesCleared && dayDiscounts.length === 0) {
                 delete availabilityMap[dateKey];
@@ -1267,6 +1396,11 @@
                     child_2_5_price: child2to5,
                     child_6_11_price: child6to11,
                     infant_price: infantPrice,
+                    agent_adult_price: agentAdultPrice,
+                    agent_discount_adult_price: agentDiscountAdultPrice,
+                    agent_child_2_5_price: agentChild2to5,
+                    agent_child_6_11_price: agentChild6to11,
+                    agent_infant_price: agentInfantPrice,
                 };
                 if (dayDiscounts.length > 0) {
                     updatedEntry.adult_discounts = dayDiscounts;
@@ -1319,6 +1453,11 @@
             const child2to5 = parseNullablePrice(document.getElementById('avail-bulk-child-2-5')?.value);
             const child6to11 = parseNullablePrice(document.getElementById('avail-bulk-child-6-11')?.value);
             const infantPrice = parseNullablePrice(document.getElementById('avail-bulk-infant')?.value);
+            const agentAdultPrice = parseNullablePrice(document.getElementById('avail-bulk-agent-adult')?.value);
+            const agentDiscountAdultPrice = parseNullablePrice(document.getElementById('avail-bulk-agent-discount-adult')?.value);
+            const agentChild2to5 = parseNullablePrice(document.getElementById('avail-bulk-agent-child-2-5')?.value);
+            const agentChild6to11 = parseNullablePrice(document.getElementById('avail-bulk-agent-child-6-11')?.value);
+            const agentInfantPrice = parseNullablePrice(document.getElementById('avail-bulk-agent-infant')?.value);
             const bulkDiscounts = collectDiscountRulesFromContainer('bulk');
             const clearBulkDiscounts = Boolean(document.getElementById('avail-bulk-clear-discounts')?.checked);
 
@@ -1331,12 +1470,21 @@
                 const nextChild2to5 = child2to5 !== null ? child2to5 : (prev.child_2_5_price ?? null);
                 const nextChild6to11 = child6to11 !== null ? child6to11 : (prev.child_6_11_price ?? null);
                 const nextInfant = infantPrice !== null ? infantPrice : (prev.infant_price ?? null);
+                const nextAgentAdult = agentAdultPrice !== null ? agentAdultPrice : (prev.agent_adult_price ?? null);
+                const nextAgentDiscountAdult = agentDiscountAdultPrice !== null ? agentDiscountAdultPrice : (prev.agent_discount_adult_price ?? null);
+                const nextAgentChild2to5 = agentChild2to5 !== null ? agentChild2to5 : (prev.agent_child_2_5_price ?? null);
+                const nextAgentChild6to11 = agentChild6to11 !== null ? agentChild6to11 : (prev.agent_child_6_11_price ?? null);
+                const nextAgentInfant = agentInfantPrice !== null ? agentInfantPrice : (prev.agent_infant_price ?? null);
                 const nextDiscounts = bulkDiscounts.length > 0
                     ? bulkDiscounts
                     : (clearBulkDiscounts ? [] : (Array.isArray(prev.adult_discounts) ? prev.adult_discounts : []));
-                const hasPositive = [nextAdult, nextDiscountAdult, nextChild2to5, nextChild6to11, nextInfant].some(v => v !== null && v > 0);
+                const allVals = [
+                    nextAdult, nextDiscountAdult, nextChild2to5, nextChild6to11, nextInfant,
+                    nextAgentAdult, nextAgentDiscountAdult, nextAgentChild2to5, nextAgentChild6to11, nextAgentInfant
+                ];
+                const hasPositive = allVals.some(v => v !== null && v > 0);
 
-                if (nextAdult === null && nextDiscountAdult === null && nextChild2to5 === null && nextChild6to11 === null && nextInfant === null && nextDiscounts.length === 0) {
+                if (allVals.every(v => v === null) && nextDiscounts.length === 0) {
                     delete availabilityMap[key];
                 } else {
                     const entryObj = {
@@ -1346,6 +1494,11 @@
                         child_2_5_price: nextChild2to5,
                         child_6_11_price: nextChild6to11,
                         infant_price: nextInfant,
+                        agent_adult_price: nextAgentAdult,
+                        agent_discount_adult_price: nextAgentDiscountAdult,
+                        agent_child_2_5_price: nextAgentChild2to5,
+                        agent_child_6_11_price: nextAgentChild6to11,
+                        agent_infant_price: nextAgentInfant,
                     };
                     if (nextDiscounts.length > 0) {
                         entryObj.adult_discounts = nextDiscounts;
@@ -1427,6 +1580,11 @@
             const child2to5 = parseNullablePrice(document.getElementById('avail-weekly-child-2-5')?.value);
             const child6to11 = parseNullablePrice(document.getElementById('avail-weekly-child-6-11')?.value);
             const infantPrice = parseNullablePrice(document.getElementById('avail-weekly-infant')?.value);
+            const agentAdultPrice = parseNullablePrice(document.getElementById('avail-weekly-agent-adult')?.value);
+            const agentDiscountAdultPrice = parseNullablePrice(document.getElementById('avail-weekly-agent-discount-adult')?.value);
+            const agentChild2to5 = parseNullablePrice(document.getElementById('avail-weekly-agent-child-2-5')?.value);
+            const agentChild6to11 = parseNullablePrice(document.getElementById('avail-weekly-agent-child-6-11')?.value);
+            const agentInfantPrice = parseNullablePrice(document.getElementById('avail-weekly-agent-infant')?.value);
             const weeklyDiscounts = collectDiscountRulesFromContainer('weekly');
             const clearWeeklyDiscounts = Boolean(document.getElementById('avail-weekly-clear-discounts')?.checked);
 
@@ -1441,12 +1599,21 @@
                 const nextChild2to5 = child2to5 !== null ? child2to5 : (prev.child_2_5_price ?? null);
                 const nextChild6to11 = child6to11 !== null ? child6to11 : (prev.child_6_11_price ?? null);
                 const nextInfant = infantPrice !== null ? infantPrice : (prev.infant_price ?? null);
+                const nextAgentAdult = agentAdultPrice !== null ? agentAdultPrice : (prev.agent_adult_price ?? null);
+                const nextAgentDiscountAdult = agentDiscountAdultPrice !== null ? agentDiscountAdultPrice : (prev.agent_discount_adult_price ?? null);
+                const nextAgentChild2to5 = agentChild2to5 !== null ? agentChild2to5 : (prev.agent_child_2_5_price ?? null);
+                const nextAgentChild6to11 = agentChild6to11 !== null ? agentChild6to11 : (prev.agent_child_6_11_price ?? null);
+                const nextAgentInfant = agentInfantPrice !== null ? agentInfantPrice : (prev.agent_infant_price ?? null);
                 const nextDiscounts = weeklyDiscounts.length > 0
                     ? weeklyDiscounts
                     : (clearWeeklyDiscounts ? [] : (Array.isArray(prev.adult_discounts) ? prev.adult_discounts : []));
-                const hasPositive = [nextAdult, nextDiscountAdult, nextChild2to5, nextChild6to11, nextInfant].some(v => v !== null && v > 0);
+                const allVals = [
+                    nextAdult, nextDiscountAdult, nextChild2to5, nextChild6to11, nextInfant,
+                    nextAgentAdult, nextAgentDiscountAdult, nextAgentChild2to5, nextAgentChild6to11, nextAgentInfant
+                ];
+                const hasPositive = allVals.some(v => v !== null && v > 0);
 
-                if (nextAdult === null && nextDiscountAdult === null && nextChild2to5 === null && nextChild6to11 === null && nextInfant === null && nextDiscounts.length === 0) {
+                if (allVals.every(v => v === null) && nextDiscounts.length === 0) {
                     delete availabilityMap[key];
                 } else {
                     const entryObj = {
@@ -1456,6 +1623,11 @@
                         child_2_5_price: nextChild2to5,
                         child_6_11_price: nextChild6to11,
                         infant_price: nextInfant,
+                        agent_adult_price: nextAgentAdult,
+                        agent_discount_adult_price: nextAgentDiscountAdult,
+                        agent_child_2_5_price: nextAgentChild2to5,
+                        agent_child_6_11_price: nextAgentChild6to11,
+                        agent_infant_price: nextAgentInfant,
                     };
                     if (nextDiscounts.length > 0) {
                         entryObj.adult_discounts = nextDiscounts;
